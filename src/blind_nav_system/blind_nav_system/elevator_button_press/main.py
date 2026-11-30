@@ -1113,10 +1113,28 @@ def _lit_ratio(frame, roi):
 
 
 def _press_lit_compare(node, run_dir, meta_d):
-    """A(누르기 직전) 와 D(복귀+2초) 의 점등값을 대조해 로그·화면에 남긴다.
+    """A(누르기 직전) 와 D(복귀+2초) 의 점등값을 대조한다. 한 경우만 **판정**이다.
 
-    **판정이 아니라 기록이다.** 이 결과로 바뀌는 분기는 하나도 없다 — press_ok_ts
-    도 press_fail_ts 도 건드리지 않는다. 이유는 LIT_* 상수 위 주석에 있다.
+    🔴 2026-11-30 — `변화 없음` **이고 A 가 꺼짐 분포일 때만** press_fail_ts 를 올린다.
+       나머지(켜짐·전부터 켜짐·꺼짐 전환·측정 불가)는 종전대로 기록만 한다.
+
+    왜 이제 판정으로 올리나 — 11/30 실기가 ⓐ/ⓑ 를 갈라 줬다. 종전에 승격을 보류한
+    이유는 과거 32건 중 "변화 없음" 9건이 ⓐ 못 눌렀다 / ⓑ 사람이 먼저 눌렀다 중
+    어느 쪽인지 가를 수 없어서였다(LIT_* 상수 위 주석). 가르는 법도 거기 적어 뒀다:
+    **A 값이 이미 높으면 ⓑ다.** 11/30 10:56:44 ① 호출: `0.0% → 0.1%` — A 가 0.0 이니
+    ⓑ 가 원리상 불가능하고, 사용자도 "하행 버튼이 켜졌는지 보기 어려웠다"고 했다.
+    실제로 그 여정은 ▼ 를 누르지 못한 채 `✅ 누르기 완료` 로 ② 로 넘어갔다 —
+    뿌리 B(실패가 사용자에게 전달되지 않는다) 그 자체다.
+
+    분리 근거(과거 42건 전수, R>200 화소비율): 꺼짐 0.0~9.8% / 켜짐 13.0~48.8% — 겹침 0.
+
+    ⚠ 한계 둘, 알고 쓴다.
+      · ROI 가 타겟 잠금 폴백(최대 20초 전 관측)이면 밝기가 버튼 아닌 곳을 재고 있을
+        수 있다. 그 경우 A·D 가 둘 다 0% 로 나와 여기서 "못 눌렀다"로 읽힌다. 다만
+        ROI 가 틀렸다면 조준도 틀렸을 가능성이 높으므로 사람에게 묻는 것이 맞다.
+      · 틀린 실패의 대가는 **버튼 한 번 더 누르기**다(사람 확인 게이트로 가는 것이
+        전부 — 모션은 바뀌지 않는다). 2026-10-07 에 접촉 판정이 그 대가를 세 번
+        치르게 했던 것과 달리, 이 지표는 겹침 0 이라 거짓음성률이 훨씬 낮다.
     """
     try:
         b = meta_d.get("lit_ratio")
@@ -1141,6 +1159,9 @@ def _press_lit_compare(node, run_dir, meta_d):
         if a is None or b is None:
             node._dlog(f"[LIT] '{tgt}' 점등 측정 불가 — A={a} D={b} "
                        "(ROI 없음·프레임 없음·A 메타 없음 중 하나)")
+            with state_lock:
+                # 판정 못 했다는 것도 '끝났다'다 — 대시보드가 창을 다 기다리지 않게.
+                state["lit_verdict_ts"] = time.time()
             return
         d = b - a
         if d >= LIT_DELTA_MIN or (a < LIT_ON_RATIO <= b):
@@ -1156,9 +1177,22 @@ def _press_lit_compare(node, run_dir, meta_d):
         line = f"'{tgt}' 점등 {a:.1f}% → {b:.1f}% ({d:+.1f}%p) = {v}"
         if same_pose is False:
             line += " ⚠A/D 자세 다름 — 밝기 비교 신뢰 낮음"
-        node._dlog(f"[LIT] {line}  (기록만 — 판정·분기에 쓰지 않는다)")
+        # 🔴 유일한 판정 분기 — 근거는 이 함수 독스트링에 있다.
+        #   "변화 없음" + A 가 꺼짐 분포 + A/D 자세 비교 가능 → 못 눌렀다.
+        _judge_off = (v == "변화 없음" and a < LIT_ON_RATIO and same_pose is not False)
+        node._dlog(f"[LIT] {line}"
+                   + ("  🚨 못 눌렀다로 판정 — 사람 확인으로 넘긴다"
+                      if _judge_off else "  (기록만 — 판정·분기에 쓰지 않는다)"))
         with state_lock:
             state["lit_note"] = line
+            state["lit_verdict_ts"] = time.time()
+            if _judge_off:
+                # 기존 배선을 그대로 쓴다: press_fail_ts → /status scene_press_failed
+                # → 대시보드 _elev_wait_press_done 이 "press_failed" 를 돌려주고
+                # → _press_done_or_confirm 이 사람에게 "불이 켜졌으면 '다음'" 을 묻는다.
+                # press_ok_ts 는 **지우지 않는다** — 누르기 시퀀스는 실제로 끝났고,
+                # 판정 비교는 `_pf > _pk` 로 시각 순서가 가린다(이게 그 뒤에 온다).
+                state["press_fail_ts"] = time.time()
     except Exception:
         pass
 
@@ -1499,7 +1533,10 @@ state = {
     "align_block_ts": 0.0,  # 그 사유를 마지막으로 갱신한 시각(낡은 값 구분용)
     "pressing":     False,  # 누르기 시퀀스 진행 중
     "press_status": None,   # 누르기 진행 메시지
-    "lit_note":     None,   # 직전 회차의 점등 측정 한 줄 (표시·기록 전용, 판정 아님)
+    "lit_note":     None,   # 직전 회차의 점등 측정 한 줄 (표시·기록 겸 판정 근거)
+    "lit_verdict_ts": 0.0,  # 점등 대조가 끝난 시각 — 대시보드가 이걸 기다린다.
+                            #   D 프레임이 복귀+2초에 **스레드로** 찍히므로
+                            #   press_ok_ts 보다 늦게 온다. 그 간격을 메우는 신호다.
     "authority":    False,   # 이동 제어권 — 대시보드(8080)가 부여/회수하는 주도권.
                             # False면 모든 이동(서보·스캔·패드·안무·press) 거부,
                             # 카메라·OCR·UI 관찰은 유지. fail-closed: 기본 False,
@@ -2464,6 +2501,11 @@ def status():
     # 이번 단계의 실패여야 하고(> scene_ts), 재시도가 성공했으면 실패가 아니다(> press_ok_ts).
     _pf, _pk = (s.get("press_fail_ts") or 0), (s.get("press_ok_ts") or 0)
     press_failed = bool(sc in (0, 4) and _pf > (s.get("scene_ts") or 0) and _pf > _pk)
+    # 점등 대조가 이번 단계에 대해 끝났나. 대시보드는 press_ok_ts 를 본 뒤 이걸
+    # 짧게 기다린다 — D 프레임이 복귀+2초에 스레드로 찍혀 판정이 늦게 오기 때문이다.
+    # 이것이 True 인데 press_failed 가 False 면 "점등까지 확인됐다"는 뜻이다.
+    lit_verdict = bool(sc in (0, 4)
+                       and (s.get("lit_verdict_ts") or 0) > (s.get("scene_ts") or 0))
     # ▶ 다음 준비 알림: 게이트 있는 단계(①⑤ press·③ 문열림)에서 조건이
     # 충족되는 순간 1회만 로그 — ②④⑥은 항상 진행 가능이라 알림 생략
     if _n is not None and sc in (0, 2, 4):
@@ -2485,6 +2527,8 @@ def status():
                    dist=s.get("target_dist"),
                    pressing=s.get("pressing"), press_status=s.get("press_status"),
                    lit_note=s.get("lit_note"),
+                   scene_lit_verdict=lit_verdict,
+                   lit_verdict_ts=s.get("lit_verdict_ts"),
                    lift=s.get("lift"), wall_tilt=s.get("wall_tilt"),
                    wall_flat=s.get("wall_flat"),
                    base_align=s.get("base_align"), align_note=s.get("align_note"),
@@ -3001,6 +3045,44 @@ CABIN_TOL_LAT_CM = 8.0    # ④ 횡(패널까지 거리) 허용 — 베이스로
                           #   한계로 설계된 적이 없다. 19cm 예산이 실제 제약이다.
 
 
+# ── ② 문앞 전용 종료 문턱 (2026-11-30, 실기 근거) ───────────────────────────
+# 🔴 왜 ② 만 느슨한가 — 11/30 실기. 반복1 이 **전진 -1.2cm · 횡 -9.6cm · 회전 -0.2°**
+#   (dist 9.67cm) 로 끝났다. 2026-09-09 3단 기준선(dist 10.0cm / yaw +2.4°)을 두 축
+#   모두 이긴 자세다. 그런데 POSE_DONE_M(5cm) 에 걸려 반복2 가 열렸고, 남은 9.6cm 가
+#   거의 전부 횡이라 조준각이 atan(9.6/1.2) ≈ 83° 로 폭발했다. 로봇은 84° 돌고 24°
+#   되돌리고 12.8cm 후진한 끝에 10.8cm 로 **더 나빠져** 무진전 중단으로 끝났다.
+# 🔴 5cm 가 애초에 도달 불가였다 — 그 시점 AMCL 1σ 는 σx 22.0cm · σy 13.1cm 다
+#   (journey jsonl cov, 10:57:06). 11/18 Nav2 실패(3cm 목표 vs 1σ 17.8cm)와 **같은
+#   범주의 오류**다. 3cm → 5cm 완화는 전혀 모자랐다.
+# 왜 10cm 인가: 9/9 기준선이 10.0cm 이고, 그것을 이기는 것이 ② 의 합격선이다
+#   (`_auto_front_nav2` 독스트링 "합격선"). 잣대보다 가는 목표를 다시 세우지 않는다.
+# ⚠ ④⑥ 는 건드리지 않는다 — ④ 는 축별 판정(CABIN_TOL_*)이 따로 있고, ⑥ 은 뒤에
+#   목적지 주행이 측위를 그대로 이어받아 기준이 다르다.
+FRONT_DONE_M = 0.10
+
+# ── 조준각 폭발 가드 (2026-11-30) ───────────────────────────────────────────
+# `조준각 = atan(횡 / 남은거리)` 는 전진 잔여가 작아지면 폭발한다. 이 파일은 그것을
+# 이미 알고 ④ 에만 처방(물러남 + 축별 판정)을 뒀고, ⑥ 은 ±22° 클램프로 **거부**한다
+# (SCENE_CLAMP_TURN_DEG_BY_SCENE — 좌표경로 12회 중 10회가 그 거부였다).
+# ② 에는 둘 다 없어서 **83° 가 그냥 실행됐다.** 거부(=폴백)가 아니라 **중단**으로
+# 막는다 — ② 는 폴백이 없고(SCENE_COORD_FALLBACK={5}), 직전 반복이 이미 ③정렬을
+# 마쳤으므로 그 자리에 서는 것이 "거의 다 온 자세"를 지키는 유일한 길이다.
+SCENE_AIM_STOP_SCENES = (1,)    # ② 문앞만. ⑥ 은 기존 클램프가 담당한다
+AIM_STOP_DIST_M       = 0.25    # 목표가 이보다 가까울 때만 — 먼 거리의 큰 회전은 정상이다
+AIM_STOP_TURN_DEG     = 70.0    # 이보다 큰 ①정렬을 요구하면 그 반복을 열지 않는다
+# 🔴 70° 는 **전수 실측으로 고른 값이다** (로그 51개, 씬1 ①정렬 17건).
+#   처음 45° 로 뒀다가 회귀를 발견해 올렸다 — 48~62° 회전은 실제로 일을 한다:
+#       +48.8° → dist 0.144 → 0.100    +50.5° → 0.124 → 0.114
+#       +54.2° → 0.159 → 0.099         +62.1° → 0.130 → **0.024 완료**
+#   반면 70° 를 넘으면 두 건 모두 자세를 버린다:
+#       +80.5° → 0.165 → 0.120 이지만 **yaw -97.3°** (2026-09-04)
+#       +82.9° → 0.097 → **0.108 악화** → 무진전 중단 (2026-11-30)
+#   45° 로 뒀으면 위 +62.1° 성공을 막았을 것이다. 그래서 "큰 회전은 다 나쁘다"가
+#   아니라 **"조준각이 폭발한 회전만 나쁘다"** 가 맞는 진술이다.
+# 참고: FRONT_DONE_M(10cm)과 맞물려 동작한다 — 10cm 안쪽 건은 반복2 가 아예 열리지
+#   않으므로, 이 가드가 실제로 쓰이는 구간은 dist 10~25cm 다.
+
+
 def _pose_ok(n, dist, fwd_cm, lat_cm, rot_deg):
     """안무 합격 판정. 씬 3(④ 캐빈 진입)만 축별로 보고 나머지는 종전 dist 기준.
 
@@ -3011,6 +3093,8 @@ def _pose_ok(n, dist, fwd_cm, lat_cm, rot_deg):
         return False
     if n == 3:
         return abs(fwd_cm) <= CABIN_TOL_FWD_CM and abs(lat_cm) <= CABIN_TOL_LAT_CM
+    if n == 1:
+        return dist <= FRONT_DONE_M      # 근거: FRONT_DONE_M 주석
     return dist <= POSE_DONE_M
 # 한 구간(_scene_leg 1회)에서 허용하는 최대 스텝. 진동 감지가 '개선 없을 때만'
 # 세도록 바뀌어서, 아주 느리게 개선되는 경우 무한히 돌 여지가 생겼다 — 그 상한.
@@ -4964,7 +5048,17 @@ class ElevatorTracker(Node):
         prev_dist = None      # 직전 반복 시작 시점의 dist — 무진전 판정용
         stop_why = None       # 조기 중단 사유 (최종 결과에 실린다)
         retreat_n, retreat_cm = 0, 0.0   # 물러남 누적(위 상수 주석)
-        for it in range(1, SCENE_MAX_ITERS + 1):
+        # 🔴 물러남은 **보정 예산을 먹지 않는다** (2026-11-30, 실기 근거).
+        #   11/30 ④ 실측: 반복1 진입주행 → 반복2·3 물러남 → 반복4 도그렉으로 잔여를
+        #   33.7cm → 10.1cm 까지 줄였다. 그런데 그 반복4 의 ③정렬(제자리 회전 -49.9°)이
+        #   **로봇을 19.3cm 이동시켰다** — odom 도 같이 19.3cm 라 AMCL 점프가 아니라
+        #   실제 이동이다(map -47.881,+6.977 → -48.000,+7.129). 그 19.3cm 가 최종 잔여
+        #   19.5cm 의 전부이고, 반복4 가 마지막 차례라 **자기가 만든 오차를 고칠 반복이
+        #   없었다.** 결과: ⑤ 에서 `팔 상한 초과 … 부족 41mm` 로 2층 버튼을 못 눌렀다.
+        #   물러남은 조준각을 눕히는 **준비 동작**이고 잔여를 줄이는 보정이 아니다.
+        #   그러니 보정 횟수(SCENE_MAX_ITERS)와 같은 지갑에서 빼면 안 된다.
+        #   상한은 여전히 유한하다 — 물러남 자체가 RETREAT_MAX_COUNT·누적 cm 로 막혀 있다.
+        for it in range(1, SCENE_MAX_ITERS + RETREAT_MAX_COUNT + 1):
             res = self._scene_residual(tgt)
             if res is None:
                 self._dlog(f"[AUTO] 씬{n} 반복{it} — 자세 조회 실패, 중단")
@@ -4997,6 +5091,22 @@ class ElevatorTracker(Node):
             fwd_plan = abs(turn_fwd) <= abs(turn_rev)
             turn = turn_fwd if fwd_plan else turn_rev
             why = "전진안 선택" if fwd_plan else "후진안 선택"
+
+            # 🔴 조준각 폭발 중단 — 근거는 AIM_STOP_* 상수 주석에 있다.
+            #   직전 반복이 ③정렬까지 마쳤으므로 **지금 서 있는 자세가 최선**이다.
+            #   큰 회전을 커밋하면 그 자세를 버리고, 되돌리는 회전까지 두 번 돈다
+            #   (11/30 ②: 84° → -24° → 후진 12.8cm → 9.7cm 가 10.8cm 로 악화).
+            #   `무진전 중단`(아래 반복 머리)은 **피해가 난 뒤**에야 판정하므로 이걸
+            #   못 막는다. 그래서 회전을 내보내기 전에 본다.
+            if (n in SCENE_AIM_STOP_SCENES and dist <= AIM_STOP_DIST_M
+                    and abs(turn) >= AIM_STOP_TURN_DEG):
+                stop_why = (f"조준각 폭발 중단 (dist {dist:.3f}m · 전진 {fwd_cm:+.1f}cm "
+                            f"횡 {lat_cm:+.1f}cm 에서 ①정렬 {turn:+.0f}° 요구 — "
+                            f"한계 ±{AIM_STOP_TURN_DEG:.0f}°. 거의 다 온 자세를 "
+                            f"큰 회전으로 버리지 않는다)")
+                self._dlog(f"[AUTO] 씬{n} 반복{it} {stop_why}. "
+                           f"남은 반복({SCENE_MAX_ITERS - it + 1}회)을 건너뛴다")
+                break
 
             # 물러남 — 위 SCENE_RETREAT_SCENES 주석이 근거다.
             #   회전을 **하기 전에** 거리를 벌어 두는 것이 요점이다(회전 0으로 후진).
@@ -7564,6 +7674,7 @@ class ElevatorTracker(Node):
         with state_lock:
             state["pressing"] = True
             state["lit_note"] = None     # 지난 회차 값이 남아 화면에 섞이지 않게
+            state["lit_verdict_ts"] = 0.0  # 지난 회차 판정을 이번 것으로 읽지 않게
             _scene0 = state.get("scene")
         # 고정 모드(표를 아는 상태)인가 — 이 시퀀스 내내 같은 답을 쓴다.
         _pin_p, _ = _lift_pin()

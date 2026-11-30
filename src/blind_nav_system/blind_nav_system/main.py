@@ -3530,6 +3530,17 @@ def _elev_wait_ready(timeout=45, tok=None):
         time.sleep(0.3)
     return False
 
+# 누르기 시퀀스가 끝난(press_ok_ts) 뒤 **점등 판정**을 기다리는 창(초).
+# 왜 기다려야 하나 — 엘베앱의 D 프레임은 "복귀+2초"에 **스레드로** 찍히고, 점등 대조는
+# 그 뒤에 돈다. 그래서 판정이 press_ok_ts 보다 늦게 온다. 2026-11-30 실측:
+#   10:56:43 `✅ 누르기 완료`(press_ok_ts) → 10:56:44 `[LIT] 's' 0.0% → 0.1%`
+# 이 창이 없으면 대시보드가 10:56:43 에 "ok" 를 돌려주고 1초 뒤의 판정을 **못 본다**.
+# 실제로 그날 ▼ 를 누르지 못한 채 ② 로 넘어갔다.
+# 4초: D 지연 2초 + 캡처·JPEG·파일쓰기 여유. 창이 지나면 **종전대로 "ok"** 다
+# (fail-open) — 점등은 보조 신호이고, 못 왔다고 여정을 끊지는 않는다.
+_LIT_WAIT_SEC = 4.0
+
+
 @_jr_traced("elev_wait_press_done", post=_jr_cancel_post)
 def _elev_wait_press_done(timeout=30):
     """누르기 완료 대기 — press 씬(0/4)의 scene_next_ok(press_ok_ts>scene_ts) True까지.
@@ -3550,6 +3561,7 @@ def _elev_wait_press_done(timeout=30):
     ※ "ok" 가 아니어도 여정이 반드시 끊기는 것은 아니다 — "press_failed" 는 사람 확인으로
       간다(S1 은 그대로다. 아래 `_press_done_or_confirm` 주석 참조)."""
     t0 = time.time()
+    _lit_t0 = [None]      # 점등 판정 대기를 시작한 시각(리스트 = 루프 안에서 쓰기 위함)
     while time.time() - t0 < timeout:
         with _auto_lock:
             if _AUTO.get("cancel"):
@@ -3560,17 +3572,33 @@ def _elev_wait_press_done(timeout=30):
             t0 += _auto_pause_wait()
             continue
         st = _elev_status()
+        # 🔴 순서를 바꿨다 (2026-11-30) — 실패를 **먼저** 본다. 점등 판정은 press_ok_ts
+        #   보다 늦게 오므로, next_ok 를 먼저 보고 즉시 반환하면 판정을 영원히 못 본다.
+        #   순서를 바꿔도 다른 실패 경로는 안 바뀐다: scene_press_failed 는 엘베앱에서
+        #   `_pf > scene_ts and _pf > _pk` 로 이미 시각 순서를 가려 내보낸다.
+        if st and st.get("scene_press_failed"):
+            _log("AUTO", "🚨 엘베앱 누르기 실패 보고 — 사람 확인으로 넘긴다 "
+                         + (f"({st.get('lit_note')})" if st.get("lit_note") else ""))
+            return "press_failed"
         if st and st.get("scene_next_ok"):
+            # 점등 판정을 _LIT_WAIT_SEC 만큼 기다린다(근거: 그 상수 주석).
+            if st.get("scene_lit_verdict"):
+                return "ok"
+            if _lit_t0[0] is None:
+                _lit_t0[0] = time.time()
+            if time.time() - _lit_t0[0] < _LIT_WAIT_SEC:
+                time.sleep(0.3)
+                continue
+            _log("AUTO", f"점등 판정이 {_LIT_WAIT_SEC:.0f}초 안에 오지 않았다 — "
+                         "종전대로 진행한다(점등은 보조 신호다)")
             return "ok"
-        # 엘베앱이 **접촉 판정 실패**(허공·판정 불가)를 보고하면 기다리기를 그만둔다. 이 신호를
-        # 안 보면 타임아웃(30s)까지 서 있게 된다(2026-09-23 P1 의 반대편 문제).
-        # 🔴 2026-10-02 부터 **여기서 끊지 않는다** — 이 판정은 거짓음성을 낸다. 그날 차내
+        # (위 scene_press_failed 분기가 이 자리에 있었다 — 2026-11-30 에 next_ok 보다
+        #  앞으로 옮겼다. 그 주석의 역사는 그대로 남긴다:
+        #  2026-09-23 P1 — 이 신호를 안 보면 타임아웃(30s)까지 서 있게 된다.
+        #  2026-10-02 — 여기서 **끊지는 않는다**. 접촉 판정은 거짓음성을 낸다. 그날 차내
         #    '1' 은 실제로 눌렸고(점등 사진 확인) 깊이가 24mm 짧게 읽혀 여유 31mm→7mm,
         #    버튼 눌림 2~3mm 가 그 7mm 를 먹어 5mm 문턱을 못 넘었을 뿐이다.
-        #    끊을지 물을지는 호출부가 정한다 — 이 함수는 사유만 말한다.
-        if st and st.get("scene_press_failed"):
-            _log("AUTO", "🚨 엘베앱 접촉 판정 실패(허공 또는 판정 불가) — 사람 확인으로 넘긴다")
-            return "press_failed"
+        #    끊을지 물을지는 호출부가 정한다 — 이 함수는 사유만 말한다.)
         time.sleep(0.3)
     return "timeout"
 
