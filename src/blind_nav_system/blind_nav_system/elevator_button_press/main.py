@@ -5499,8 +5499,21 @@ class ElevatorTracker(Node):
             while time.time() - t0 < timeout:
                 if not guard_off:
                     c = self._clearance(direction)       # 이동 중에도 계속 감시
-                    if c is not None and c < CLEAR_MARGIN:   # 최소 이격 침범 → 즉시 정지
-                        self._set_align_note(f"⚠ 이동 중 {side} 막힘 — 즉시 정지")
+                    # 🔴 못 재는 것도 정지 사유다 (2026-11-30). 종전
+                    #   `c is not None and c < CLEAR_MARGIN` 은 **못 재면 계속
+                    #   갔다.** 출발 전에는 None 이면 거부하는데(위 `clear is None`)
+                    #   이동 중에는 통과시키는 비대칭이었고, 라이다가 도중에 멈추면
+                    #   감시가 조용히 꺼졌다. 멈추는 비용은 걸음 하나를 다시 재는
+                    #   것이고, 못 재면서 가는 비용은 사람이다.
+                    #   (이 블록은 guard_off=False 일 때만 돈다 — 자동 여정은 리스를
+                    #    쥐는 동안 guard_off=True 라 여기 안 들어온다. 수동 운전과
+                    #    리스 반납 후 경로가 대상이다.)
+                    if c is None or c < CLEAR_MARGIN:    # 최소 이격 침범/모름 → 즉시 정지
+                        self._set_align_note(
+                            f"⚠ 이동 중 {side} 막힘 — 즉시 정지"
+                            if c is not None else
+                            f"⚠ 이동 중 {side} 여유를 확인할 수 없음 — 즉시 정지 "
+                            "(라이다 미수신·스캔 늙음 또는 섹터 전부 근접)")
                         aborted = True
                         break
                 if start_xy is not None and self._odom_xy is not None:
