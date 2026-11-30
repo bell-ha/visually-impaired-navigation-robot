@@ -1416,6 +1416,17 @@ CLEAR_MARGIN     = 0.15   # m — 이동량 비례 가드: 여유 ≥ 이동량 
 #   최종판에선 "정렬 시작 시 스캔 스냅샷 대비 가까워진 것만 차단" 방식으로 교체 예정.
 SELF_HIT_MIN     = 0.25   # m — 이보다 가까운 레이는 로봇 자기 몸/부속물로 간주(무시)
 GUARD_HALF_ANG   = 0.5236 # rad(30°) — 이동 방향 ± 이 각도 섹터를 검사
+# /scan 이 이보다 오래됐으면 _clearance 는 **모름(None)** 을 돌려준다.
+#   🔴 왜 필요한가 (2026-11-30): _on_scan 은 받은 메시지만 덮어쓰고 **받은 시각을
+#   적지 않았다.** 그래서 라이다가 멈추면 마지막 스캔이 영원히 남고, 몇 분 전
+#   "앞이 뚫렸다"로 이동을 허가한다. 특히 ④ 캐빈 안 전진 준비 구간은
+#   guard_off=True 라 26cm 비상정지가 없고 이 앞여유 검사가 **유일한 가드**다 —
+#   늙은 스캔은 가드가 아니라 가드처럼 보이는 것일 뿐이다.
+#   (같은 범주의 사고: monotonic vs epoch 를 섞어 비교해 항상 참이던 죽은 가드.)
+#   1.0초 근거: 런치의 rplidar 는 115200 보드 기본 모드(≈5.5Hz · 주기 0.18초)다.
+#   연속 3~4개를 놓쳐도 0.7초 안이라 정상 운전에서는 걸리지 않는다. 그래도 걸리면
+#   조용히 넘기지 않고 로그를 남긴다 — 실측으로 이 값을 다시 고를 수 있게.
+SCAN_STALE_MAX_S = 1.0
 NARROW_HALF_ANG  = 0.175  # rad(10°) — 계측 전용 좁은섹터. 판정에는 쓰지 않는다.
                           # ±30°는 0.95m에서 좌우 55cm씩 퍼져 옆 벽을 잡지만 ±10°는
                           # ±17cm라 거의 1D 거리다. 문 열림 감지도 같은 각을 쓴다.
@@ -3964,6 +3975,7 @@ class ElevatorTracker(Node):
 
         # 베이스 X정렬용: 라이다 + 바퀴 명령 (토글 ON일 때만 사용)
         self._scan    = None
+        self._scan_ts = 0.0       # 마지막 /scan 수신 시각(monotonic) — 나이 판정용
         self._nudging = False
         self.create_subscription(LaserScan, "/scan", self._on_scan, qos_profile_sensor_data)
         self._cmd_pub = self.create_publisher(Twist, "/stretch/cmd_vel", 10)
@@ -4174,6 +4186,10 @@ class ElevatorTracker(Node):
     # ── 베이스 전후 X정렬 (라이다 가드) ──────────────────────────────
     def _on_scan(self, msg):
         self._scan = msg
+        # 🔴 순서 주의 — 메시지부터, 시각은 그 다음. 둘 사이에 끼어든 독자는
+        #   "새 스캔 + 옛 시각" 을 보고 **늙었다**고 판정한다(= 이동 거부).
+        #   반대 순서면 "옛 스캔 + 새 시각" 이 되어 늙은 값을 신선하다고 읽는다.
+        self._scan_ts = time.monotonic()
 
     def _on_odom(self, msg):
         p_ = msg.pose.pose.position
@@ -4185,12 +4201,24 @@ class ElevatorTracker(Node):
 
     def _clearance(self, direction: float, half_ang: float = GUARD_HALF_ANG):
         """이동 방향(+1 전진 / -1 후진) ±half_ang 섹터의 최소 장애물 거리(m).
-        로봇 자기 몸(SELF_HIT_MIN 미만)은 무시. **모르면 None** — 스캔이 없을 때와
-        섹터의 유효 레이가 하나도 없을 때(전부 자기몸/무효) 둘 다다. 호출처는 전부
-        `None → 이동 거부` 다(4028·4039·5018·5054).
+        로봇 자기 몸(SELF_HIT_MIN 미만)은 무시. **모르면 None** — 세 가지다:
+        스캔이 아직 없을 때, 스캔이 SCAN_STALE_MAX_S 보다 늙었을 때(라이다 멈춤),
+        그리고 섹터의 유효 레이가 하나도 없을 때(전부 자기몸/무효).
+        호출처는 전부 `None → 이동 거부` 다(4028·4039·5018·5054).
         기본 ±30°는 이동 가드용. 문 열림 감지는 ±10°로 좁혀 호출할 것 —
         30°는 0.95m에서 좌우 55cm씩 퍼져 문 옆 벽을 계속 잡는다."""
         s = self._scan
+        # 늙은 스캔은 **없는 것으로 취급한다** — 근거는 SCAN_STALE_MAX_S 주석.
+        if s is not None:
+            _age = time.monotonic() - (self._scan_ts or 0.0)
+            if _age > SCAN_STALE_MAX_S:
+                if time.monotonic() - getattr(self, "_scan_stale_log_ts", 0.0) > 2.0:
+                    self._scan_stale_log_ts = time.monotonic()
+                    self._dlog(f"[SCAN] ⛔ /scan 이 {_age:.1f}초 전 값 "
+                               f"(상한 {SCAN_STALE_MAX_S:.1f}초) — 앞·뒤 여유를 "
+                               "'모름'으로 돌린다(이동 거부). 라이다가 "
+                               "멈췄는지 확인하라")
+                s = None
         if s is None:
             try:
                 self._scan_note(direction, half_ang)   # 스캔 없음도 표본이다
@@ -4280,7 +4308,9 @@ class ElevatorTracker(Node):
             b[k] += st[k]
         if st["ret"] is None:
             b["rnone"] += 1
-            # 🔴 None 이 두 가지 뜻을 갖게 됐으니(위 _clearance 주석) 로그에서 갈라 센다.
+            # 🔴 None 의 뜻이 여럿이니(위 _clearance 주석) 로그에서 갈라 센다.
+            #   늙은 스캔(SCAN_STALE_MAX_S 초과)은 noscan 칸으로 들어간다 —
+            #   "라이다가 값을 안 준다"는 점에서 끊김과 대처가 같다.
             #   스캔 자체가 없는 것(라이다 끊김)과 섹터가 전부 자기몸인 것(로봇이 뭔가에
             #   바짝 붙음)은 **대처가 완전히 다르다**. 한 칸에 섞으면 다음 진단이 추측이 된다.
             if not st["noscan"]:
@@ -5427,12 +5457,14 @@ class ElevatorTracker(Node):
             if not guard_off:
                 clear = self._clearance(direction)
                 if clear is None:
-                    # 문구에 두 경우를 같이 적는다 — None 은 "스캔 없음"과 "섹터의
-                    # 유효 레이 0개(전부 자기몸/무효)" 둘 다다(_clearance 주석).
-                    # 전자만 적으면 후자일 때 운영자가 라이다를 엉뚱하게 의심한다.
+                    # 문구에 세 경우를 같이 적는다 — None 은 "스캔 없음", "스캔이
+                    # 늙음(라이다 멈춤)", "섹터의 유효 레이 0개(전부 자기몸/무효)"
+                    # 셋이다(_clearance 주석). 하나만 적으면 나머지일 때 운영자가
+                    # 엉뚱한 곳을 의심한다. 늙은 경우는 [SCAN] 로그에 나이가 찍힌다.
                     self._set_align_note(
                         "이동 방향 여유를 확인할 수 없음 "
-                        "(라이다 미수신 또는 섹터 전부 근접) — 이동 불가"); return
+                        "(라이다 미수신·스캔 늙음 또는 섹터 전부 근접) "
+                        "— 이동 불가"); return
                 # 이동량 비례 가드: 이동 후에도 CLEAR_MARGIN 이격이 남으면 허용
                 if clear < abs(move_m) + CLEAR_MARGIN:
                     self._set_align_note(
