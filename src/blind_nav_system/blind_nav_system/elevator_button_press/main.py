@@ -2904,6 +2904,31 @@ RETREAT_WHEN_TURN_DEG = 30.0     # 그리고 조준각이 이보다 클 때만
 RETREAT_CM            = 15.0     # 한 번에 물러나는 양
 RETREAT_MAX_TOTAL_CM  = 30.0     # 씬 전체 누적 상한
 RETREAT_MAX_COUNT     = 2        # 횟수 상한
+# 🔴 2026-11-30 — **방향을 뒤에서 앞으로 뒤집었다** (사용자 결정).
+#   사용자 사유: "후진을 하는 도중에 뒤에 선 사람이 문에 낄 수도 있을 거 같았어.
+#   어차피 뒤를 보는 센서가 없으니까, 차라리 앞을 보고 맞추자."
+#   ■ 왜 공짜인가 — 이 동작의 목적은 `조준각 = atan(횡/거리)` 를 눕히는 것이고,
+#     거리를 늘리기만 하면 된다. **앞으로 15cm 가는 것과 뒤로 15cm 가는 것의
+#     거리 증가량이 같다.** 조준각 효과가 동일하다.
+#   ■ 무엇이 좋아지나 — 로봇이 문에 가장 가까워지는 지점이 달라진다.
+#     종전(후진 준비): 목표 −30cm (두 번 물러나면). 실측 누적 —
+#         11/05 18:05  178.8 → 163.3cm   11/13 13:14  177.3 → 161.8cm
+#         11/30 10:57  196.3 → 181.2cm   (목표는 187.5cm)
+#     이후(전진 준비): **목표 그 자체.** 목표를 문 쪽으로 지나치지 않는다.
+#   ■ 뒤를 못 본다는 것이 근거의 핵심이다. 후방 여유 실측 129건 중 **62건이 정확히
+#     0.27m** 이고 SELF_HIT_MIN=0.25 라 차단 유효 띠가 0.25~0.30m 다 — 벽인지 문인지
+#     사람인지 가리지 못한다. 게다가 ④⑥ 은 리스 부여와 함께 guard_off=True 라
+#     라이다 가드 자체가 꺼져 있다(그건 팔이 패널에 닿게 하려는 의도 설계다).
+#     즉 후진 구간에는 사람 보호 장치가 0 이었다.
+#   ■ 앞은 공간이 있다 — ④ 목표에서 앞 여유가 지도 레이캐스팅 72.5cm,
+#     11/30 실측 `전방 여유 0.87m`. 30cm 를 써도 40cm 이상 남는다.
+#   ⚠ 보정 레그는 여전히 후진이 된다(목표가 뒤에 있으므로 후진안이 뽑힌다). 다만
+#     그 후진은 **목표에서 멈춘다** — 지나쳤다 되돌아오지 않는다. 그게 이 수정의 전부다.
+#   ⚠ 로그 문구가 `물러남` → `나아감` 으로 바뀐다. 과거 로그를 grep 할 때 주의.
+#   되돌리려면: 아래 _prep_residual 의 부호를 `-RETREAT_CM` 으로, 이름을 `물러남` 으로.
+RETREAT_FWD_MARGIN_CM = 20.0     # 전진 준비 전에 요구하는 추가 앞 여유(cm).
+                                 #   15+20 = 35cm 를 못 보면 하지 않는다. 후진에는
+                                 #   이런 검사가 아예 없었다 — 앞은 재고 갈 수 있다.
 
 # 좌표 경로가 '클램프 거부'로 멈췄을 때 하드코딩(SCENE_MOVES)으로 물러설 씬.
 # ⑥ 하차뿐이다 — 여기서 안 움직이면 사람을 태운 채 엘리베이터 안에 서 있게 되고,
@@ -5108,50 +5133,90 @@ class ElevatorTracker(Node):
                            f"남은 반복({SCENE_MAX_ITERS - it + 1}회)을 건너뛴다")
                 break
 
-            # 물러남 — 위 SCENE_RETREAT_SCENES 주석이 근거다.
-            #   회전을 **하기 전에** 거리를 벌어 두는 것이 요점이다(회전 0으로 후진).
+            # 나아감 — 근거는 SCENE_RETREAT_SCENES 와 RETREAT_FWD_MARGIN_CM 주석이다.
+            #   회전을 **하기 전에** 목표와의 거리를 벌어 조준각을 눕힌다.
+            #   2026-11-30 부터 그 거리를 **앞으로** 번다(종전에는 뒤로 물러났다).
             if (n in SCENE_RETREAT_SCENES and dist <= RETREAT_WHEN_DIST_M
                     and abs(turn) >= RETREAT_WHEN_TURN_DEG
                     and retreat_n < RETREAT_MAX_COUNT
                     and retreat_cm + RETREAT_CM <= RETREAT_MAX_TOTAL_CM):
                 _after = math.degrees(math.atan2(abs(lat_cm) / 100.0,
                                                  dist + RETREAT_CM / 100.0))
-                self._dlog(f"[AUTO] 씬{n} 반복{it} 물러남 {RETREAT_CM:.0f}cm — "
-                           f"조준각 {abs(turn):.1f}도 → {_after:.1f}도 예상 "
-                           f"(dist {dist:.3f}m 횡 {lat_cm:+.1f}cm · 꼬리 횡 "
-                           f"{90 * math.sin(math.radians(abs(turn))):.0f} → "
-                           f"{90 * math.sin(math.radians(_after)):.0f}cm · 누적 "
-                           f"{retreat_cm:.0f}/{RETREAT_MAX_TOTAL_CM:.0f}cm)")
+                # 🔴 앞은 **재고 간다** — 후진에는 이 검사가 없었다. 캐빈 앞벽이
+                #   확실히 있으므로 모르면(None) 하지 않는다. guard_off=True 라
+                #   이동 중 26cm 비상정지가 없어서, 이 사전 검사가 유일한 가드다.
+                _need_m = (RETREAT_CM + RETREAT_FWD_MARGIN_CM) / 100.0
+                _cf = self._clearance(+1.0)
+                # 🔴 주행 클램프 밴드 안에 머물러야 한다 (2026-11-30).
+                #   뒤로 물러날 때는 누적이 줄어 밴드 가운데로 갔지만, 앞으로 가면
+                #   누적이 늘어 **밴드를 벗어날 수 있다.** 벗어난 자리에서 AMCL 잔여가
+                #   ±40cm 넘게 어긋나면 되돌아가는 보정이 `_drive_clamp` 에 거부되고,
+                #   로봇은 **캐빈 깊은 곳에 그대로 멈춘다**(⑤ 는 거기서 못 누른다).
+                #   11/30 ④ 실측으로 재현: 누적 211.5 → 두 번 나아가면 241.5cm 로
+                #   밴드 상한 227.5cm(=187.5+40)를 14cm 넘는다.
+                #   그래서 나아간 뒤의 누적이 밴드 안에 남는 만큼만 허용한다.
                 with state_lock:
-                    _a0 = (state.get("scene_acc") or {}).get("fwd_cm", 0.0)
-
-                def _retreat_residual(fast=False, _a0=_a0):
-                    # 남은 후진량(cm, 음수). odom 누적으로 재므로 AMCL 잡음과 무관하다.
+                    _acc_now = (state.get("scene_acc") or {}).get("fwd_cm", 0.0)
+                _band_max = base_fwd + SCENE_CLAMP_FWD_CM
+                if _acc_now + RETREAT_CM > _band_max:
+                    self._dlog(f"[AUTO] 씬{n} 반복{it} 나아감 생략 — 누적 "
+                               f"{_acc_now:+.0f}cm + {RETREAT_CM:.0f}cm 가 주행 클램프 "
+                               f"상한 {_band_max:+.0f}cm(티칭 {base_fwd:+.0f} ± "
+                               f"{SCENE_CLAMP_FWD_CM:.0f})를 넘는다. 조준각 "
+                               f"{abs(turn):.1f}도 그대로 ①정렬로 간다 — "
+                               "뒤로 물러나지는 않는다(사람이 뒤에 있다)")
+                    rejected.append(f"나아감 생략(누적 {_acc_now:+.0f}cm 밴드 초과)")
+                elif _cf is None or _cf < _need_m:
+                    self._dlog(f"[AUTO] 씬{n} 반복{it} 나아감 생략 — 앞 여유 "
+                               + ("모름(스캔 없음·전부 자기몸)" if _cf is None
+                                  else f"{_cf:.2f}m")
+                               + f" < 필요 {_need_m:.2f}m "
+                               f"({RETREAT_CM:.0f}cm 이동 + 여유 "
+                               f"{RETREAT_FWD_MARGIN_CM:.0f}cm). 조준각 "
+                               f"{abs(turn):.1f}도 그대로 ①정렬로 간다 — "
+                               "뒤로 물러나지는 않는다(사람이 뒤에 있다)")
+                    rejected.append(f"나아감 생략(앞 여유 "
+                                    + ("모름" if _cf is None else f"{_cf:.2f}m")
+                                    + ")")
+                    # continue 하지 않는다 → 아래 ①②③ 정상 경로로 떨어진다.
+                else:
+                    self._dlog(f"[AUTO] 씬{n} 반복{it} 나아감 {RETREAT_CM:.0f}cm — "
+                               f"조준각 {abs(turn):.1f}도 → {_after:.1f}도 예상 "
+                               f"(dist {dist:.3f}m 횡 {lat_cm:+.1f}cm · 꼬리 횡 "
+                               f"{90 * math.sin(math.radians(abs(turn))):.0f} → "
+                               f"{90 * math.sin(math.radians(_after)):.0f}cm · 앞 여유 "
+                               f"{_cf:.2f}m · 누적 "
+                               f"{retreat_cm:.0f}/{RETREAT_MAX_TOTAL_CM:.0f}cm)")
                     with state_lock:
-                        _a = (state.get("scene_acc") or {}).get("fwd_cm", 0.0)
-                    return -RETREAT_CM - (_a - _a0)
+                        _a0 = (state.get("scene_acc") or {}).get("fwd_cm", 0.0)
 
-                def _retreat_clamp(_remain, _a0=_a0):
-                    # 이 한 번의 후진이 RETREAT_CM 을 넘지 못하게. 누적은 위 조건이 본다.
-                    with state_lock:
-                        _a = (state.get("scene_acc") or {}).get("fwd_cm", 0.0)
-                    if abs(_a - _a0) <= RETREAT_CM + 5.0:
-                        return True
-                    self._dlog(f"[AUTO] 물러남이 {RETREAT_CM:.0f}cm 를 넘었다 "
-                               f"({_a - _a0:+.0f}cm) — 중단")
-                    rejected.append(f"물러남 초과({_a - _a0:+.0f}cm)")
-                    return False
+                    def _prep_residual(fast=False, _a0=_a0):
+                        # 남은 전진량(cm, 양수). odom 누적으로 재므로 AMCL 잡음과 무관하다.
+                        with state_lock:
+                            _a = (state.get("scene_acc") or {}).get("fwd_cm", 0.0)
+                        return RETREAT_CM - (_a - _a0)
 
-                st = self._scene_leg(n, it, "물러남", "fwd",
-                                     _retreat_residual, _retreat_clamp)
-                retreat_n += 1
-                retreat_cm += RETREAT_CM
-                if st == "abort":
-                    return _result(False, "물러남 중단")
-                # 물러났으니 dist 가 **일부러** 늘었다. 무진전 판정 기준을 비우지
-                # 않으면 다음 반복이 이걸 후퇴로 보고 break 한다.
-                prev_dist = None
-                continue
+                    def _prep_clamp(_remain, _a0=_a0):
+                        # 이 한 번의 전진이 RETREAT_CM 을 넘지 못하게. 누적은 위 조건이 본다.
+                        with state_lock:
+                            _a = (state.get("scene_acc") or {}).get("fwd_cm", 0.0)
+                        if abs(_a - _a0) <= RETREAT_CM + 5.0:
+                            return True
+                        self._dlog(f"[AUTO] 나아감이 {RETREAT_CM:.0f}cm 를 넘었다 "
+                                   f"({_a - _a0:+.0f}cm) — 중단")
+                        rejected.append(f"나아감 초과({_a - _a0:+.0f}cm)")
+                        return False
+
+                    st = self._scene_leg(n, it, "나아감", "fwd",
+                                         _prep_residual, _prep_clamp)
+                    retreat_n += 1
+                    retreat_cm += RETREAT_CM
+                    if st == "abort":
+                        return _result(False, "나아감 중단")
+                    # 나아갔으니 dist 가 **일부러** 늘었다. 무진전 판정 기준을 비우지
+                    # 않으면 다음 반복이 이걸 후퇴로 보고 break 한다.
+                    prev_dist = None
+                    continue
 
             # 진동으로 ①②가 중단돼도 ③정렬(제자리 회전)은 반드시 거친다. ③는 위치를
             # 안 건드리므로 건너뛸 이유가 없고, 건너뛰면 자세가 틀어진 채로 "완료"가
