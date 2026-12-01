@@ -1548,6 +1548,12 @@ state = {
     "lit_verdict_ts": 0.0,  # 점등 대조가 끝난 시각 — 대시보드가 이걸 기다린다.
                             #   D 프레임이 복귀+2초에 **스레드로** 찍히므로
                             #   press_ok_ts 보다 늦게 온다. 그 간격을 메우는 신호다.
+    "press_roi_fresh": None,  # 이번 회차의 점등 ROI 가 **방금 관측한 det** 에서 왔나.
+                            #   False = 타겟 잠금(최대 20초 전 관측) 박스로 대체했다.
+                            #   그 회차의 0% 는 "불이 안 켜졌다"가 아니라 "버튼 아닌
+                            #   곳을 재고 있었다"일 수 있다. 이 건물 버튼은 켜진 것을
+                            #   다시 누르면 취소되므로(사용자 확정), 대시보드는 이 값이
+                            #   True 일 때만 재시도한다. None = 아직 누르기 전.
     "authority":    False,   # 이동 제어권 — 대시보드(8080)가 부여/회수하는 주도권.
                             # False면 모든 이동(서보·스캔·패드·안무·press) 거부,
                             # 카메라·OCR·UI 관찰은 유지. fail-closed: 기본 False,
@@ -2540,6 +2546,7 @@ def status():
                    lit_note=s.get("lit_note"),
                    scene_lit_verdict=lit_verdict,
                    lit_verdict_ts=s.get("lit_verdict_ts"),
+                   press_roi_fresh=s.get("press_roi_fresh"),
                    lift=s.get("lift"), wall_tilt=s.get("wall_tilt"),
                    wall_flat=s.get("wall_flat"),
                    base_align=s.get("base_align"), align_note=s.get("align_note"),
@@ -7770,6 +7777,19 @@ class ElevatorTracker(Node):
                 self._press_roi = dict(_lkb)
                 self._dlog("[PFRAME] ROI 를 타겟 잠금 박스로 대체 — 이번 회차는 "
                            "관측 det 없이 진행한다(점등 측정을 비우지 않기 위함)")
+        # 🔴 새 회차의 표식을 **스레드를 띄우기 전에, 동기적으로** 세운다.
+        #   _press_sequence 안에서 하면 대시보드의 첫 /status 조회와 경합한다 —
+        #   그 틈에 조회하면 지난 회차의 완료·실패를 이번 것으로 읽는다.
+        #   · press_ok_ts/press_fail_ts 를 0 으로: 안 지우면 재시도를 걸자마자
+        #     대시보드가 **첫 회차의** press_ok_ts 를 보고 4초 뒤 "ok" 를 돌려준다.
+        #     재시도 누르기는 10초 넘게 걸리므로 그 판정을 끝내 못 본다.
+        #     (fail-closed: 재시도가 조용히 끝나면 완료 신호가 없어 시간초과로 끊긴다.)
+        #   · press_roi_fresh: 이번 회차의 점등 ROI 가 방금 관측한 det 에서 왔나.
+        #     대시보드가 점등 '변화 없음' 뒤 재시도를 할지 거를지 이것으로 가른다.
+        with state_lock:
+            state["press_ok_ts"]   = 0.0
+            state["press_fail_ts"] = 0.0
+            state["press_roi_fresh"] = bool((det or {}).get("box"))
         threading.Thread(target=self._press_sequence, args=(d, ext, tgt),
                          daemon=True).start()
         return None

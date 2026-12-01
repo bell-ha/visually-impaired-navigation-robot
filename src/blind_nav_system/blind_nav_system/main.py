@@ -3706,6 +3706,55 @@ def _press_done_or_confirm(res, step, scene, token):
         _auto_notify("누르기를 확인하지 못해 안내를 종료했습니다", stow_hint=True)
         _auto_set("오류", "누르기/팔복귀 미완료(타임아웃/취소) — 여정 중단")
         return False
+    # ── 점등 '변화 없음' 이면 사람에게 묻기 전에 한 번 더 누른다 ────────────────
+    # 🔴 2026-12-01 — 근거는 press 스냅샷 전수 재집계(승강장 21건, tools/press_lit_report.py)다.
+    #   · 실패가 **결정론적이지 않다.** 같은 버튼('s')·같은 높이(0.9330m, 켜짐 8건과
+    #     안켜짐 7건의 폭이 0.0mm)·같은 거리 대역에서 결과가 갈린다(0.61m 대역
+    #     켜짐3/안켜짐3, 0.62m 켜짐2/안켜짐2). 그래서 같은 자리에서 다시 누르는 것만으로
+    #     확률이 올라간다 — 승강장 62%(13/21) → 86%.
+    #   · 배제된 원인 둘: 리프트(위 폭 0.0mm — 표값이 틀렸다면 15건이 다 실패했을 것),
+    #     그리고 "팔이 못 갔다"(모자람이 켜짐 21~36mm·안켜짐 23~34mm 로 겹치고,
+    #     가장 먼 0.643~0.648m 에서 모자람이 **가장 작다** = 거리와 역상관).
+    #   · 깊이는 줄이지 않는다. PRESS_DEPTH 가 15mm 뿐이라 그만큼 빼면 스트로크가 통째로
+    #     사라져 버튼 표면에도 안 닿는다. 같은 깊이·같은 자리로 다시 누른다.
+    # ⚠ ROI 가 타겟 잠금 폴백이었던 회차는 **재시도하지 않는다.** 그 0% 는 버튼이 아닌
+    #   곳을 잰 것일 수 있고(엘베앱 _press_lit_compare 독스트링의 한계 1),
+    #   이 건물 버튼은 켜진 것을 다시 누르면 취소된다(사용자 확정 — _elev_wait_press_done
+    #   의 일시정지 주석과 같은 근거). 켜진 호출을 꺼뜨리는 쪽이 더 나쁘다.
+    # ⚠ 재시도도 실패하면 사람에게 묻지 않고 그대로 진행한다(사용자 지시 2026-12-01).
+    #   이 로봇의 사용자는 화면을 못 보므로 확인 게이트는 여정을 세우는 것과 같다.
+    #   다른 press_failed 사유(팔 상한 초과 등)는 아래 기존 확인 게이트를 그대로 쓴다 —
+    #   그것들은 "덜 뻗으면 더 나빠지는" 실패라 재시도 대상이 아니다.
+    _st  = _elev_status() or {}
+    _lit = str(_st.get("lit_note") or "")
+    if "변화 없음" in _lit:
+        if _st.get("press_roi_fresh") is not True:
+            _log("AUTO", f"{step} 점등 '변화 없음' 이지만 ROI 가 타겟 잠금 폴백이었다 — "
+                         f"0% 를 믿을 수 없어 재시도하지 않고 진행한다 ({_lit})")
+            return True
+        _snap_r = _press_snap_key(scene, token)
+        _log("AUTO", f"{step} 점등 '변화 없음' — 같은 자리에서 한 번 더 누른다 ({_lit})")
+        _jr("human", "press_retry", step=step, scene=scene, token=str(token),
+            snap_key=_snap_r, lit_note=_lit, why="lit_no_change")
+        _ok2, _why2 = _elev_press()
+        if not _ok2:
+            _log("AUTO", f"{step} 재시도 누르기가 거부됐다 ({_why2}) — 진행한다")
+            return True
+        _res2 = _elev_wait_press_done()
+        if _res2 == "ok":
+            _log("AUTO", f"{step} 재시도 뒤 점등 확인 — 계속한다 "
+                         f"({(_elev_status() or {}).get('lit_note')})")
+            return True
+        if _res2 != "press_failed":
+            # 타임아웃·취소는 종전과 같은 결말이다(위 분기와 같은 문구).
+            _auto_notify("누르기를 확인하지 못해 안내를 종료했습니다", stow_hint=True)
+            _auto_set("오류", "재시도 누르기/팔복귀 미완료(타임아웃/취소) — 여정 중단")
+            return False
+        _log("AUTO", f"{step} 재시도도 점등 확인 실패 — 묻지 않고 진행한다 "
+                     f"({(_elev_status() or {}).get('lit_note')})")
+        _jr("human", "press_retry_done", step=step, scene=scene, token=str(token),
+            snap_key=_snap_r, answer="still_unlit")
+        return True
     # 🔴 2단계(점등 자동 판정)의 학습 자료가 되는 자리다. press 스냅샷 폴더가
     #    `<시각>_scene<N>_<토큰>` 으로 떨어지므로 조인키를 같이 남기면 사람의 답과 그때의
     #    사진을 나중에 맞붙일 수 있다(예: 20261002T132320_scene4_1 ↔ scene4_1).
