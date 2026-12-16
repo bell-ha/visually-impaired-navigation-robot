@@ -40,3 +40,6 @@ files/인재양성대전/코엑스_부스_원본_*.png
 files/인재양성대전/코엑스_부스_촬영_원본.mov
 IMG_*.mov
 스크린샷*.png
+
+# 1월 colcon 빌드 산출물 (blind_nav는 colcon 아님)
+stretch_ros2_ws/
