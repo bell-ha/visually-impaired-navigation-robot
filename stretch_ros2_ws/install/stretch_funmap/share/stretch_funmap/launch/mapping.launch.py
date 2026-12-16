@@ -1,1 +1,0 @@
-/home/jongha/stretch_ros2_ws/build/stretch_funmap/launch/mapping.launch.py

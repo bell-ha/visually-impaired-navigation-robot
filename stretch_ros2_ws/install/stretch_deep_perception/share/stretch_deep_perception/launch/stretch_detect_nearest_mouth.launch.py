@@ -1,1 +1,0 @@
-/home/jongha/stretch_ros2_ws/build/stretch_deep_perception/launch/stretch_detect_nearest_mouth.launch.py

@@ -1,1 +1,0 @@
-/home/jongha/stretch_ros2_ws/src/stretch_ros2/stretch_demos/launch/open_drawer.launch.py

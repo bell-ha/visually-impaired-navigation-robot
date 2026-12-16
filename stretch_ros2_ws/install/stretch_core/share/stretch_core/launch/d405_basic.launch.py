@@ -1,1 +1,0 @@
-/home/jongha/stretch_ros2_ws/build/stretch_core/launch/d405_basic.launch.py

@@ -1,1 +1,0 @@
-/home/jongha/stretch_ros2_ws/build/stretch_calibration/launch/simple_test_head_calibration.launch.py

@@ -1,1 +1,0 @@
-/home/jongha/stretch_ros2_ws/build/stretch_description/ament_cmake_environment_hooks/local_setup.sh

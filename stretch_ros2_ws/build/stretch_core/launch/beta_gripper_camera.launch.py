@@ -1,1 +1,0 @@
-/home/jongha/stretch_ros2_ws/src/stretch_ros2/stretch_core/launch/beta_gripper_camera.launch.py

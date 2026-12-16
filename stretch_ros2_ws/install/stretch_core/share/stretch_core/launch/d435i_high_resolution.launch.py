@@ -1,1 +1,0 @@
-/home/jongha/stretch_ros2_ws/build/stretch_core/launch/d435i_high_resolution.launch.py
