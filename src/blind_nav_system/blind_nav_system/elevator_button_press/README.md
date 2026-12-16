@@ -166,7 +166,10 @@ python3 ~/GitHub/visually-impaired-navigation-robot/src/blind_nav_system/blind_n
 ```bash
 cd ~/GitHub/visually-impaired-navigation-robot/src/blind_nav_system
 python3 -m venv --system-site-packages venv && source venv/bin/activate && pip install -r requirements.txt
-# frozen model 2개는 Google Drive에서 ocr-rcnn-v2/.../frozen_model/ 에 다운로드 (gdown)
+cd blind_nav_system/elevator_button_press && git clone https://github.com/zhudelong/ocr-rcnn-v2.git
+# 모델: https://drive.google.com/file/d/1FVXI-G-EsCrkKbknhHL-9Y1pBshY7JCv/view (ocr-rcnn-v2 README 의 model 링크)
+# 풀어서 detection_graph_640x480.pb · ocr_graph.pb 를
+#   ocr-rcnn-v2/src/button_recognition/scripts/ocr_rcnn_lib/frozen_model/ 에 둔다 (ocr_rcnn_server.py 가 이 경로를 읽는다)
 # 단독 추론 스크립트(ocr_rcnn_infer.py)는 삭제됨 — 추론은 main.py가 띄우는
 # ocr_rcnn_server.py(stdin/stdout, 모델 1회 로딩)를 통해서만 돈다.
 ```
@@ -176,7 +179,8 @@ python3 -m venv --system-site-packages venv && source venv/bin/activate && pip i
 ## 알려진 한계 / 다음 단계
 
 - **접촉 판정은 단단한 벽 전제** — 태블릿은 밀려서 "허공" 오판 (버그 아님)
-- 실물 버튼 **점등 확인**(press 성공 지표)은 미구현 — ROI 밝기 비교 예정
+- 실물 버튼 **점등 확인** — 2026-11-18 구현(`_lit_ratio`, R>200 화소 비율, 켜짐 경계 11.0%).
+  대시보드가 '변화 없음'이면 같은 자리에서 1회 재시도한다(2026-12-01, 실기 미검증). 재집계: `tools/press_lit_report.py -v`
 - **문 열림 감지** (설계됨, 미구현): 정면 라이다/depth 거리 급증(문=사라지는 벽) + 층 표시기
   OCR(빨간 7세그 숫자 인식 실측 확인) AND 조합. 층 표시기(~2m)는 body 카메라 틸트업 담당
 - 음성 통합: `interface.py`에서 `/elevator/target` 토픽으로 팔레트 선택을 대체하는 구조 예정

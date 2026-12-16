@@ -1,6 +1,7 @@
 # 실행 매뉴얼 (RUNBOOK)
 
 로봇 앞에서 바로 보는 문서. 모든 실행 명령어를 여기에 모았다.
+처음 설치(리포에 없는 것 받기)는 [HANDOVER.md](HANDOVER.md) 2절과 [setup/](../setup/).
 하드웨어 사양과 알려진 이슈는 [HARDWARE.md](HARDWARE.md) 참조.
 
 ---
@@ -53,10 +54,8 @@ ros2 launch /home/hello-robot/GitHub/visually-impaired-navigation-robot/src/blin
 
 포함 노드: `stretch_driver` · RPLidar · RealSense D435i · `map_server` · AMCL · Nav2
 
-패키지 경로로 실행할 때:
-```bash
-ros2 launch blind_nav_system stretch_robot_process.launch.xml
-```
+대시보드(6절)의 런치 버튼도 같은 파일을 띄운다. `blind_nav_system` 은 ROS 패키지로 등록돼 있지 않으므로
+`ros2 launch blind_nav_system ...` 형태로는 안 뜬다 — 파일 경로로 띄운다.
 
 ---
 
@@ -179,11 +178,11 @@ python3 cabin_render.py
 
 | 파일 | 내용 |
 |---|---|
-| `$PKG/config/location.yaml` | 목적지 이름 → Nav2 좌표 매핑 |
-| `$PKG/maps/*.pgm` + `*.yaml` | 사전 생성 실내 지도 (층별 `floor1`~`floor5` · `itrc` · `cabin_run` · 백업 `all_backup_20260902` · `all_with_cabin`) |
+| `$PKG/config/location.yaml` | 목적지 이름 → Nav2 좌표 매핑. 코드가 읽는 설정은 이 파일 하나다(지난 백업은 `archive/`) |
+| `$PKG/maps/*.pgm` + `*.yaml` | 층별 지도 `floor1`~`floor5` (2026-11-11부터, floor5 좌표계로 통일) · `itrc` (시연장) |
 | `$APP/elevator_button_press/button_layout.json` | 버튼 패널 배치 |
 | `$APP/elevator_button_press/aim_trim.json` | 조준 보정값 |
-| `~/.ros/fastdds_no_shm.xml` | FastDDS SHM 비활성 (UDP 강제) |
+| `~/.ros/fastdds_no_shm.xml` | FastDDS SHM 비활성 (UDP 강제). 사본은 `setup/` |
 
 ---
 
@@ -205,7 +204,7 @@ python3 cabin_render.py
 
 - [HARDWARE.md](HARDWARE.md) — 하드웨어 사양 · 카메라 시리얼 · 물리 제약
 - [NAVIGATION.md](NAVIGATION.md) — Navigation & SLAM 가이드
-- [../src/blind_nav_system/blind_nav_system/elevator_button_press/readme.md](../src/blind_nav_system/blind_nav_system/elevator_button_press/readme.md)
+- [../src/blind_nav_system/blind_nav_system/elevator_button_press/README.md](../src/blind_nav_system/blind_nav_system/elevator_button_press/README.md)
 - [../src/blind_nav_system/blind_nav_system/people_tracker/README.md](../src/blind_nav_system/blind_nav_system/people_tracker/README.md)
 - [../src/blind_nav_system/blind_nav_system/cabin_mapping/README.md](../src/blind_nav_system/blind_nav_system/cabin_mapping/README.md)
 - [../src/blind_nav_system/blind_nav_system/interface-spec.md](../src/blind_nav_system/blind_nav_system/interface-spec.md)

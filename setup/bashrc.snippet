@@ -1,0 +1,12 @@
+# ~/.bashrc 끝에 붙인다 (이 로봇에서 실제로 쓰던 줄만 추렸다, 2026-12-16)
+source /opt/ros/humble/setup.bash
+source ~/ament_ws/install/setup.bash          # stretch_ros2 포크(bell-ha/human-nav)를 colcon 빌드한 곳
+export ROS_DOMAIN_ID=0
+unset ROS_LOCALHOST_ONLY
+export RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+# FastDDS 공유메모리 끄기 — fastdds_no_shm.xml 머리 주석에 이유가 있다
+export FASTRTPS_DEFAULT_PROFILES_FILE=$HOME/.ros/fastdds_no_shm.xml
+# VS Code snap 이 띄운 셸에서 RViz 가 죽는 것 방지
+export LD_LIBRARY_PATH=$(echo $LD_LIBRARY_PATH | tr ":" "\n" | grep -v "/snap/" | tr "\n" ":" | sed "s/:$//")
+export LD_PRELOAD=/lib/x86_64-linux-gnu/libpthread.so.0
+alias blind='cd ~/GitHub/visually-impaired-navigation-robot/src/blind_nav_system/blind_nav_system'

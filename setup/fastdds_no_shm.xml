@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- FastDDS 공유메모리(SHM) 전송 비활성화 — 로컬 통신을 UDP 루프백으로 강제.
+     이유: /dev/shm 세그먼트 손상·잠김으로 "탐색은 되는데 데이터가 안 오는"
+     고장이 반복 발생 (2026-07-21 섬 분리, 2026-07-24 데이터 채널 잠김 실측).
+     되돌리기: ~/.bashrc의 FASTRTPS_DEFAULT_PROFILES_FILE 줄 삭제 후 전체 재시작. -->
+<profiles xmlns="http://www.eprosima.com/XMLSchemas/fastRTPS_Profiles">
+  <transport_descriptors>
+    <transport_descriptor>
+      <transport_id>udp_only</transport_id>
+      <type>UDPv4</type>
+      <!-- 대용량 메시지(지도 5MB 등) 조각 유실 방지 — 커널 한도는
+           /etc/sysctl.d/99-ros2-udp-buffers.conf (rmem_max 16MB)와 짝 -->
+      <sendBufferSize>8388608</sendBufferSize>
+      <receiveBufferSize>8388608</receiveBufferSize>
+      <!-- ★ loopback 강제 (2026-09-01): 모든 ROS 노드가 이 로봇 한 대에서 돈다.
+           디스커버리·데이터를 127.0.0.1에만 태워, 불안정한 WiFi 멀티캐스트를
+           통한 참가자 고립(elevator_tracker nodes=2 vs 시스템 31, DECISIONS #15)을
+           제거한다. 원격(다른 PC)에서 ROS를 봐야 하면 이 블록을 지워야 함.
+           되돌리기: 이 interfaceWhiteList 블록 삭제 후 전체 재시작. -->
+      <interfaceWhiteList>
+        <address>127.0.0.1</address>
+      </interfaceWhiteList>
+    </transport_descriptor>
+  </transport_descriptors>
+  <participant profile_name="no_shm_participant" is_default_profile="true">
+    <rtps>
+      <userTransports>
+        <transport_id>udp_only</transport_id>
+      </userTransports>
+      <useBuiltinTransports>false</useBuiltinTransports>
+    </rtps>
+  </participant>
+  <data_writer profile_name="no_shm_writer" is_default_profile="true">
+    <qos>
+      <data_sharing><kind>OFF</kind></data_sharing>
+    </qos>
+  </data_writer>
+  <data_reader profile_name="no_shm_reader" is_default_profile="true">
+    <qos>
+      <data_sharing><kind>OFF</kind></data_sharing>
+    </qos>
+  </data_reader>
+</profiles>

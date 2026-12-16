@@ -16,7 +16,7 @@ blind_nav_system/
 ├── vision_assistant.py      # 시각 보조 — 카메라 → GPT-4o Vision → TTS
 ├── interface-spec.md        # interface.py 상세 구현 명세
 ├── people_tracker/          # 사람 감지·분류·마커 퍼블리시 (별도 프로세스)
-├── obstacle_pusher/         # 물체 장애물 밀기 (구현 예정)
+├── obstacle_pusher/         # 물체 장애물 밀기 — 인터뷰 후 폐기, 코드만 남김
 └── tools/                   # 독립 실행 도구 (armleft, mouse_teleop 등)
 ```
 
@@ -173,7 +173,9 @@ YOLOv8n + ByteTrack + depth + TF2로 사람을 맵 좌표에서 추적·분류.
 
 ---
 
-### `obstacle_pusher/` — 물체 밀기 모듈 (구현 예정)
+### `obstacle_pusher/` — 물체 밀기 모듈 (폐기)
+
+> 당사자 인터뷰에서 원하지 않는다는 답을 듣고 폐기했다(최상위 README "장애물 밀기 — 구현 후 폐기"). 아래는 설계 기록으로만 남긴다.
 
 Nav2 경로 상 물체 장애물에 대해 **우회 비용 vs 밀기 비용** 비교 후 시간 최적 행동 선택.
 
@@ -246,4 +248,4 @@ python3 main.py
 | NavigateThroughPoses 동작 확인 | Nav2 액션 서버 응답 검증 |
 | 실시간 재계획 검증 | 접근자 등장 시 `[NAV] 접근자 경유지 갱신` 로그 확인 |
 | `/nav/waypoints` RViz 확인 | 노란 구체 실제 표시 여부 |
-| obstacle_pusher 전체 구현 | 4개 파일 미구현 |
+| ~~obstacle_pusher 전체 구현~~ | 폐기 — 진행하지 않는다 |

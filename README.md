@@ -211,20 +211,23 @@ GPT는 말을 의도로 바꾸는 데까지만 사용합니다.
 
 ## 실행
 
-로봇(Stretch SE3) 위에서 도는 시스템입니다. 명령 전문과 자주 겪는 문제는 [RUNBOOK](docs/RUNBOOK.md)에 있습니다.
+로봇(Stretch SE3) 위에서 도는 시스템입니다. colcon 패키지가 아니라 `python3` 로 직접 실행합니다.
+
+- **처음 설치** — 리포에 없는 것(Nav2 설정 포크 · 시스템 설정 · 모델 · API 키)까지 [인수인계 문서](docs/HANDOVER.md) 2절
+- **명령 전문과 자주 겪는 문제** — [RUNBOOK](docs/RUNBOOK.md)
 
 ```bash
 # 1. 로봇 상태 점검 · 홈
 stretch_robot_battery_check.py && stretch_free_robot_process.py && stretch_robot_home.py
 
-# 2. 가상환경
+# 2. 대시보드(:8080) — 음성 인터페이스를 띄우고, 런치·RViz·엘리베이터 앱(:5000)을 버튼으로 켠다
 source src/blind_nav_system/venv/bin/activate
+cd src/blind_nav_system/blind_nav_system && python3 main.py
 
-# 3. 전체 기동 (ROS2 노드 · 관제 :8080 · 버튼 앱 :5000)
-ros2 launch blind_nav_system stretch_robot_process.launch.xml
+# 3. 런치 (대시보드 버튼 대신 터미널로 띄울 때) — 드라이버 · 라이다 · 카메라 2대 · AMCL · Nav2
+ros2 launch ~/GitHub/visually-impaired-navigation-robot/src/blind_nav_system/launch/stretch_robot_process.launch.xml
 
-# 4. RViz 에서 2D Pose Estimate 로 초기 위치 지정
-ros2 run rviz2 rviz2
+# 4. RViz 에서 2D Pose Estimate 로 초기 위치 → 대시보드에서 현재 층 선택 → 목적지
 ```
 
 > [!NOTE]
@@ -237,7 +240,7 @@ ros2 run rviz2 rviz2
 
 | 한계 | 왜 남아 있나 | 다음 |
 |---|---|---|
-| **완주 2회 (자동 여정 62회 중).** 조건별 반복 측정 없음 | 대부분 개발 중 시험 주행이다. 목적지 구간은 사람이 도중에 끊은 회차가 많다 | 조건당 반복 측정 |
+| **완주 2회 (자동 여정 62회 중), 엘리베이터를 거친 것은 1회.** 조건별 반복 측정 없음 | 대부분 개발 중 시험 주행이다. 목적지 구간은 사람이 도중에 끊은 회차가 많다 | 조건당 반복 측정 |
 | **탑승이 문 닫힘 시간을 못 맞춘다** | 전진 185 cm를 제한 시간에 못 끝낸다 | 속도·타이밍 조정 |
 | **좌표 기반 정렬 실기체 미검증** | 시뮬·정지 계산까지만 | odom·AMCL 동시 로깅 |
 | 버튼 매핑이 오프라인에 머문다 | 손끝 TF가 없고, 위치제어 팔이 **막혀도 도달했다고 보고**한다 | TF 추가 |
@@ -255,6 +258,7 @@ ros2 run rviz2 rviz2
 
 | | |
 |---|---|
+| [인수인계 (HANDOVER)](docs/HANDOVER.md) | **이어받는 사람은 여기부터** — 설치 · 폴더 구조 · 현재 상태 · 하지 말 것 |
 | [설계 노트 (DESIGN)](docs/DESIGN.md) | 왜 그렇게 만들었나 — 볼 수 없는 사용자 · 엘리베이터 · 통합 |
 | [실행 매뉴얼 (RUNBOOK)](docs/RUNBOOK.md) | 모든 실행 명령어 · 설정 파일 · 자주 겪는 문제 |
 | [하드웨어 사양](docs/HARDWARE.md) | 카메라 시리얼 고정 · 물리 제약 |
