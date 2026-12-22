@@ -102,7 +102,6 @@ visually-impaired-navigation-robot/
 │           └── snapshots/             버튼 사진 · 누르기 전후 사진 (분석 원자료)
 ├── model/                    손잡이 3D 출력 파일 (stl · 3mf)
 ├── files/                    참고 논문 · 발표 자료 · 인터뷰 · 영상
-├── archive/                  지난 백업 (코드가 읽지 않음, 되돌릴 때만)
 └── .claude/                  결함 목록(FINDINGS) · 설계 결정(DECISIONS) · AI 작업 규칙
 ```
 
@@ -117,9 +116,18 @@ visually-impaired-navigation-robot/
 |---|---|
 | `obstacle_pusher/` | 장애물 밀기 — 인터뷰 후 폐기. 아무도 import 하지 않는다. 다만 대시보드 `main.py` 의 `/obstacle_pusher/*` 구독(879-880줄), `/toggle_obstacle_push` 라우트(2087줄), `navigation_client.py` 의 `_obstacle_cb` 연결은 남아 있다 |
 | `src/blind_nav_system/yolov8n.pt` | `obstacle_pusher/yolov8n.pt` 와 같은 파일. 코드 참조 0(정황) — 사람 추적은 `people_tracker/` 에서 따로 받는다 |
-| `tools/hardware/test.py` 등 시험 도구 | RUNBOOK 에만 언급. 여정 코드는 쓰지 않는다 |
+| `tools/hardware/` 시험 도구 (`input.py` · `input_bridge.py` · `web_test.py` 등) | RUNBOOK 에만 언급. 여정 코드는 쓰지 않는다 |
 | `config/location_itrc.yaml` · `config/itrc.txt` · `maps/itrc.*` | 시연장용. 코드 참조 0 |
 | `src/urdf/human_safety_zone.xacro` | Nav2 포크에 복사해 쓴다(정황). 이 리포의 코드는 읽지 않는다 |
+
+### 정리하며 지운 것 (2026-12-22)
+
+코드가 읽지 않는 것만 지웠다. 필요하면 git 기록에서 되살린다: `git checkout b831596 -- <경로>`
+
+| 경로 | 무엇 |
+|---|---|
+| `archive/` | 지난 백업 — 7/24 Nav2 파라미터 편집 전후 사본과 그날 미커밋 대시보드(`backups-20260724/`), 7/15 두 번 누르기 성공 시점 엘리베이터 앱, 층별 좌표 도입(11/11) 이전 목적지 표 2개 |
+| `tools/hardware/test.py` | 어디서도 참조하지 않던 임시 시험 스크립트 |
 
 ---
 

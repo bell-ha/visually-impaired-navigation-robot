@@ -227,7 +227,7 @@ python3 cabin_render.py
 
 | 파일 | 내용 |
 |---|---|
-| `$PKG/config/location.yaml` | 목적지 이름 → Nav2 좌표 매핑(호실 111곳 + 엘리베이터 3항목). 코드가 읽는 설정은 이 파일 하나다(지난 백업은 `archive/`) |
+| `$PKG/config/location.yaml` | 목적지 이름 → Nav2 좌표 매핑(호실 111곳 + 엘리베이터 3항목). 코드가 읽는 설정은 이 파일 하나다(옛 목적지 표는 git 기록에만 있다 — docs/HANDOVER.md '정리하며 지운 것') |
 | `$PKG/maps/*.pgm` + `*.yaml` | 층별 지도 `floor1`~`floor5` (2026-11-11부터, floor5 좌표계로 통일) · `itrc` (시연장) |
 | `$APP/elevator_button_press/scene_targets.yaml` | 문 앞 · 캐빈 좌표 목표 |
 | `$APP/elevator_button_press/button_layout.json` | 버튼 패널 배치 |
