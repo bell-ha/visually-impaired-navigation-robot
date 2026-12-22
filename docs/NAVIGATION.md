@@ -12,7 +12,7 @@
 ## 1. 부팅 후 사전 점검
 
 ```bash
-stretch_robot_battery_check.py     # 배터리 확인 (24V 이하 시 충전)
+stretch_robot_battery_check.py     # 배터리 확인 (전압으로 본다 — 퍼센트는 NaN 일 때가 많다)
 stretch_free_robot_process.py      # 기존 프로세스 정리
 stretch_robot_home.py              # 로봇 원점 설정
 ```
@@ -233,7 +233,7 @@ LIMO 지도는 층마다 원점 · 방향이 제각각이고 일부 구역 · �
 ros2 launch /home/hello-robot/GitHub/visually-impaired-navigation-robot/src/blind_nav_system/launch/stretch_robot_process.launch.xml
 ```
 
-포함 내용: stretch_driver, RPLidar, RealSense D435i, map_server, AMCL, Nav2
+포함 내용: stretch_driver, RPLidar, RealSense 2대(몸체 D435if · 그리퍼 D405), map_server, AMCL, Nav2. people_tracker 는 포함되지 않는다(RUNBOOK 6절)
 
 > 사용할 지도와 파라미터 파일은 런치 파일 내 `map`, `params_file` 인자로 변경
 
@@ -284,9 +284,12 @@ ros2 run tf2_ros tf2_echo map base_link
 | inflation_radius | local 0.35m / global 0.55m | global을 넓게 잡아 전역 경로를 복도 중앙으로 유도 |
 | cost_scaling_factor | 1.5 | 완만한 그라디언트 |
 | PreferForward.penalty | 20.0 | 후진 궤적 감점 (5.0은 약했음) |
-| max_vel_theta | 0.5 rad/s | 부드러운 회전 |
+| max_vel_x | 0.26 m/s | 스무더도 0.26 상한. 대시보드 슬라이더는 0.26 위로 효과 없음 |
+| max_vel_theta | 0.4 rad/s | 부드러운 회전 |
+| 도착 허용 | xy 0.03 m · yaw 0.05 rad(2.9°) | 엘리베이터 구간 ②는 이 값 대신 좌표 안무로 정렬(FINDINGS #49) |
 | min_vel_x | 0.0 | 후진 완전 차단 |
 | use_astar | true | A* 경로 계획 |
+| BT | `*_no_backup.xml` | 복구 = 코스트맵 초기화 → 5초 대기 → 재계획 (후진 · 제자리 회전 제거) |
 
 ### 런타임 속도 조절 (선택)
 
@@ -299,7 +302,7 @@ ros2 param set /controller_server FollowPath.max_vel_theta 0.3
 
 ## 5. 배터리 관리
 
-- 24V 이하 → 충전 필요
+- 퍼센트(`pct`)는 NaN 일 때가 많아 **전압으로 판단**한다. 대시보드는 전압만 보여 주고 경고선은 없다
 - LED 노란색(2초 주기) → 저전압 경고
 - 충전기: NOCO Genius10 (기본 충전: 12V AGM 모드)
 

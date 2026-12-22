@@ -17,4 +17,4 @@ cat bashrc.snippet >> ~/.bashrc
 cp ../src/blind_nav_system/rviz/robot_view.rviz ~/
 ```
 
-전체 설치 순서는 [docs/HANDOVER.md](../docs/HANDOVER.md).
+전체 설치 순서와 그 밖의 준비물(Nav2 포크 · ffmpeg · Vosk 한국어 모델 · OCR-RCNN 모델 · API 키)은 [docs/HANDOVER.md](../docs/HANDOVER.md) 2절.

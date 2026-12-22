@@ -8,19 +8,20 @@
 ## 하드웨어
 - 로봇: Hello Robot Stretch SE3
 - OS: Ubuntu 22.04 / ROS2 Humble
-- LiDAR: RPLidar (자율주행 장애물 감지)
-- 카메라: Intel RealSense D435i (RGB + Depth, 시각 보조 및 장애물 감지)
+- LiDAR: RPLIDAR A1 (자율주행 장애물 감지)
+- 카메라 2대: 헤드 RealSense D435if (USB3, 주행 · 사람 추적 · 시각 보조), 그리퍼 RealSense D405 (USB2 딥허브, 엘리베이터 버튼 인식)
 - 마이크: ReSpeaker 4 Mic Array (index 5)
 - 스피커: 내장 HDA Intel PCH ALC256 Analog (index 0)
-- 버튼/센서: Arduino FTDI (`/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_A5069RR4-if00-port0`)
+- 손잡이: 자체 설계(3D 프린트), 버튼 2개 + 압력 센서. 아두이노가 115200 bps · 10 ms 주기로 보낸다. 포트는 대시보드 `main.py` 의 `SERIAL_PORT` (`/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_A5069RR4-if00-port0`)
 
 ## 하드웨어 성능 (Hello Robot Stretch 3)
 
 ### 컴퓨팅
 | 항목 | 사양 |
 |------|------|
-| CPU | Intel Core i5-8259U |
+| 컴퓨터 | Intel NUC 12 (Core i5-1240P) |
 | RAM | 16 GB |
+| GPU | 없음 |
 | 저장장치 | 480 GB SSD |
 
 ### 외형 및 배터리
@@ -35,7 +36,7 @@
 | 항목 | 사양 |
 |------|------|
 | 구동 방식 | 차동 구동 (Differential Drive, 스테퍼 모터 × 2) |
-| 최대 속도 | 0.3 m/s |
+| 최대 속도 | 0.3 m/s (Nav2 설정 0.26 m/s) |
 | 극복 가능 턱 높이 | 1 cm |
 | 절벽 감지 센서 | Sharp GP2Y0A51SK0F × 4 (감지 범위 2~15 cm) |
 | IMU | Bosch BNO085 9-DOF |
@@ -80,7 +81,7 @@
 | 개발자 전원 (트렁크) | 12V @ 5A |
 | USB 허브 | USB 3.0 4포트 |
 
-> **참고:** 이 프로젝트는 내장 D435if 대신 외장 **Intel RealSense D435i**를 시각 보조용으로 추가 사용하며, RPLIDAR를 자율주행 장애물 감지에 활용한다. 최대 주행 속도 0.3 m/s와 턱 높이 1 cm 제약을 고려해 경로 계획 및 속도 파라미터를 설정해야 한다.
+> **참고:** 외장 카메라를 따로 달지 않았다. 시각 보조(버튼 2)도 헤드 D435if 의 컬러 영상(`/camera/camera/color/image_raw`)을 쓴다. RPLIDAR를 자율주행 장애물 감지에 활용한다. 최대 주행 속도 0.3 m/s와 턱 높이 1 cm 제약을 고려해 경로 계획 및 속도 파라미터를 설정해야 한다.
 
 ---
 
@@ -95,7 +96,7 @@ body/gripper가 뒤바뀐다.
 | RealSense D405 | gripper | `130322271074` | USB2 딥허브, `image_rect_raw`만 발행 |
 
 **D405 제약 (실측 확정)**
-- USB2 연결이므로 color `1280x720x6fps`가 상한
+- 런치에서 프로파일을 **지정하지 않는다** — 드라이버 기본값(848x480@10)으로 돈다. 6 fps 를 요구했을 때 기동이 런마다 갈렸다(FINDINGS #20)
 - depth 파라미터 이름은 `depth_module.depth_profile`
 - 지원 프로파일: Depth `480x270 {60,30,15,5}` / Color `1280x720 {15,10,5}` — **6은 없음**
 
@@ -105,13 +106,13 @@ body/gripper가 뒤바뀐다.
 |---|---|
 | 카메라가 USB에서 사라짐 | 웜 리부트로 복구 안 됨 → **종료 후 메인 전원 30초 차단(콜드 리셋)** |
 | 런치 잦은 재시작 시 리얼센스 얼음 | 런치는 유지하고 **앱만** 재시작 |
-| 배터리 `pct`가 NaN | **voltage 기준으로 판단.** `round(NaN)`이 spin 스레드를 죽인 이력 있음 |
+| 배터리 `pct`가 NaN | **voltage 기준으로 판단.** `round(NaN)`이 spin 스레드를 죽인 이력 있음. 저전압 경고 · 중단 로직은 없다(HANDOVER 열린 결함) |
 | 주행 중 멈춤 | 뎁스 포인트클라우드가 UDP로 무거워 transform 캐시 드롭 유발 |
-| 유령 참가자 | FastDDS SHM 비활성 → UDP 강제 (`~/.ros/fastdds_no_shm.xml`) |
+| 유령 참가자 | FastDDS SHM 비활성 → UDP 강제 (`~/.ros/fastdds_no_shm.xml`, 사본 `setup/`) |
 
 ## 아두이노 포트 고정 경로
 
 ```
 /dev/serial/by-id/usb-FTDI_FT232R_USB_UART_A5069RR4-if00-port0
 ```
-재부팅 후에도 포트 번호가 변경되지 않는다.
+재부팅 후에도 포트 번호가 변경되지 않는다. 코드에서는 대시보드 `main.py` 의 `SERIAL_PORT` 가 이 값이다(손잡이를 바꾸면 여기를 고친다).
