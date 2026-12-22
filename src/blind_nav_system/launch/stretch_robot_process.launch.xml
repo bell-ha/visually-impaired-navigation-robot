@@ -32,7 +32,7 @@
     <param name="frame_id" value="laser"/>
   </node>
 
-  <!-- ====== 2-2) RealSense D435i 카메라 드라이버 ====== -->
+  <!-- ====== 2-2) RealSense D435if 카메라 드라이버 ====== -->
   <!--
     [목적] Local costmap에서 LiDAR가 못 잡는 중간 높이 장애물 (책상 상판, 선반, 사람 몸통 등) 감지
     [토픽] 이 노드가 올라오면 아래 토픽이 생성됨:
@@ -55,7 +55,7 @@
     <!-- color: 1280x720 — 엘리베이터 층 표시기 판독용 (2026-07-15).
          424x240에서는 2m 거리 7세그 숫자가 세로 4~6px라 사람 눈에 보여도
          카메라에선 소멸 (실측). depth/포인트클라우드는 424 유지 → Nav2 영향 없음.
-         D435i는 USB3라 대역폭 여유. CPU 상승 시 align_depth(720p 정렬) 끄는 것 고려 -->
+         D435if는 USB3라 대역폭 여유. CPU 상승 시 align_depth(720p 정렬) 끄는 것 고려 -->
     <param name="align_depth.enable" value="true"/>
     <param name="enable_color" value="true"/>
     <param name="rgb_camera.profile" value="1280x720x15"/>

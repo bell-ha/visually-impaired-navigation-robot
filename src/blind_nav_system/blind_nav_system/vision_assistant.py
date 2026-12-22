@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-시각 보조 모듈 - "지금 뭐가 보여?" 를 말하면 카메라로 전방을 분석해 음성으로 답변
+시각 보조 모듈 - 손잡이 버튼 2(대시보드가 stdin /vision 전달)를 누르면 전방을 분석해 음성으로 답변
 다른 코드와 독립적으로 실행 가능.
 
 실행:
     python3 vision_assistant.py
-    python3 vision_assistant.py --mic-index 5   # ReSpeaker 사용 시
+    python3 vision_assistant.py --out-index 0   # 스피커 장치 index
 """
 
 import argparse
