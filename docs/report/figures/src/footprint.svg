@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 470" width="940" height="470" font-family="Apple SD Gothic Neo, sans-serif">
+  <defs>
+    <marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#111"/></marker>
+    <marker id="d" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+  </defs>
+  <rect width="940" height="470" fill="#fff"/>
+  <!-- origin at (600,300); 1 m = 400 px; x forward = right, y left = up -->
+  <!-- padding outline (local costmap only) -->
+  <rect x="208" y="78" width="494" height="324" rx="6" fill="none" stroke="#999" stroke-dasharray="6 4"/>
+  <text x="212" y="70" font-size="13" fill="#777">국소 코스트맵 footprint_padding 0.08 m</text>
+  <!-- footprint polygon -->
+  <rect x="240" y="110" width="430" height="260" fill="#fdf2f1" stroke="#b3261e" stroke-width="2.5"/>
+  <!-- robot (schematic) -->
+  <rect x="532" y="230" width="138" height="140" rx="10" fill="#e9edf3" stroke="#1f3a5f" stroke-width="2"/>
+  <text x="601" y="268" text-anchor="middle" font-size="16" font-weight="700" fill="#1f3a5f">로봇</text>
+  <text x="601" y="286" text-anchor="middle" font-size="12" fill="#555">(개략)</text>
+  <circle cx="600" cy="300" r="4" fill="#1f3a5f"/>
+  <!-- user -->
+  <circle cx="390" cy="215" r="48" fill="#fff" stroke="#111" stroke-width="2"/>
+  <text x="390" y="221" text-anchor="middle" font-size="16" font-weight="700">사용자</text>
+  <line x1="438" y1="222" x2="532" y2="262" stroke="#111" stroke-width="2"/>
+  <text x="488" y="232" text-anchor="middle" font-size="12" fill="#555" transform="rotate(23 488 232)">손잡이</text>
+  <!-- forward arrow -->
+  <line x1="560" y1="40" x2="680" y2="40" stroke="#111" stroke-width="2" marker-end="url(#k)"/>
+  <text x="548" y="45" text-anchor="end" font-size="14">진행 방향</text>
+  <!-- dimensions bottom -->
+  <g stroke="#333" stroke-width="1.2">
+    <line x1="240" y1="425" x2="670" y2="425" marker-start="url(#d)" marker-end="url(#d)"/>
+    <line x1="240" y1="375" x2="240" y2="435"/><line x1="670" y1="375" x2="670" y2="435"/>
+    <line x1="600" y1="375" x2="600" y2="435" stroke-dasharray="3 3"/>
+    <line x1="240" y1="395" x2="600" y2="395" marker-start="url(#d)" marker-end="url(#d)"/>
+  </g>
+  <text x="420" y="388" text-anchor="middle" font-size="14">뒤로 0.9 m</text>
+  <text x="455" y="452" text-anchor="middle" font-size="14">1.075 m</text>
+  <!-- dimensions right -->
+  <g stroke="#333" stroke-width="1.2">
+    <line x1="860" y1="110" x2="860" y2="370" marker-start="url(#d)" marker-end="url(#d)"/>
+    <line x1="675" y1="110" x2="870" y2="110"/><line x1="675" y1="370" x2="870" y2="370"/>
+    <line x1="790" y1="110" x2="790" y2="300" marker-start="url(#d)" marker-end="url(#d)"/>
+  </g>
+  <text x="798" y="200" font-size="14">왼쪽</text><text x="798" y="218" font-size="14">0.475 m</text>
+  <text x="868" y="246" font-size="14">0.65 m</text>
+  <text x="250" y="132" font-size="13" fill="#b3261e" font-weight="700">footprint (사용자를 포함한 로봇 모양)</text>
+</svg>

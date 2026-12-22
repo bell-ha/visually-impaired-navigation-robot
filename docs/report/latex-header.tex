@@ -1,0 +1,29 @@
+% report.pdf 전용 LaTeX 머리말 (build.sh가 --include-in-header로 넣는다)
+\usepackage{float}
+% 그림을 [H](그 자리 고정)로 두면 큰 그림이 남은 공간에 안 들어갈 때 앞 쪽 아래가 크게 빈다.
+% 본문은 그림을 번호로 부르므로, 그림이 가까운 쪽의 위·아래로 떠다니게 해 쪽이 자연스럽게 차게 한다.
+\floatplacement{figure}{!htbp}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.75}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,labelsep=period}
+\captionsetup[table]{position=top}
+\renewcommand{\figurename}{그림}
+\renewcommand{\tablename}{표}
+\renewcommand{\contentsname}{목차}
+\XeTeXlinebreaklocale "ko"
+\XeTeXlinebreakskip=0pt plus 1pt
+\setlength{\emergencystretch}{3em}
+\usepackage{etoolbox}
+\AtBeginEnvironment{longtable}{\small}
+\renewcommand{\arraystretch}{1.25}
+% 나눔명조에 없는 글자는 Times New Roman 으로 대신 찍는다 (− ü í é °)
+\usepackage{newunicodechar}
+\newfontfamily\fallbacklatin{Times New Roman}
+\newunicodechar{−}{{\fallbacklatin −}}
+\newunicodechar{ü}{{\fallbacklatin ü}}
+\newunicodechar{í}{{\fallbacklatin í}}
+\newunicodechar{é}{{\fallbacklatin é}}
+\newunicodechar{°}{{\fallbacklatin °}}

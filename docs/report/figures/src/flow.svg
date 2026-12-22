@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 380" width="1000" height="380" font-family="Apple SD Gothic Neo, sans-serif">
+  <defs>
+    <marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#111"/></marker>
+    <marker id="n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f3a5f"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#888"/></marker>
+  </defs>
+  <rect width="1000" height="380" fill="#fff"/>
+  <line x1="500" y1="20" x2="500" y2="360" stroke="#ddd"/>
+  <!-- (a) approacher -->
+  <text x="20" y="36" font-size="17" font-weight="700">(a) 접근자 회피</text>
+  <text x="20" y="60" font-size="13" fill="#555">마주 옴 (Δ &gt; 90°), 7 m 안</text>
+  <line x1="95" y1="190" x2="440" y2="190" stroke="#bbb" stroke-dasharray="5 4"/>
+  <rect x="60" y="172" width="36" height="36" rx="6" fill="#e9edf3" stroke="#1f3a5f" stroke-width="2"/>
+  <text x="78" y="230" text-anchor="middle" font-size="13">로봇</text>
+  <circle cx="450" cy="190" r="7" fill="#111"/><text x="450" y="174" text-anchor="middle" font-size="13">목표</text>
+  <circle cx="330" cy="190" r="16" fill="#fff" stroke="#b3261e" stroke-width="2.5"/>
+  <line x1="312" y1="190" x2="262" y2="190" stroke="#b3261e" stroke-width="2.5" marker-end="url(#r)"/>
+  <text x="330" y="160" text-anchor="middle" font-size="13" fill="#b3261e">접근자</text>
+  <circle cx="240" cy="262" r="7" fill="#1f3a5f"/>
+  <text x="240" y="292" text-anchor="middle" font-size="13" fill="#1f3a5f">경유지 (오른쪽 0.6 m)</text>
+  <path d="M96,195 Q170,262 233,262 Q330,262 445,196" fill="none" stroke="#1f3a5f" stroke-width="2.5" marker-end="url(#n)"/>
+  <text x="20" y="335" font-size="13" fill="#555">경유지가 막혀 있으면 다음 후보를 쓴다.</text>
+  <!-- (b) companion -->
+  <text x="520" y="36" font-size="17" font-weight="700">(b) 동행자 합류</text>
+  <text x="520" y="60" font-size="13" fill="#555">같은 방향 (Δ ≤ 90°), 4 m 안</text>
+  <rect x="560" y="232" width="36" height="36" rx="6" fill="#e9edf3" stroke="#1f3a5f" stroke-width="2"/>
+  <text x="578" y="290" text-anchor="middle" font-size="13">로봇 p_r</text>
+  <!-- g hat -->
+  <line x1="578" y1="250" x2="858" y2="250" stroke="#888" stroke-width="2" marker-end="url(#g)"/>
+  <text x="866" y="255" font-size="14" fill="#555">ĝ (목표 방향)</text>
+  <!-- companion -->
+  <circle cx="690" cy="150" r="16" fill="#fff" stroke="#111" stroke-width="2"/>
+  <text x="690" y="125" text-anchor="middle" font-size="13">동행자</text>
+  <line x1="706" y1="140" x2="790" y2="88" stroke="#111" stroke-width="2" marker-end="url(#k)"/>
+  <text x="798" y="88" font-size="14">v̂c</text>
+  <!-- blended b -->
+  <line x1="578" y1="250" x2="836" y2="190" stroke="#1f3a5f" stroke-width="3" marker-end="url(#n)"/>
+  <circle cx="836" cy="190" r="7" fill="#1f3a5f"/>
+  <text x="846" y="184" font-size="14" fill="#1f3a5f" font-weight="700">w_comp</text>
+  <!-- theta arc -->
+  <line x1="578" y1="250" x2="660" y2="200" stroke="#bbb" stroke-dasharray="4 3"/>
+  <path d="M648,250 A70,70 0 0 0 638,214" fill="none" stroke="#555"/>
+  <text x="654" y="236" font-size="14" fill="#555">θ</text>
+  <text x="520" y="322" font-size="14">b = (1 − 0.4 cos θ) ĝ + 0.4 cos θ v̂c</text>
+  <text x="520" y="346" font-size="14">w_comp = p_r + 1.5 b / ‖b‖ ,  θ ≥ 90°이면 반영하지 않음</text>
+</svg>

@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 580" width="1000" height="580" font-family="Apple SD Gothic Neo, sans-serif">
+  <defs>
+    <marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#111"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#777"/></marker>
+  </defs>
+  <rect width="1000" height="580" fill="#fff"/>
+  <g text-anchor="middle">
+    <rect x="30" y="50" width="160" height="60" rx="8" fill="#f4f6f9" stroke="#111"/>
+    <text x="110" y="76" font-size="15" font-weight="700">손잡이 아두이노</text><text x="110" y="97" font-size="12" fill="#555">버튼 2개, 압력 센서</text>
+    <rect x="250" y="40" width="280" height="80" rx="8" fill="#fff" stroke="#1f3a5f" stroke-width="2.5"/>
+    <text x="390" y="66" font-size="16" font-weight="700" fill="#1f3a5f">대시보드 :8080 (main.py)</text>
+    <text x="390" y="88" font-size="12" fill="#555">자동 여정, 손잡이 당김 판정</text><text x="390" y="106" font-size="12" fill="#555">하위 프로세스 기동</text>
+    <rect x="660" y="40" width="300" height="80" rx="8" fill="#fff" stroke="#111"/>
+    <text x="810" y="70" font-size="16" font-weight="700">엘리베이터 앱 :5000</text><text x="810" y="94" font-size="12" fill="#555">버튼 인식, 정렬, 누르기, 6단계</text>
+    <rect x="260" y="180" width="270" height="90" rx="8" fill="#fff" stroke="#111"/>
+    <text x="395" y="208" font-size="16" font-weight="700">음성 인터페이스</text><text x="395" y="230" font-size="12" fill="#555">interface.py, 상태 기계</text><text x="395" y="250" font-size="12" fill="#555">NavigationClient, 경유지 수정</text>
+    <rect x="560" y="190" width="160" height="70" rx="8" fill="#fff" stroke="#111"/>
+    <text x="640" y="220" font-size="15" font-weight="700">시각 보조</text><text x="640" y="241" font-size="12" fill="#555">버튼 2, GPT-4o</text>
+    <rect x="740" y="190" width="160" height="70" rx="8" fill="#fff" stroke="#111"/>
+    <text x="820" y="220" font-size="15" font-weight="700">주행 진단 기록</text><text x="820" y="241" font-size="12" fill="#555">robot_diag_nav</text>
+    <rect x="260" y="330" width="270" height="70" rx="8" fill="#f4f6f9" stroke="#111"/>
+    <text x="395" y="360" font-size="16" font-weight="700">Nav2</text><text x="395" y="382" font-size="12" fill="#555">AMCL, 경로 계획, 추적</text>
+    <rect x="590" y="330" width="180" height="70" rx="8" fill="#f4f6f9" stroke="#111"/>
+    <text x="680" y="360" font-size="15" font-weight="700">사람 추적</text><text x="680" y="381" font-size="12" fill="#555">people_tracker (따로 실행)</text>
+    <rect x="30" y="460" width="930" height="60" rx="8" fill="#eef0f3" stroke="#111"/>
+    <text x="495" y="488" font-size="16" font-weight="700">stretch_driver (Hello Robot)</text><text x="495" y="508" font-size="12" fill="#555">바퀴, 리프트, 팔, 손목</text>
+  </g>
+  <!-- process links (dashed) -->
+  <g stroke="#777" stroke-width="1.6" stroke-dasharray="6 4" fill="none" marker-end="url(#g)">
+    <line x1="190" y1="80" x2="248" y2="80"/>
+    <line x1="530" y1="70" x2="658" y2="70"/>
+    <line x1="340" y1="120" x2="340" y2="178"/>
+    <line x1="440" y1="180" x2="440" y2="122"/>
+    <polyline points="500,120 500,150 640,150 640,188"/>
+    <polyline points="640,150 820,150 820,188"/>
+  </g>
+  <g font-size="12" fill="#555">
+    <text x="219" y="72" text-anchor="middle">시리얼</text>
+    <text x="594" y="62" text-anchor="middle">HTTP (여정이 켜고 끔)</text>
+    <text x="334" y="155" text-anchor="end">stdin</text>
+    <text x="334" y="170" text-anchor="end">/goto /button /pull</text>
+    <text x="446" y="155">HTTP</text>
+    <text x="446" y="170">/auto_cancel 등</text>
+    <text x="730" y="144" text-anchor="middle">stdin /vision, 기동</text>
+  </g>
+  <!-- ROS links (solid) -->
+  <g stroke="#111" stroke-width="1.8" fill="none" marker-end="url(#k)">
+    <line x1="395" y1="270" x2="395" y2="328"/>
+    <line x1="395" y1="400" x2="395" y2="458"/>
+    <polyline points="680,330 680,300 480,300 480,272"/>
+    <polyline points="250,110 215,110 215,458"/>
+    <line x1="935" y1="120" x2="935" y2="458"/>
+  </g>
+  <g font-size="12" fill="#111">
+    <text x="387" y="318" text-anchor="end">NavigateToPose 액션</text>
+    <text x="403" y="433">/cmd_vel → /stretch/cmd_vel</text>
+    <text x="580" y="294" text-anchor="middle">/people_tracker/people</text>
+    <text x="205" y="290" text-anchor="middle" transform="rotate(-90 205 290)">서비스: 지도 전환, navigation 모드 전환</text>
+    <text x="925" y="345" text-anchor="end">/stretch/cmd_vel 직접 발행</text>
+    <text x="925" y="362" text-anchor="end">(odom 폐루프, /scan 여유 확인)</text>
+    <text x="925" y="395" text-anchor="end">follow_joint_trajectory 액션</text>
+  </g>
+  <line x1="60" y1="550" x2="100" y2="550" stroke="#777" stroke-width="1.6" stroke-dasharray="6 4"/>
+  <text x="110" y="555" font-size="13" fill="#333">프로세스 사이: 시리얼, stdin, HTTP</text>
+  <line x1="400" y1="550" x2="440" y2="550" stroke="#111" stroke-width="1.8"/>
+  <text x="450" y="555" font-size="13" fill="#333">ROS 2: 토픽, 액션, 서비스</text>
+</svg>
