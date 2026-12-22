@@ -1,7 +1,11 @@
 # People Tracker — 사회적 규범 기반 실내 경로 계획
 
 YOLOv8 + ByteTrack으로 사람을 검출·추적하고, 접근자 / 동행자로 분류해
-Nav2 경로를 실시간으로 조정하는 모듈.
+Nav2 경로를 실시간으로 조정하는 모듈(대시보드 이름: **보행 흐름 주행**).
+
+> **이 폴더(사람 추적)는 런치에도 대시보드에도 없다.** 보행 흐름 주행을 쓸 때 `./run.sh`로 따로 띄운다.
+> 안 띄우면 경유지 수정이 경고 없이 꺼진다. 전체 설명은 통합 인수인계서
+> [`docs/handover/SoNA_인수인계서.md`](../../../../docs/handover/SoNA_인수인계서.md)의 '주행' 장(보행 흐름 주행).
 
 > **논문 타겟:** ACM CHI  
 > **핵심 주장:** 기존 Nav2는 사람을 단순 장애물로 취급하지만, 이 시스템은 이동 방향을 분류해 사회적 규범(오른쪽 양보, 동행자 경로 힌트)을 적용한다.
@@ -99,11 +103,12 @@ ROS2 머리 카메라 (RGB + aligned_depth)
 ### 6. 경유지 계산 (`navigation_modifier.py`)
 - **접근자 (7m 이내):**
   - 좌우 결정: 로봇 바로 옆 0.6m 지점의 costmap 비용 비교 (벽 감지 안정)
-  - 경유지 위치: 로봇 진행 방향 **2m 앞 + 선택 방향 0.6m**
+  - 경유지 위치: 첫 후보는 로봇 진행 방향 **2m 앞 + 선택 방향 0.6m**
   - → 복도 한쪽을 유지하며 자연스럽게 통과하는 효과
   - 오른쪽 선호 (사회적 규범), 오른쪽 비용이 20 이상 높으면 왼쪽
-- **동행자 (4m 이내):** `목표방향 60% + 동행자속도방향 40%` 블렌딩 → 1.5m 앞 경유지
-- 경유지가 점령 영역(costmap > 65)이면 폐기
+- **동행자 (4m 이내):** 동행자 방향을 최대 40% 섞는다. 목표와의 각도 θ에 `cos θ`로 감쇠(θ=0° 40%, 45° 28%, 90° 이상이면 안 따라감) → 1.5m 앞 경유지
+- 후보가 점령 영역(costmap ≥ 65)이면 다음 후보를 쓴다 — 접근자 `AVOID_CANDIDATES`(앞/옆 2.0/0.6, 1.5/0.9, 1.2/1.2, 2.5/0.6, 1.0/0.6 m), 동행자 `COMPANION_CANDIDATES`(1.5, 1.1, 0.8 m)
+- 엘리베이터 구간에서는 대시보드가 `/tmp/social_nav_suspend`로 끈다(주행 단계 `drive`, `board`에서만 켜짐)
 
 ### 7. 실시간 경로 재계획 (`navigation_client.py`)
 - 목표 설정 시 초기 계획 + **1초마다** 재평가 (이전 2초)
@@ -119,7 +124,7 @@ ROS2 머리 카메라 (RGB + aligned_depth)
 | `/nav/waypoints` | 노란 구체 + "경유지 N" 텍스트 (재계획 시 갱신) |
 
 ### 9. 웹 대시보드 On/Off (`main.py`)
-- `🧠 사회적 회피 ON/OFF` 버튼
+- `보행 흐름 주행` 토글 (대시보드 '보행 흐름 주행' 화면에서 실제 나간 경로도 확인)
 - `/tmp/social_nav_enabled` 파일로 상태 공유
 - OFF 시 기존 `NavigateToPose` 직행만 사용 → Baseline 비교 실험 가능
 
@@ -139,31 +144,21 @@ ROS2 머리 카메라 (RGB + aligned_depth)
 ## 실행 방법
 
 ### 사전 조건
-1. ROS2 Humble + Nav2 실행 중
+1. 대시보드(`main.py`)가 떠 있고, 런치(ROS2 Humble + Nav2, 대시보드 ROS2 Launch 버튼 또는 터미널)가 실행 중
 2. `2D Pose Estimate`로 AMCL 초기화 완료
 
-### 실행 순서
+대시보드·런치 띄우는 법은 [상위 README](../README.md)의 '실행 순서' 또는 인수인계서의 '실행과 종료' 장.
 
-**터미널 1 — ROS2 스택**
-```bash
-ros2 launch /home/hello-robot/GitHub/visually-impaired-navigation-robot/src/blind_nav_system/launch/stretch_robot_process.launch.xml
-```
+### 실행
 
-**터미널 2 — People Tracker**
 ```bash
 cd ~/GitHub/visually-impaired-navigation-robot/src/blind_nav_system/blind_nav_system/people_tracker
-bash run.sh
+./run.sh
 # 기본값: source=ros, rotate=90
+# 처음 실행할 때 ultralytics가 yolov8n.pt를 받는다(인터넷 필요)
 ```
 
-**터미널 3 — 메인 대시보드 (내비게이션 포함)**
-```bash
-source /opt/ros/humble/setup.bash
-source ~/GitHub/visually-impaired-navigation-robot/src/blind_nav_system/venv/bin/activate
-cd ~/GitHub/visually-impaired-navigation-robot/src/blind_nav_system/blind_nav_system
-python3 main.py
-# → http://localhost:8080
-```
+그다음 대시보드의 `보행 흐름 주행` 토글을 켠다. 대시보드의 보행 흐름 칸이 '미기동'이면 이 프로세스부터 본다.
 
 ### 토픽 확인
 ```bash

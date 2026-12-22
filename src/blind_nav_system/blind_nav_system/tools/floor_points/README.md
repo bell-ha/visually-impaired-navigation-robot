@@ -2,7 +2,7 @@
 
 지도 위에서 호실 좌표(x, y, 방향)를 찍어 `config/location.yaml`에 넣는 도구 묶음.
 2026-11-11 층별 지도 도입 때 111곳(1층 12 · 2층 17 · 3층 27 · 4층 27 · 5층 28)을 이걸로 찍었다.
-절차 요약은 `docs/NAVIGATION.md` 2.5.
+절차 요약은 통합 인수인계서 [`docs/handover/SoNA_인수인계서.md`](../../../../../docs/handover/SoNA_인수인계서.md)의 '건물이 바뀔 때 > 호실 좌표' 절.
 
 ```
 make_map_pdf.py ──▶ 지도 PDF (+ .geo.json) ──▶ 사람이 펜으로 표시

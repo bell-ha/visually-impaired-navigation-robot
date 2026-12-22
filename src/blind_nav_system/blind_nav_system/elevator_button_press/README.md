@@ -1,20 +1,31 @@
 # Elevator Button Press
 
-Stretch SE3 로봇이 엘리베이터 버튼을 **스스로 찾고, 정렬하고, 접근해서, 사용자의 명시적 승인 한 번으로 누르는** 모듈.
-시각장애인 안내 로봇의 "엘리베이터 여정" 중 **버튼 조작** 단계를 담당한다.
+엘리베이터 앱(Flask :5000). Stretch SE3 로봇이 엘리베이터 버튼을 **스스로 찾고, 정렬하고, 접근해서 누르는** 모듈이고,
+엘리베이터 여섯 단계(코드의 장면 0~5: ① 호출 · ② 문 앞 · ③ 대기 · ④ 탑승 · ⑤ 층 버튼 · ⑥ 하차)의 이동·누르기를 맡는다.
 
-> 마지막 갱신: 2026-07-09. 구버전 readme(카메라 드롭다운, ±40px 데드존, 상하 서보만)와는
-> 시스템이 완전히 달라졌으므로 이 문서를 기준으로 볼 것.
+> 평소에는 **대시보드의 자동 여정이 이 앱을 켜고 끄며** HTTP(`/scene`, `/select`, `/press`)로 단계·버튼 선택·누르기를 지시한다.
+> 아래 화면 조작(팔레트 클릭 → 🔴 버튼 누르기)은 버튼 티칭·디버그용이다.
+> 여섯 단계, 버튼 높이 표, 점등 판정의 현재 설명은 통합 인수인계서
+> [`docs/handover/SoNA_인수인계서.md`](../../../../docs/handover/SoNA_인수인계서.md)의 '엘리베이터 자율 탑승' 장을 본다.
+>
+> 이 문서의 인식·정렬·누르기 설명은 2026-07-09 기준이다(캘리브레이션 값은 2026-12 코드로 맞춤).
+> 그 뒤 생긴 것 — 장면 0~5 자동 이동(`SCENE_MOVES` ② 70.0, ④ +187.5, ⑥ -187.5 cm, 좌표 목표 `scene_targets.yaml`),
+> ② 문 앞 정렬(Nav2가 아니라 좌표 기준 회전·전진·회전), 버튼 높이 표(`LIFT_ROW1_M`, `LIFT_HALL_BY_FLOOR`),
+> 점등 판정·재누르기 — 는 인수인계서가 기준이다.
 
 ---
 
-## 실행 방법
+## 실행 방법 (디버그 단독 실행)
+
+여정 중에는 대시보드가 이 앱을 띄우므로 직접 실행하지 않는다. 버튼 티칭·디버그 때만 아래처럼 띄우고, 끝나면 끈다
+(이미 떠 있는 앱은 여정이 그대로 다시 쓴다).
 
 ```bash
-# 터미널 1 — 로봇 드라이버 + 카메라 2대 + 라이다 + Nav2 (한 번 켜고 유지)
-ros2 launch blind_nav_system stretch_robot_process.launch.xml
+# 런치 — 로봇 드라이버 + 카메라 2대 + 라이다 + Nav2 (한 번 켜고 유지, 대시보드 버튼으로도 됨)
+#   ROS 패키지로 등록돼 있지 않아 'ros2 launch blind_nav_system ...' 형태로는 안 뜬다
+ros2 launch ~/GitHub/visually-impaired-navigation-robot/src/blind_nav_system/launch/stretch_robot_process.launch.xml
 
-# 터미널 2 — 이 모듈 (앱만 재시작하면 됨, 런치는 유지)
+# 이 앱 (앱만 재시작하면 됨, 런치는 유지)
 source /opt/ros/humble/setup.bash
 source ~/GitHub/visually-impaired-navigation-robot/src/blind_nav_system/venv/bin/activate
 python3 ~/GitHub/visually-impaired-navigation-robot/src/blind_nav_system/blind_nav_system/elevator_button_press/main.py
@@ -25,13 +36,14 @@ python3 ~/GitHub/visually-impaired-navigation-robot/src/blind_nav_system/blind_n
 
 > **런치 주의사항** (실측으로 확정, [stretch_robot_process.launch.xml](../../launch/stretch_robot_process.launch.xml) 주석 참조):
 > - 카메라 2대는 반드시 `serial_no`로 고정 (body D435if `250222073610` / gripper D405 `130322271074`)
-> - D405는 USB2 연결 → color 1280x720x**6fps**가 상한, depth 파라미터 이름은 `depth_module.depth_profile`
+> - D405(USB2)는 프로파일을 지정하지 않고 드라이버 기본값(848×480, 10 fps)으로 둔다. 6 fps는 지원하지 않는 프로파일이다
+>   (지원: color 15/10/5, depth 60/30/15/5 fps). depth 파라미터 이름은 `depth_module.depth_profile`
 > - 카메라가 USB에서 사라지면 웜 리부트로 복구 안 됨 → 종료 후 메인 전원 30초 차단(콜드 리셋)
 > - 런치 잦은 재시작은 리얼센스를 얼림 — 런치는 유지하고 **앱만** 재시작
 
 ---
 
-## 사용 흐름 (운용자 관점)
+## 사용 흐름 (운용자 화면 — 티칭·디버그)
 
 1. **장소 모드 선택**: 🏢 홀(호출 ▲▼) ↔ 🛗 차내(층 숫자). 모드에 맞는 팔레트만 활성화된다.
 2. **팔레트에서 목표 클릭** (1~5, ▲, ▼) — 인식 여부와 무관하게 항상 선택 가능. 재클릭 = 해제.
@@ -92,7 +104,8 @@ python3 ~/GitHub/visually-impaired-navigation-robot/src/blind_nav_system/blind_n
 - lift ±5cm / 팔 앞뒤 ±4cm(벽 여유 depth 확인 후) / 베이스 ±3cm — 기준점 복귀형 패턴
 - **탐색 중재자 `_may_explore()`**: 모든 탐색성 이동의 단일 관문 — 이동 후 2.5초 + 정지 인식 1회
   확보 전 이동 금지. "계속 움직여서 영원히 못 읽는" 자기모순 방지 (적용 후 4분30초 실패 → 4초 성공)
-- `USE_HEIGHT_PRIOR=True`(현장용)면 선택 즉시 lift를 규정 높이로 선점프 (호출 0.80 / 조작반 0.85)
+- `USE_HEIGHT_PRIOR=True`(현장용)면 선택 즉시 lift를 규정 높이로 선점프 (호출 0.94 / 조작반 0.94).
+  버튼이 정해진 뒤의 높이는 버튼 높이 표(`LIFT_ROW1_M`, `LIFT_HALL_BY_FLOOR`)를 따른다
 
 ---
 
@@ -129,7 +142,9 @@ python3 ~/GitHub/visually-impaired-navigation-robot/src/blind_nav_system/blind_n
 - **몸체이동 마스터 스위치**: OFF면 바퀴 절대 금지. 모든 바퀴 함수가 이동 직전마다 재확인 (중간 토글도 즉시 반영)
 - **라이다 가드**: 이동 방향 ±30° 섹터 최소거리 < 0.30m면 거부, 이동 중에도 감시.
   0.25m 미만 반사는 로봇 자기 부속물(케이블)로 간주 무시 (laser는 base 기준 180° 장착)
-- **이동 상한**: 1회 2cm / 누적 15cm (초과 시 자동 OFF — "주차가 틀렸다"는 신호)
+- **버튼 정렬 이동 상한**: 1회 4cm / 누적 15cm (초과 시 자동 OFF — "주차가 틀렸다"는 신호).
+  회전하면 누적을 0으로 돌리되 절대 상한 30cm, 수렴 중이면 22cm까지 연장 (`BASE_*` 상수).
+  장면 ②④⑥의 자동 이동(`SCENE_MOVES`)은 이 상한과 별개다
 - **원자적 회전**: 팔 뻗은 채 회전 금지 → 접기→회전을 한 덩어리로, 그동안 접근 차단
 - press 중 자동 서보 잠금 (팔 뻗기 목표가 선점·취소되는 버그 방지)
 - 가드 해제·몸체이동은 재시작 시 항상 안전측(가드 ON / 이동 OFF)으로 복귀
@@ -140,14 +155,15 @@ python3 ~/GitHub/visually-impaired-navigation-robot/src/blind_nav_system/blind_n
 
 | 상수 | 값 | 의미 / 재보정 방법 |
 |---|---|---|
-| `AIM_Y_A, AIM_Y_B` | 19.5, −42.0 | 상하 조준 오프셋 `A/d+B` (px). 십자 종이에 press → 빗나간 cm 측정, 30cm에서 1cm≈14px |
+| `AIM_Y_A, AIM_Y_B` | 9.0, −42.0 | 상하 조준 오프셋 `A/d+B` (px). 2026-07-10 실물 홀 버튼 영점 트림을 흡수한 값(19.5 → 13.2 → 9.0). 1.0cm ≈ A ±4.2. 추가 보정은 `aim_trim.json` |
 | `AIM_X_A, AIM_X_B` | 4.3, 0.0 | 좌우 조준 오프셋 |
 | `TOL_CM` | 0.6 | 정렬 허용 실거리 (2cm 버튼 명중권) |
 | `FINGER_STANDOFF` | 0.145 m | 카메라 렌즈→닫힌 손끝 거리 (press 허공/1cm부족 실측 반영) |
 | `PRESS_DEPTH` | 0.015 m | 버튼 스트로크 |
 | `PRESS_CLOSE_DIST` | 0.20 m | 열린 채 접근하는 한계 거리 |
 | `WRIST_PITCH_DEFAULT` | −0.02 | 5° 하향 — 정반사(glare) 회피 (C안) |
-| `LIFT_PRIOR_CALL/PANEL` | 0.80 / 0.85 | 규정 높이(0.8~1.2m) 기반 lift 선점프. **현장 첫 실측으로 보정할 것** |
+| `LIFT_PRIOR_CALL/PANEL` | 0.94 / 0.94 | 버튼을 모를 때의 탐색 lift(2026-07-15 실물 press 실측). 버튼이 정해지면 높이 표가 우선 |
+| `LIFT_ROW1_M` | 0.930 | 차내 기준 행(2, 5) lift 실측. 다른 행·승강장은 `LIFT_HALL_BY_FLOOR` 등 높이 표 |
 | `USE_HEIGHT_PRIOR` | False | ★현장 나갈 때 True★ (실험실 태블릿은 의자 높이라 방해됨) |
 
 ---
@@ -181,6 +197,6 @@ cd blind_nav_system/elevator_button_press && git clone https://github.com/zhudel
 - **접촉 판정은 단단한 벽 전제** — 태블릿은 밀려서 "허공" 오판 (버그 아님)
 - 실물 버튼 **점등 확인** — 2026-11-18 구현(`_lit_ratio`, R>200 화소 비율, 켜짐 경계 11.0%).
   대시보드가 '변화 없음'이면 같은 자리에서 1회 재시도한다(2026-12-01, 실기 미검증). 재집계: `tools/press_lit_report.py -v`
-- **문 열림 감지** (설계됨, 미구현): 정면 라이다/depth 거리 급증(문=사라지는 벽) + 층 표시기
-  OCR(빨간 7세그 숫자 인식 실측 확인) AND 조합. 층 표시기(~2m)는 body 카메라 틸트업 담당
-- 음성 통합: `interface.py`에서 `/elevator/target` 토픽으로 팔레트 선택을 대체하는 구조 예정
+- **문 열림 감지**: ③ 대기에서 전방 라이다(±10°) 여유 거리 점프(+0.5m, 2연속, 또는 기준선 1.0m 미만에서 1.5m 이상)로
+  구현됨. 층 표시기 OCR과의 AND 조합은 구현하지 않았다
+- 음성 통합: 토픽이 아니라 대시보드 자동 여정이 HTTP(`/select`, `/press`, `/scene`)로 이 앱을 지휘하는 구조로 구현됨
