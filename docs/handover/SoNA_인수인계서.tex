@@ -231,9 +231,9 @@
   \renewcommand*\l@section[2]{\addpenalty{-\@highpenalty}\addvspace{3pt}%
     {\sffamily\@dottedtocline{1}{0pt}{0pt}{##1}{##2}}}%
   \renewcommand*\l@subsection{\@dottedtocline{2}{1.1em}{0pt}}%
-  \begin{multicols}{2}\raggedcolumns
+  \begin{multicols*}{2}\raggedcolumns  % 균형 없이 왼쪽 단부터(장 끝 2단과 같은 규칙)
   \@starttoc{toc}%
-  \end{multicols}%
+  \end{multicols*}%
   \endgroup
   \clearpage}
 \makeatother
@@ -2138,7 +2138,11 @@ python3 main.py
 \end{sonacode}
 
 \textbf{2단계. 점검, 홈, 런치, RViz.} 오른쪽 아래 「시스템
-프로세스」에서 그림 15의 번호 순서로 누른다.
+프로세스」에서 그림 15의 번호 순서로 누른다. 버튼을 연달아 누르지 말고,
+앞 단계가 끝난 것을 확인한 뒤 다음을 누른다. 배터리 확인, 홈, 런치의
+드라이버는 모두 로봇 하드웨어 잠금(바디 락)을 쓰므로, 앞의 것이 끝나기
+전에 누르면 뒤의 것이 실패하거나 드라이버가 곧 종료될 수 있다(10.7절
+2번).
 
 \begin{figure}[!htbp]
 \centering
@@ -2150,26 +2154,27 @@ python3 main.py
 \begin{itemize}
 \tightlist
 \item
-  {\sonamincho ①} \textbf{배터리 확인}(실행). 결과는 관제 로그 탭의
-  '기타 소스 {\sonasymbols ▾} → 배터리'에 나온다.
+  {\sonamincho ①} \textbf{배터리 확인}(실행). 결과가 관제 로그 탭의
+  '기타 소스 {\sonasymbols ▾} → 배터리'에 나오면 끝난 것이다.
 \item
   {\sonamincho ②} \textbf{홈 위치}(실행). 전원을 켤 때마다 런치 전에 한
-  번 한다. 리프트와 팔이 움직이므로 주변을 비운다.
+  번 한다. 리프트와 팔이 움직이므로 주변을 비운다. 약 30초 뒤 신호음이
+  나고 관절이 멈추면 끝난 것이다.
 \item
   {\sonamincho ③} \textbf{ROS2 Launch}(시작). 드라이버, 라이다, 카메라
-  2대, 지도 서버, AMCL, Nav2를 한꺼번에 띄운다.
+  2대, 지도 서버, AMCL, Nav2를 한꺼번에 띄운다. 준비 상태 바(그림 16)의
+  주행 칸이 초록 '측위·주행 활성'이 될 때까지 기다린다.
 \item
-  {\sonamincho ④} \textbf{RViz2}(시작).
+  {\sonamincho ④} \textbf{RViz2}(시작). 주행 칸이 초록이 된 뒤에 누른다.
 \end{itemize}
 
 실행 중인 항목은 왼쪽 점이 초록이 되고 버튼이 빨간 '종료'로 바뀐다.
 
-\textbf{3단계. 준비 상태 확인과 초기 위치.} 런치 뒤 화면 위쪽 준비 상태
-바(그림 16)의 {\sonamincho ①} 주행 칸이 초록 '측위·주행 활성'이 될
-때까지 기다린다. 그다음 RViz 도구 막대의 \textbf{2D Pose Estimate}를
-누르고, 지도에서 로봇이 있는 자리를 누른 채 로봇이 보는 방향으로 끌었다
-놓는다. 라이다 점이 지도의 벽과 겹치면 맞은 것이고, {\sonamincho ②} 측위
-칸이 초록이 된다. 여정은 초기 위치를 스스로 잡지 않는다.
+\textbf{3단계. 초기 위치.} RViz가 지도를 띄우면 도구 막대의 \textbf{2D
+Pose Estimate}를 누르고, 지도에서 로봇이 있는 자리를 누른 채 로봇이 보는
+방향으로 끌었다 놓는다. 라이다 점이 지도의 벽과 겹치면 맞은 것이고,
+{\sonamincho ②} 측위 칸이 초록이 된다. 여정은 초기 위치를 스스로 잡지
+않는다.
 
 \begin{figure}[!htbp]
 \centering

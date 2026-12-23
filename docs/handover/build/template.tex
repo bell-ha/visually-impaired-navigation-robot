@@ -231,9 +231,9 @@
   \renewcommand*\l@section[2]{\addpenalty{-\@highpenalty}\addvspace{3pt}%
     {\sffamily\@dottedtocline{1}{0pt}{0pt}{##1}{##2}}}%
   \renewcommand*\l@subsection{\@dottedtocline{2}{1.1em}{0pt}}%
-  \begin{multicols}{2}\raggedcolumns
+  \begin{multicols*}{2}\raggedcolumns  % 균형 없이 왼쪽 단부터(장 끝 2단과 같은 규칙)
   \@starttoc{toc}%
-  \end{multicols}%
+  \end{multicols*}%
   \endgroup
   \clearpage}
 \makeatother
