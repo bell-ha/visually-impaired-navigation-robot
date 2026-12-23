@@ -48,6 +48,11 @@
 \usepackage{booktabs}
 \usepackage{longtable}
 \usepackage{multicol}
+% 두 단 폭 그림(figure*)은 쪽 맨 위에 — 한 쪽에 두 개까지, 쪽 높이의 85%까지 허용
+\setcounter{dbltopnumber}{2}
+\renewcommand{\dbltopfraction}{0.85}
+\renewcommand{\dblfloatpagefraction}{0.8}
+\renewcommand{\textfraction}{0.1}
 \usepackage{needspace}
 \usepackage{fvextra}
 \usepackage{enumitem}
@@ -297,7 +302,15 @@ Norm-Aware Indoor Navigation Assistant)를 구현했다. 기여는 세 가지이
 
 \clearpage
 
-\sonabegintwocol
+\begin{sonafigure}
+\includegraphics[width=0.700\linewidth,height=0.50\textheight,keepaspectratio]{figures/deck/d01-quadrant.png}
+\par\vspace{4pt}
+\sonacaption{그림 1 선행 연구의 구도}{Fig. 1 Positioning of prior work}
+\end{sonafigure}
+
+\par\vspace{6pt}
+
+\sonabegintwocolU
 
 \section{\texorpdfstring{\texorpdfstring{\sonachaptermark{2. 관련 연구}}{}2.
 관련 연구}{2. 관련 연구}}
@@ -326,16 +339,6 @@ Norm-Aware Indoor Navigation Assistant)를 구현했다. 기여는 세 가지이
   Schulze 등{[}5{]}: 배송 로봇이 문과 엘리베이터를 스스로 이용한다.
   사람을 안내하지는 않는다.
 \end{itemize}
-
-\sonaendtwocol
-
-\begin{sonafigure}
-\includegraphics[width=0.700\linewidth,height=0.50\textheight,keepaspectratio]{figures/deck/d01-quadrant.png}
-\par\vspace{4pt}
-\sonacaption{그림 1 선행 연구의 구도}{Fig. 1 Positioning of prior work}
-\end{sonafigure}
-
-\sonabegintwocolU
 
 엘리베이터 버튼 조작 자체는 일반 이동 로봇 분야에서 따로 연구되어 왔다.
 Klingbeil 등{[}11{]}은 처음 보는 버튼 패널을 인식하고 누르는 방법을
@@ -373,7 +376,15 @@ CoEgoGuide & arXiv {[}10{]}, 심사 전 & 사용자 시점 데이터, 오프라�
 
 \clearpage
 
-\sonabegintwocol
+\begin{sonafigure}
+\includegraphics[width=1.000\linewidth,height=0.50\textheight,keepaspectratio]{figures/deck/d02-trust-boundary.png}
+\par\vspace{4pt}
+\sonacaption{그림 2 해석과 실행 사이의 신뢰 경계}{Fig. 2 Trust boundary between interpretation and execution}
+\end{sonafigure}
+
+\par\vspace{6pt}
+
+\sonabegintwocolU
 
 \section{\texorpdfstring{\texorpdfstring{\sonachaptermark{3. 요구사항}}{}3.
 요구사항}{3. 요구사항}}
@@ -453,16 +464,6 @@ N5 & 운영자 확인과 개입 & 관제 대시보드, 여정 블랙박스 \\
 \item
   실패는 화면이 아니라 음성으로 알린다.
 \end{itemize}
-
-\sonaendtwocol
-
-\begin{sonafigure}
-\includegraphics[width=1.000\linewidth,height=0.50\textheight,keepaspectratio]{figures/deck/d02-trust-boundary.png}
-\par\vspace{4pt}
-\sonacaption{그림 2 해석과 실행 사이의 신뢰 경계}{Fig. 2 Trust boundary between interpretation and execution}
-\end{sonafigure}
-
-\sonabegintwocolU
 
 \sonaendtwocolU
 
@@ -635,7 +636,15 @@ fps)으로 둔다. 지원하지 않는 6 fps를 요구했을 때 기동 성공 �
 
 \clearpage
 
-\sonabegintwocol
+\begin{sonafigure}
+\includegraphics[width=1.000\linewidth,height=0.50\textheight,keepaspectratio]{figures/deck/d04-architecture.png}
+\par\vspace{4pt}
+\sonacaption{그림 4 SoNA 전체 구성}{Fig. 4 Overall architecture of SoNA}
+\end{sonafigure}
+
+\par\vspace{6pt}
+
+\sonabegintwocolU
 
 \section{\texorpdfstring{\texorpdfstring{\sonachaptermark{5. 소프트웨어 구조}}{}5.
 소프트웨어 구조}{5. 소프트웨어 구조}}
@@ -643,16 +652,6 @@ fps)으로 둔다. 지원하지 않는 6 fps를 요구했을 때 기동 성공 �
 그림 4는 전체 구성이다. 손잡이와 마이크의 입력이 상태 전이를 거쳐
 대시보드로 간다. 대시보드는 제어권을 Nav2 주행과 엘리베이터 여섯 단계 중
 한쪽에만 넘긴다. 그래서 바퀴와 팔에 명령을 보내는 쪽은 늘 하나이다.
-
-\sonaendtwocol
-
-\begin{sonafigure}
-\includegraphics[width=1.000\linewidth,height=0.50\textheight,keepaspectratio]{figures/deck/d04-architecture.png}
-\par\vspace{4pt}
-\sonacaption{그림 4 SoNA 전체 구성}{Fig. 4 Overall architecture of SoNA}
-\end{sonafigure}
-
-\sonabegintwocol
 
 \subsection{5.1 프로세스와 명령 경로}
 
@@ -757,15 +756,12 @@ HTTP(\texttt{/auto\_cancel}, \texttt{/auto\_pause},
 전이는 모두 버튼 1이 필요하다. 아래쪽 선은 LOCKED로 돌아가는 전이로,
 READY의 무응답 종료, NAV의 도착과 당김, PAUSED의 종료 확정이다.
 
-\sonaendtwocol
-
-\begin{sonafigure}
+\begin{figure*}[t]
+\centering
 \includegraphics[width=1.000\linewidth,height=0.50\textheight,keepaspectratio]{figures/deck/d05-state-machine.png}
 \par\vspace{4pt}
 \sonacaption{그림 5 상태 기계}{Fig. 5 State machine}
-\end{sonafigure}
-
-\sonabegintwocol
+\end{figure*}
 
 2026년 11월 2일부터 음성으로 받은 목적지는 대시보드의 \textbf{자동
 여정}으로 넘어간다. 자동 여정은 목적지까지 주행, 엘리베이터 여섯 단계,
@@ -816,21 +812,27 @@ GPT가 만든 자유 문장은 말하지 않는다. 로봇이 하는 말은 고�
 누르면 하차하겠습니다''라고 말한다. 그림 6은 출발부터 도착 안내까지
 사용자, 로봇, 엘리베이터가 주고받는 순서이다.
 
-\sonaendtwocol
-
-\begin{sonafigure}
+\begin{figure*}[t]
+\centering
 \includegraphics[width=1.000\linewidth,height=0.50\textheight,keepaspectratio]{figures/deck/d12-user-flow.png}
 \par\vspace{4pt}
 \sonacaption{그림 6 사용자 사용 흐름}{Fig. 6 Interaction sequence from request to arrival}
-\end{sonafigure}
-
-\sonabegintwocolU
+\end{figure*}
 
 \sonaendtwocolU
 
 \clearpage
 
-\sonabegintwocol
+\begin{sonafigure}
+\includegraphics[width=1.000\linewidth,height=0.50\textheight,keepaspectratio]{figures/deck/d08-social-nav.png}
+\par\vspace{4pt}
+\sonacaption{그림 8 보행 흐름 주행: 접근자 회피, 동행자 합류, 동행자 반영 비율}{Fig. 8 Flow-aware navigation: yielding, joining, and companion blend
+ratio}
+\end{sonafigure}
+
+\par\vspace{6pt}
+
+\sonabegintwocolU
 
 \section{\texorpdfstring{\texorpdfstring{\sonachaptermark{6. 주행}}{}6.
 주행}{6. 주행}}
@@ -907,17 +909,6 @@ inflation & 국소 0.35 m, 전역 0.55 m \\
 
 그림 8은 분류별 경유지와 동행자 방향의 반영 비율이다.
 
-\sonaendtwocol
-
-\begin{sonafigure}
-\includegraphics[width=1.000\linewidth,height=0.50\textheight,keepaspectratio]{figures/deck/d08-social-nav.png}
-\par\vspace{4pt}
-\sonacaption{그림 8 보행 흐름 주행: 접근자 회피, 동행자 합류, 동행자 반영 비율}{Fig. 8 Flow-aware navigation: yielding, joining, and companion blend
-ratio}
-\end{sonafigure}
-
-\sonabegintwocol
-
 \textbf{접근자(마주 오는 사람, Δ \textgreater{} 90°).} 7 m 안에 들어오면
 로봇 오른쪽 0.6 m에 경유지를 둔다. 그 자리가 막혀 있으면 다음 후보를
 쓴다.
@@ -966,15 +957,12 @@ m 앞에 경유지 \(\mathbf{w}_{\mathrm{comp}}\)를 둔다. \(\mathbf{p}_r\)은
 내지만, 사람이 보고 고른다. 자동 정렬이 1층에서 엘리베이터를 화장실
 자리에 맞춘 적이 있기 때문이다.
 
-\sonaendtwocol
-
-\begin{sonafigure}
+\begin{figure*}[t]
+\centering
 \includegraphics[width=1.000\linewidth,height=0.50\textheight,keepaspectratio]{figures/deck/d11-floor-maps.png}
 \par\vspace{4pt}
 \sonacaption{그림 9 5층 좌표계로 옮긴 층별 지도와 호실}{Fig. 9 Floor maps in the floor-5 frame with registered rooms}
-\end{sonafigure}
-
-\sonabegintwocolU
+\end{figure*}
 
 \textbf{호실 좌표 찍기.} 로봇을 끌고 다니지 않고 지도 위에서 찍었다.
 
@@ -998,7 +986,15 @@ m 앞에 경유지 \(\mathbf{w}_{\mathrm{comp}}\)를 둔다. \(\mathbf{p}_r\)은
 
 \clearpage
 
-\sonabegintwocol
+\begin{sonafigure}
+\includegraphics[width=1.000\linewidth,height=0.50\textheight,keepaspectratio]{figures/deck/d07-scenario.png}
+\par\vspace{4pt}
+\sonacaption{그림 10 대표 시나리오와 엘리베이터 여섯 단계}{Fig. 10 Representative scenario and six elevator stages}
+\end{sonafigure}
+
+\par\vspace{6pt}
+
+\sonabegintwocolU
 
 \section{\texorpdfstring{\texorpdfstring{\sonachaptermark{7. 엘리베이터 자율 탑승}}{}7.
 엘리베이터 자율 탑승}{7. 엘리베이터 자율 탑승}}
@@ -1012,16 +1008,6 @@ m 앞에 경유지 \(\mathbf{w}_{\mathrm{comp}}\)를 둔다. \(\mathbf{p}_r\)은
 대표 시나리오는 1층 104호에서 출발해 1층 복도(약 10 m), 엘리베이터, 5층
 복도(약 25 m)를 거쳐 504호에 도착하는 것이다(그림 10). 엘리베이터 구간은
 표 8의 여섯 단계로 나뉘며, 코드에서는 장면 0\textasciitilde5로 부른다.
-
-\sonaendtwocol
-
-\begin{sonafigure}
-\includegraphics[width=1.000\linewidth,height=0.50\textheight,keepaspectratio]{figures/deck/d07-scenario.png}
-\par\vspace{4pt}
-\sonacaption{그림 10 대표 시나리오와 엘리베이터 여섯 단계}{Fig. 10 Representative scenario and six elevator stages}
-\end{sonafigure}
-
-\sonabegintwocol
 
 \begin{sonatable}
 \sonatablecaption{표 8 엘리베이터 여섯 단계}{Table 8 Six stages of elevator riding}
@@ -1070,15 +1056,12 @@ m 앞에 경유지 \(\mathbf{w}_{\mathrm{comp}}\)를 둔다. \(\mathbf{p}_r\)은
 적용한 예이다. 기준 행(버튼 2, 5)의 실측 0.930 m에 행 간 차이 +60.6 mm와
 -56.8 mm를 더했다. 오른쪽은 7.3절의 점등 판정이다.
 
-\sonaendtwocol
-
-\begin{sonafigure}
+\begin{figure*}[t]
+\centering
 \includegraphics[width=1.000\linewidth,height=0.50\textheight,keepaspectratio]{figures/deck/d09-button-height-lit.png}
 \par\vspace{4pt}
 \sonacaption{그림 11 버튼 높이 표와 점등 판정}{Fig. 11 Button height table and lamp detection}
-\end{sonafigure}
-
-\sonabegintwocol
+\end{figure*}
 
 표 9가 현재 코드의 값이다.
 
@@ -1134,15 +1117,12 @@ m 앞에 경유지 \(\mathbf{w}_{\mathrm{comp}}\)를 둔다. \(\mathbf{p}_r\)은
   버튼 점을 3차원으로 복원해 평면을 맞추고, 행과 열로 정렬한다.
 \end{enumerate}
 
-\sonaendtwocol
-
-\begin{sonafigure}
+\begin{figure*}[t]
+\centering
 \includegraphics[width=1.000\linewidth,height=0.50\textheight,keepaspectratio]{figures/deck/d17-height-table-pipeline.png}
 \par\vspace{4pt}
 \sonacaption{그림 12 버튼 높이 표를 만드는 과정과 VLM이 고른 버튼}{Fig. 12 Pipeline for the button height table with VLM-labeled buttons}
-\end{sonafigure}
-
-\sonabegintwocolU
+\end{figure*}
 
 검증 결과는 다음과 같다.
 
@@ -1226,7 +1206,15 @@ GPU가 없고 VLM은 클라우드 호출이라 주행 중에는 쓰지 않는다
 
 \clearpage
 
-\sonabegintwocol
+\begin{sonafigure}
+\includegraphics[width=1.000\linewidth,height=0.50\textheight,keepaspectratio]{figures/deck/d13-results.png}
+\par\vspace{4pt}
+\sonacaption{그림 13 주요 결과}{Fig. 13 Main results}
+\end{sonafigure}
+
+\par\vspace{6pt}
+
+\sonabegintwocolU
 
 \section{\texorpdfstring{\texorpdfstring{\sonachaptermark{8. 결과}}{}8.
 결과}{8. 결과}}
@@ -1238,16 +1226,6 @@ GPU가 없고 VLM은 클라우드 호출이라 주행 중에는 쓰지 않는다
 
 표 10은 문제를 고치기 전과 후를 항목별로 비교한 것이다. 그림 13은 그중
 다섯 항목을 막대로 보인 것으로, 값은 반올림했다.
-
-\sonaendtwocol
-
-\begin{sonafigure}
-\includegraphics[width=1.000\linewidth,height=0.50\textheight,keepaspectratio]{figures/deck/d13-results.png}
-\par\vspace{4pt}
-\sonacaption{그림 13 주요 결과}{Fig. 13 Main results}
-\end{sonafigure}
-
-\sonabegintwocol
 
 \begin{sonatable}
 \sonatablecaption{표 10 항목별 개선 전후}{Table 10 Before-and-after comparison}
@@ -1309,16 +1287,13 @@ GPU가 없고 VLM은 클라우드 호출이라 주행 중에는 쓰지 않는다
 그림 14의 왼쪽은 높이 고정 전후의 접촉 비율이다. 오른쪽은 고정 뒤 승강장
 누르기 21회의 밝은 화소 비율을 누르기 직전과 2초 뒤로 이은 것이다.
 
-\sonaendtwocol
-
-\begin{sonafigure}
+\begin{figure*}[t]
+\centering
 \includegraphics[width=1.000\linewidth,height=0.50\textheight,keepaspectratio]{figures/deck/d10-press-lit-graphs.png}
 \par\vspace{4pt}
 \sonacaption{그림 14 높이 고정 전후의 접촉 비율과 고정 뒤 점등}{Fig. 14 Contact rate before and after fixing the lift height, and lamp
 change after fixing}
-\end{sonafigure}
-
-\sonabegintwocolU
+\end{figure*}
 
 \subsection{8.3 자동 여정 62회}
 
