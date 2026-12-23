@@ -217,6 +217,27 @@
     \setlength\topsep{2pt}\renewcommand\makelabel[1]{##1\hfil}}}%
   {\end{list}}
 
+% ---------------------------------------------------------------- 목차 (제목 블록 아래, 2단, 장·절까지)
+% 장 제목 안의 \sonachaptermark 는 목차에서 다시 실행되지 않게 지운다. 목차 뒤 새 쪽에서 1장 시작.
+\makeatletter
+\newcommand\sonatoc{%
+  \sonarefheading{목\hspace{1em}차}%
+  \begingroup
+  \let\sonachaptermark\@gobble
+  \setcounter{tocdepth}{2}%
+  \fontsize{8}{11}\selectfont
+  \setlength\parindent{0pt}\setlength\parskip{0pt}%
+  \renewcommand\@pnumwidth{1.8em}\renewcommand\@tocrmarg{2.6em}%
+  \renewcommand*\l@section[2]{\addpenalty{-\@highpenalty}\addvspace{3pt}%
+    {\sffamily\@dottedtocline{1}{0pt}{0pt}{##1}{##2}}}%
+  \renewcommand*\l@subsection{\@dottedtocline{2}{1.1em}{0pt}}%
+  \begin{multicols}{2}\raggedcolumns
+  \@starttoc{toc}%
+  \end{multicols}%
+  \endgroup
+  \clearpage}
+\makeatother
+
 % ---------------------------------------------------------------- 1단 영역(10장~끝)
 % 한 줄이 146 mm 로 길어 8pt/12.85pt 는 빽빽하다. 1단 영역만 본문 9pt, 줄 간격 15.5pt,
 % 문단 사이 3.5pt, 표 8pt, 캡션 8.5pt, 제목 한 단계 크게. 2단 영역(1~9장)은 교수님 양식 그대로.

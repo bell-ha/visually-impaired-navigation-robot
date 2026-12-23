@@ -672,7 +672,11 @@ end
 
 local function ref_heading(b)
   local text = stringify(b.content)
-  if IS_LATEX then return raw('\\sonarefheading{' .. latex_inlines(b.content) .. '}') end
+  if IS_LATEX then
+    -- 목차에 '참고문헌' 항목을 넣는다(\section 이 아니라 직접 조판하는 머리라 자동으로 안 들어감)
+    return raw('\\phantomsection\\addcontentsline{toc}{section}{참고문헌}\n'
+      .. '\\sonarefheading{' .. latex_inlines(b.content) .. '}')
+  end
   return styled('SoNA Reference Heading', { pandoc.Str(text) })
 end
 
@@ -818,11 +822,21 @@ function Pandoc(doc)
   end
   if IS_LATEX then
     out:insert(titleblock_latex(m))
+    out:insert(raw('\\sonatoc'))   -- 목차(2단) 뒤 새 쪽에서 1장
     begin_two()
     early_pos = #out + 1
   elseif IS_DOCX then
     out:extend(titleblock_docx(m))
+    -- 목차: Word 자동 목차 필드(장·절). 문서를 열 때 갱신하도록 postprocess_docx.py 가 updateFields 를 켠다
+    out:insert(raw('<w:p><w:pPr><w:keepNext/><w:spacing w:before="240" w:after="120"/><w:jc w:val="center"/></w:pPr>'
+      .. '<w:r><w:rPr><w:sz w:val="18"/></w:rPr><w:t xml:space="preserve">목  차</w:t></w:r></w:p>'))
+    out:insert(raw('<w:p><w:r><w:fldChar w:fldCharType="begin" w:dirty="true"/></w:r>'
+      .. '<w:r><w:instrText xml:space="preserve"> TOC \\o "1-2" \\h \\z \\u \\t "SoNA Heading 1 1col,1,SoNA Heading 2 1col,2" </w:instrText></w:r>'
+      .. '<w:r><w:fldChar w:fldCharType="separate"/></w:r>'
+      .. '<w:r><w:t>목차가 비어 있으면 여기를 오른쪽 클릭해 [필드 업데이트]를 누른다.</w:t></w:r>'
+      .. '<w:r><w:fldChar w:fldCharType="end"/></w:r></w:p>'))
     out:insert(docx_marker('title'))
+    out:insert(docx_marker('pagebreak'))  -- 1장은 목차 다음 쪽에서
   end
 
   local region = 'two'

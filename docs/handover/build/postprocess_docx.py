@@ -297,6 +297,38 @@ def main(src, dst):
         if ps is not None and ps.get(qn("w:val")) in remap:
             ps.set(qn("w:val"), remap[ps.get(qn("w:val"))])
 
+    # 목차: 참고문헌 머리를 개요 수준 1로(목차에 들어가게), 문서를 열 때 필드(목차) 갱신
+    ref_id = style_id(doc, "SoNA Reference Heading")
+    for p in body.iter(qn("w:p")):
+        ps = p.find(qn("w:pPr") + "/" + qn("w:pStyle"))
+        if ps is not None and ref_id and ps.get(qn("w:val")) == ref_id:
+            ppr = p.find(qn("w:pPr"))
+            if ppr.find(qn("w:outlineLvl")) is None:
+                ol = OxmlElement("w:outlineLvl")
+                ol.set(qn("w:val"), "0")
+                after = [qn(t) for t in ("w:textAlignment", "w:textboxTightWrap", "w:divId", "w:cnfStyle",
+                                         "w:rPr", "w:sectPr", "w:pPrChange")]
+                nxt = next((c for c in ppr if c.tag in after), None)
+                if nxt is not None:
+                    nxt.addprevious(ol)
+                else:
+                    ppr.append(ol)
+    settings = doc.settings.element
+    if settings.find(qn("w:updateFields")) is None:
+        uf = OxmlElement("w:updateFields")
+        uf.set(qn("w:val"), "true")
+        later = [qn(t) for t in ("w:hdrShapeDefaults", "w:footnotePr", "w:endnotePr", "w:compat", "w:docVars",
+                                 "w:rsids", "w:attachedSchema", "w:themeFontLang", "w:clrSchemeMapping",
+                                 "w:doNotIncludeSubdocsInStats", "w:doNotAutoCompressPictures", "w:forceUpgrade",
+                                 "w:captions", "w:readModeInkLockDown", "w:smartTagType", "w:shapeDefaults",
+                                 "w:doNotEmbedSmartTags", "w:decimalSymbol", "w:listSeparator")]
+        nxt = next((c for c in settings if c.tag in later or c.tag.endswith("}mathPr")
+                    or c.tag.endswith("}schemaLibrary")), None)
+        if nxt is not None:
+            nxt.addprevious(uf)
+        else:
+            settings.append(uf)
+
     # 문서 속성 제목
     title_id = style_id(doc, "SoNA Title")
     for p in body.iter(qn("w:p")):

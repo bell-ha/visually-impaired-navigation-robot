@@ -31,7 +31,7 @@ cd docs/handover && ./build/build.sh build/sample.md  # 시험용 견본 (산출
 | 파일 | 역할 |
 |---|---|
 | `build.sh` | 빌드. 끝에 tectonic 로그의 `Missing character`·`Overfull` 개수, 장별 시작 쪽(PDF), 그림만 있는 쪽 경고를 찍는다 |
-| `sona.lua` | pandoc 필터: 제목 블록, 2단→1단, 장마다 새 쪽, 넓은 그림·표(`place=`), 두 줄 캡션, 격자 표·열 폭(`widths=`)·그림·코드, 참고문헌, PDF 글리프 폴백 |
+| `sona.lua` | pandoc 필터: 제목 블록, 목차, 2단→1단, 장마다 새 쪽, 넓은 그림·표(`place=`), 두 줄 캡션, 격자 표·열 폭(`widths=`)·그림·코드, 참고문헌, PDF 글리프 폴백 |
 | `template.tex` | LaTeX 판형·서체·제목 형식 (서체 이름은 맨 위 `\Sona...`) |
 | `glyphs.lua`, `make_glyphs.py` | 서체별 문자 범위표. 서체를 바꾸면 `python3 build/make_glyphs.py` 다시 실행 |
 | `reference.docx`, `make_reference.py` | docx 스타일. 고칠 때는 `make_reference.py`를 고치고 다시 생성 |
@@ -43,6 +43,7 @@ cd docs/handover && ./build/build.sh build/sample.md  # 시험용 견본 (산출
 ## 알려진 차이
 - **서체(PDF)**: HY중고딕·HY견고딕 → Apple SD Gothic Neo, HY견명조(제목)·바탕(요약, 절 제목 한글) → 휴먼명조. docx 는 원래 이름(HY중고딕·HY견명조·바탕)을 그대로 지정하므로 그 서체가 없는 PC 에서는 Word 가 대체한다(교수님 PDF 도 맑은 고딕으로 대체돼 있음).
 - **글리프**: 휴먼명조·Times 에 없는 글자(①, –, •, ≈, ✓ 등)는 PDF 에서 글자 단위로 있는 서체로 바꿔 찍는다. 코드 블록 안은 Menlo.
+- **목차**: 교수님 양식에는 없다. 인수인계서라 제목 블록 아래에 넣었다(장·절까지). PDF는 2단 목차 뒤 새 쪽에서 1장, docx는 Word 자동 목차 필드(열 때 갱신을 묻는다).
 - **제목 블록**: 교수님 docx 는 2단 구역 안의 고정 틀(frame)이지만, 여기서는 1단 구역(docx)·1단 상자(PDF)로 만든다. 저자·소속 줄이 있다(교수님 심사본은 익명).
 - **그림·표 배치**: 2단 영역의 단 폭 그림·표는 떠다니지 않고 쓴 자리에 놓인다(공간이 모자라면 다음 단으로). 전체 폭 그림·표(`.wide`)는 위 '넓은 그림·표' 규칙대로 쪽 맨 위. 장이 끝나는 2단 구간은 좌우 균형 없이 왼쪽 단부터 채운다(multicols*). 1단 영역 그림은 PDF 에서 float.
 - **표**: 교수님본은 3선 표지만 격자로 바꿨다(칸 구분). 열 폭은 내용 길이로 자동 계산(pipe table 의 대시 개수는 무시)하거나 `widths=` 로 준다.
