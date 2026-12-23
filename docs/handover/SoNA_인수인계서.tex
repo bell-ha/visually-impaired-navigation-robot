@@ -26,9 +26,15 @@
 \setmonohangulfont{\SonaGothic}
 \newfontfamily\sonatimes{\SonaTimes}[Ligatures=TeX]
 % 글리프 폴백용(sona.lua 가 글자 단위로 감쌈)
-\newfontfamily\sonamincho{\SonaMincho}
-\newfontfamily\sonagothic{\SonaGothic}
-\newfontfamily\sonasymbols{\SonaSymbols}
+\newfontfamily\sonamincho{\SonaMincho}[AutoFakeBold=2.5]
+\newfontfamily\sonagothic{\SonaGothic}[AutoFakeBold=2.5]
+\newfontfamily\sonasymbols{\SonaSymbols}[AutoFakeBold=2.5]
+% 트리 문자(상자 그리기 U+2500–2503, U+250C–254B)가 코드의 한글 글꼴(비례폭)로 찍히지 않게
+% xetexko 의 한글 글꼴 처리(KS 기호 부류)에서 뺀다 — 코드 블록 안에서 Menlo 로 찍힌다
+\makeatletter
+\XeTeXcharclass"2500=\z@ \XeTeXcharclass"2501=\z@ \XeTeXcharclass"2502=\z@ \XeTeXcharclass"2503=\z@
+\count@="250C \loop\XeTeXcharclass\count@=\z@ \ifnum\count@<"254B \advance\count@\@ne\repeat
+\makeatother
 % \timesfont: 영문 구역(Times). 따옴표·괄호도 라틴 글꼴로(전각 부호 방지)
 \newcommand\timesfont{\sonatimes\latinmarks}
 
@@ -170,10 +176,12 @@
 \newcommand\sonatablecaption[2]{\sonacaption{#1}{#2}\vspace{3pt}}
 
 % 2단 영역 그림·표: float 없이 그 자리에, 그림(표)+캡션을 한 덩어리로
-\newenvironment{sonafigure}{\par\vspace{8pt}\noindent\begin{minipage}[t]{\linewidth}\vspace{0pt}\centering}%
-  {\par\end{minipage}\par\vspace{8pt}}
-\newenvironment{sonatable}{\par\vspace{8pt}\noindent\begin{minipage}{\linewidth}\centering}%
-  {\par\end{minipage}\par\vspace{8pt}}
+% 상자는 [b](깊이 0): [t] 상자는 깊이가 그림 전체라 단 아래로 \maxdepth 만큼 넘쳤다.
+% 위아래 간격은 예전 [t] 화면과 같게 맞춤(위 18pt, 아래 2pt에서 시작해 조정)
+\newenvironment{sonafigure}{\par\vspace{18pt}\noindent\begin{minipage}[b]{\linewidth}\centering}%
+  {\par\vspace{0pt}\end{minipage}\par\vspace{2pt}}
+\newenvironment{sonatable}{\par\vspace{18pt}\noindent\begin{minipage}[b]{\linewidth}\centering}%
+  {\par\vspace{0pt}\end{minipage}\par\vspace{2pt}}
 \setlength{\abovecaptionskip}{4pt}
 
 % 표: 격자(가로줄·세로줄 모두 0.4pt, 칸 구분), 머리 행 굵게 + 옅은 회색 바탕, Times 7.5pt
@@ -275,18 +283,10 @@ Elevator Riding for Blind Users}
 타는 연구도 버튼은 사용자가 직접 누르게 한다{[}1, 2{]}.
 
 사용자가 손잡이를 잡고 뒤따르는 로봇에는 일반 로봇에 없는 제약이 세 가지
-있다.
-
-\begin{itemize}
-\tightlist
-\item
-  로봇이 뒤로 가거나 제자리에서 돌면 뒤에 선 사용자와 부딪힌다.
-\item
-  로봇은 지나갈 수 있는 좁은 틈에서도 사용자는 벽에 닿을 수 있다.
-\item
-  사용자는 화면을 볼 수 없어서, 로봇이 실패해도 소리로 알려 주지 않으면
-  모른다.
-\end{itemize}
+있다. 로봇이 뒤로 가거나 제자리에서 돌면 뒤에 선 사용자와 부딪힌다.
+로봇은 지나갈 수 있는 좁은 틈에서도 사용자는 벽에 닿을 수 있다. 그리고
+사용자는 화면을 볼 수 없어서, 로봇이 실패해도 소리로 알려 주지 않으면
+모른다.
 
 \subsection{1.2 기여}
 
@@ -298,14 +298,14 @@ Norm-Aware Indoor Navigation Assistant)를 구현했다. 기여는 세 가지이
 \tightlist
 \item
   \textbf{엘리베이터 자율 탑승.} 로봇 팔이 호출 버튼과 층 버튼을 직접
-  누른다. 누른 뒤에는 \textbf{점등 판정}, 곧 누르기 전후 사진을 비교해
-  버튼 불이 켜졌는지 보는 확인을 한다. 탑승 과정은 호출, 문 앞 정렬, 문
-  열림 대기, 탑승, 층 버튼, 하차의 여섯 단계로 나누었다(7장).
+  누른다. 누른 뒤에는 누르기 전후 사진을 비교해 버튼 불이 켜졌는지
+  확인한다(\textbf{점등 판정}). 탑승 과정은 호출, 문 앞 정렬, 문 열림
+  대기, 탑승, 층 버튼, 하차의 여섯 단계로 나누었다(7장).
 \item
   \textbf{보행 흐름 주행.} 주변 사람을 추적해, 마주 오는 사람은
-  오른쪽으로 비켜 가고 같은 방향으로 걷는 사람의 흐름에는 합류한다.
-  방법은 주행 프로그램 Nav2{[}15{]}의 목표 앞에 \textbf{경유지}(거쳐
-  가는 중간 지점)를 끼워 넣는 것이다(6장).
+  오른쪽으로 비켜 가고 같은 방향으로 걷는 사람의 흐름에는 합류한다. 이를
+  위해 주행 프로그램 Nav2{[}15{]}의 목표 앞에 \textbf{경유지}(거쳐 가는
+  중간 지점)를 끼워 넣는다(6장).
 \item
   \textbf{사용자 버튼 확정 구조.} 언어 모델은 호실 목록 안에서 목적지
   후보를 고르는 일만 한다. 로봇은 정해진 문구로 목적지를 되묻고,
@@ -320,7 +320,8 @@ Norm-Aware Indoor Navigation Assistant)를 구현했다. 기여는 세 가지이
 10\textasciitilde16장은 로봇을 다루는 운영 매뉴얼이고, 부록은 숫자와
 코드 구조를 모았다. 처음 받는 사람은 14장(하지 말 것)과 15장(자주 겪는
 문제)을 먼저 읽는다. Stretch 3가 처음이면 10장(로봇과 ROS 2 기초)부터,
-아니면 11장부터 순서대로 로봇을 띄운다.
+아니면 11장부터 순서대로 로봇을 띄운다. 이 문서와 코드의 숫자가 다르면
+코드를 따른다.
 
 \sonaendmark{1}
 
@@ -346,24 +347,14 @@ Norm-Aware Indoor Navigation Assistant)를 구현했다. 기여는 세 가지이
 선행 연구를 두 축으로 나누면 그림 1과 같다. 한 축은 안내 대상이고, 다른
 축은 엘리베이터 버튼을 누르는 주체이다.
 
-\begin{itemize}
-\tightlist
-\item
-  Cai 등{[}1{]}: 안내 로봇이 문과 엘리베이터 이용을 돕는다. 버튼은
-  사용자가 누른다.
-\item
-  Takagi 등{[}2{]}의 AI Suitcase: 공공장소에서 자율 안내를 하고 사용자와
-  함께 엘리베이터에 타고 내린다. 호출과 층 버튼은 사용자가 누른다.
-\item
-  Ozdamar 등{[}3{]}: 모바일 매니퓰레이터로 3차원 장애물을 피하며
-  안내한다. 주변 보행자의 규범은 반영하지 않았다.
-\item
-  Stals 등{[}4{]}: 음성과 촉각으로 안내하는 투어 로봇에서 사용자 추적이
-  끊기는 문제를 보고했다.
-\item
-  Schulze 등{[}5{]}: 배송 로봇이 문과 엘리베이터를 스스로 이용한다.
-  사람을 안내하지는 않는다.
-\end{itemize}
+Cai 등{[}1{]}의 안내 로봇은 문과 엘리베이터 이용을 돕지만, 버튼은
+사용자가 누른다. Takagi 등{[}2{]}의 AI Suitcase는 공공장소에서 자율
+안내를 하고 사용자와 함께 엘리베이터에 타고 내리지만, 호출과 층 버튼은
+역시 사용자가 누른다. Ozdamar 등{[}3{]}은 모바일 매니퓰레이터로 3차원
+장애물을 피하며 안내했으나 주변 보행자의 규범은 반영하지 않았고, Stals
+등{[}4{]}은 음성과 촉각으로 안내하는 투어 로봇에서 사용자 추적이 끊기는
+문제를 보고했다. 반대로 Schulze 등{[}5{]}의 배송 로봇은 문과
+엘리베이터를 스스로 이용하지만 사람을 안내하지는 않는다.
 
 엘리베이터 버튼 조작 자체는 일반 이동 로봇 분야에서 따로 연구되어 왔다.
 Klingbeil 등{[}11{]}은 처음 보는 버튼 패널을 인식하고 누르는 방법을
@@ -373,9 +364,7 @@ OCR-RCNN{[}13{]}을 제안했다. 본 과제는 OCR-RCNN을 버튼 위치 인식
 \subsection{2.2 2026년 주요 학회 연구와 최근 공개 연구}
 
 표 1은 2026년 주요 학회의 시각장애인 안내 로봇 연구{[}6-8{]}와 2026년
-12월 arXiv에 공개된 두 편{[}9, 10{]}을 본 과제와 비교한 것이다. EleNav는
-엘리베이터 앞에서 타고 내리는 사람에게 양보하며 주행하지만, 사람을
-안내하지는 않는다.
+12월 arXiv에 공개된 두 편{[}9, 10{]}을 본 과제와 비교한 것이다.
 
 \begin{sonatable}
 \sonatablecaption{표 1 2026년 학회 연구와 12월 arXiv 공개 연구}{Table 1 Recent work in 2026}
@@ -391,8 +380,9 @@ CoEgoGuide & arXiv {[}10{]}, 심사 전 & 사용자 시점 데이터, 오프라�
 \end{tabular}
 \end{sonatable}
 
-시각장애인 안내, 로봇 팔의 버튼 누르기, 엘리베이터 탑승을 함께 다룬
-연구는 2026년 12월까지 없다.
+가장 가까운 EleNav도 엘리베이터 앞에서 타고 내리는 사람에게 양보하며
+주행할 뿐, 사람을 안내하지는 않는다. 시각장애인 안내, 로봇 팔의 버튼
+누르기, 엘리베이터 탑승을 함께 다룬 연구는 2026년 12월까지 없다.
 
 \sonaendmark{2}
 
@@ -415,17 +405,17 @@ CoEgoGuide & arXiv {[}10{]}, 심사 전 & 사용자 시점 데이터, 오프라�
 
 \subsection{3.1 당사자 인터뷰}
 
-기능을 정하기 전에, 실제 사용자가 무엇을 원하는지 시각장애인 참가자
-1명을 인터뷰해 확인했다. 참가자의 신원은 공개하지 않는다. 표 2는 주제별
-반응과 그에 따라 바꾼 설계이다.
+기능을 정하기 전에 시각장애인 참가자 1명을 인터뷰해 실제 사용자가 원하는
+것을 확인했다. 참가자의 신원은 공개하지 않는다. 표 2는 주제별 반응과
+그에 따라 바꾼 설계이다.
 
 \begin{sonatable}
 \sonatablecaption{표 2 인터뷰 반응과 설계 반영}{Table 2 Interview findings and design response}
 \sonatablefont
-\begin{tabular}{|>{\raggedright\arraybackslash}p{0.2234\linewidth}|>{\raggedright\arraybackslash}p{0.3988\linewidth}|>{\raggedright\arraybackslash}p{0.2442\linewidth}|}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.2253\linewidth}|>{\raggedright\arraybackslash}p{0.3639\linewidth}|>{\raggedright\arraybackslash}p{0.2773\linewidth}|}
 \hline
 \rowcolor{sonahead}{\bfseries 주제} & {\bfseries 반응} & {\bfseries 반영} \\ \hline
-흐름 기반 안내 & 긍정, 부딪혀 항의받은 경험 & 보행 흐름 주행 \\ \hline
+흐름 안내 & 긍정, 부딪혀 항의받은 경험 & 보행 흐름 주행 \\ \hline
 엘리베이터 & 물리 버튼 무난, 터치식은 스트레스, 연동형 제안 & 팔로 누르기, 연동형은 향후 \\ \hline
 장애물 밀기 & 반대 & 기능 폐기 \\ \hline
 전체 방향 & 기능 최소화, 음성 목적지 & 버튼 2개, 음성 입력 \\ \hline
@@ -433,37 +423,39 @@ CoEgoGuide & arXiv {[}10{]}, 심사 전 & 사용자 시점 데이터, 오프라�
 \end{tabular}
 \end{sonatable}
 
-장애물 밀기는 길을 막은 물건을 로봇이 밀어내는 기능으로 구현까지
-마쳤지만, 안내자 한 발 뒤에 선 사용자의 발에 밀린 물건이 걸린다는
-지적으로 뺐다.
+장애물 밀기는 길을 막은 물건을 로봇이 밀어내는 기능이다. 구현까지
+마쳤지만, 밀린 물건이 안내자 한 발 뒤에 선 사용자의 발에 걸린다는 지적을
+받고 뺐다.
 
 \subsection{3.2 기능 요구와 비기능 요구}
 
-인터뷰 결과와 ``사용자가 화면을 볼 수 없다''는 조건에서 요구사항을
-정했다. 기능 요구(F)는 시스템이 할 일이고, 비기능 요구(N)는 그 일을 할
+요구사항은 인터뷰 결과와 ``사용자는 화면을 볼 수 없다''는 조건에서
+끌어냈다. 기능 요구(F)는 시스템이 할 일이고, 비기능 요구(N)는 그 일을 할
 때 지켜야 할 조건이다. 표 3은 각 요구와 이를 반영한 설계이다.
 
 \begin{sonatable}
 \sonatablecaption{표 3 기능 요구(F)와 비기능 요구(N)}{Table 3 Functional and non-functional requirements}
 \sonatablefont
-\begin{tabular}{|>{\raggedright\arraybackslash}p{0.1014\linewidth}|>{\raggedright\arraybackslash}p{0.2720\linewidth}|>{\raggedright\arraybackslash}p{0.4931\linewidth}|}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.1040\linewidth}|>{\raggedright\arraybackslash}p{0.3292\linewidth}|>{\raggedright\arraybackslash}p{0.4332\linewidth}|}
 \hline
 \rowcolor{sonahead}{\bfseries 번호} & {\bfseries 요구} & {\bfseries 반영한 설계} \\ \hline
 F1 & 음성 목적지 입력 & Google STT, GPT-4o-mini \\ \hline
 F2 & 건물 내 호실 안내 & Nav2, 층별 지도, 호실 111곳 \\ \hline
-F3 & 보행자 흐름에 맞춘 주행 & 접근자 회피, 동행자 합류 \\ \hline
-F4 & 엘리베이터 층간 이동 & 팔로 버튼 누르기, 6단계 \\ \hline
-N1 & 뒤 사용자와 충돌 방지 & footprint 뒤 0.9 m, 후진·제자리 회전 금지 \\ \hline
-N2 & 사용자 확정 후 이동 & 출발과 하차를 버튼으로 확정 \\ \hline
+F3 & 흐름 맞춤 주행 & 접근자 회피, 동행자 합류 \\ \hline
+F4 & 층간 이동 & 팔로 버튼 누르기, 6단계 \\ \hline
+N1 & 뒤 사용자 충돌 방지 & footprint 뒤 0.9 m, 후진·제자리 회전 금지 \\ \hline
+N2 & 확정 후 이동 & 출발과 하차를 버튼으로 확정 \\ \hline
 N3 & 언제든 정지 & 손잡이 당김(예외 \#242) \\ \hline
-N4 & 실패와 도착지 음성 전달 & 정해진 문구, 도착 호실 이름 \\ \hline
-N5 & 운영자 확인과 개입 & 관제 대시보드, 여정 블랙박스 \\ \hline
+N4 & 실패·도착 음성 전달 & 정해진 문구, 도착 호실 이름 \\ \hline
+N5 & 운영자 확인·개입 & 관제 대시보드, 여정 블랙박스 \\ \hline
 \end{tabular}
 \end{sonatable}
 
 여정 블랙박스는 여정마다 단계, 판정, 사람 입력을 차례로 남기는 기록
 파일이다(8.3절). \#242 같은 번호는 결함 기록
-\texttt{.claude/FINDINGS.md}의 번호이다.
+\sonatablecode{.claude/\allowbreak{}FINDINGS.md}의 번호이다. F-D처럼
+글자가 붙은 번호도 같은 파일의 항목이고, DECISIONS \#9 같은 번호는 설계
+결정 기록 \sonatablecode{.claude/\allowbreak{}DECISIONS.md}의 번호이다.
 
 \subsection{3.3 설계 원칙}
 
@@ -477,7 +469,7 @@ N5 & 운영자 확인과 개입 & 관제 대시보드, 여정 블랙박스 \\ \h
 \item
   언어 모델은 발화를 호실 목록 안의 후보로 바꾸는 데까지만 관여한다.
 \item
-  상태 전이, 곧 로봇이 다음에 무엇을 할지는 코드가 정한다.
+  로봇이 다음에 무엇을 할지(상태 전이)는 코드가 정한다.
 \item
   최종 확정은 사용자가 손잡이 버튼으로 한다.
 \item
@@ -498,14 +490,14 @@ N5 & 운영자 확인과 개입 & 관제 대시보드, 여정 블랙박스 \\ \h
 \subsection{4.1 로봇 사양}
 
 엘리베이터를 타려면 로봇이 이동과 버튼 누르기를 모두 해야 한다. 플랫폼은
-Hello Robot Stretch 3(SE3)이다. 차동 구동 베이스에 세로 리프트와 수평
-팔이 달려 있어, 바퀴로 버튼 앞까지 간 뒤 리프트와 팔로 누를 수 있다. 표
-4는 주요 사양이고, 세부는 부록 A에 있다.
+Hello Robot Stretch 3(모델명 SE3)이다. 차동 구동 베이스에 세로 리프트와
+수평 팔이 달려 있어, 바퀴로 버튼 앞까지 간 뒤 리프트와 팔로 누를 수
+있다. 표 4는 주요 사양이고, 세부는 부록 A에 있다.
 
 \begin{sonatable}
 \sonatablecaption{표 4 로봇 사양}{Table 4 Robot specifications}
 \sonatablefont
-\begin{tabular}{|>{\raggedright\arraybackslash}p{0.2234\linewidth}|>{\raggedright\arraybackslash}p{0.6852\linewidth}|}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.1999\linewidth}|>{\raggedright\arraybackslash}p{0.7087\linewidth}|}
 \hline
 \rowcolor{sonahead}{\bfseries 항목} & {\bfseries 사양} \\ \hline
 컴퓨터 & Intel NUC 12 (i5-1240P), RAM 16 GB, GPU 없음 \\ \hline
@@ -524,9 +516,11 @@ GPU가 없다는 점에 주의한다. 버튼 인식, 사람 추적, 주행이 CP
 
 사용자와 로봇을 잇는 손잡이는 맞는 기성품이 없어 직접 만들었다. Autodesk
 Fusion으로 설계하고 Bambu Lab X1 Carbon으로 출력했다(그림 3,
-\texttt{model/handle1.stl}, \texttt{handle2.stl}). 함께 쓰는 클램프
-\texttt{model/clamp.3mf}는 직접 만든 것이 아니다. MakerWorld에
-sweb3791이 올린 G-Clamp deeper(\#504560, CC BY-NC-SA)를 그대로 썼다.
+\sonatablecode{model/\allowbreak{}handle1.stl},
+\sonatablecode{handle2.stl}). 함께 쓰는 클램프
+\sonatablecode{model/\allowbreak{}clamp.3mf}는 직접 만든 것이 아니다.
+MakerWorld에 sweb3791이 올린 G-Clamp deeper(\#504560, CC BY-NC-SA)를
+그대로 썼다.
 
 \begin{sonafigure}
 \includegraphics[width=1.000\linewidth,height=0.40\textheight,keepaspectratio]{figures/deck/d03-handle.png}
@@ -541,7 +535,7 @@ sweb3791이 올린 G-Clamp deeper(\#504560, CC BY-NC-SA)를 그대로 썼다.
 \begin{sonatable}
 \sonatablecaption{표 5 손잡이 입력}{Table 5 Handle inputs}
 \sonatablefont
-\begin{tabular}{|>{\raggedright\arraybackslash}p{0.1441\linewidth}|>{\raggedright\arraybackslash}p{0.7645\linewidth}|}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.1636\linewidth}|>{\raggedright\arraybackslash}p{0.7451\linewidth}|}
 \hline
 \rowcolor{sonahead}{\bfseries 입력} & {\bfseries 기능} \\ \hline
 버튼 1 & 잠금 해제, 출발 확정, 주행 중 일시정지(실기 미확인), 하차 확정 \\ \hline
@@ -551,46 +545,21 @@ sweb3791이 올린 G-Clamp deeper(\#504560, CC BY-NC-SA)를 그대로 썼다.
 \end{sonatable}
 
 \textbf{신호 전달.} 손잡이 안의 아두이노(버튼 핀 18, 19, 압력 아날로그
-39)가 115200 bps, 10 ms 주기로 한 줄씩 신호를 보낸다.
-
-\begin{itemize}
-\tightlist
-\item
-  버튼이 눌린 순간:
-  \texttt{TRIG,\textless{}버튼\textgreater{},\textless{}압력\textgreater{}}
-\item
-  그 밖:
-  \texttt{DATA,\textless{}버튼1\textgreater{},\textless{}버튼2\textgreater{},\textless{}압력\textgreater{}}
-\end{itemize}
-
+39)가 115200 bps, 10 ms 주기로 한 줄씩 신호를 보낸다. 버튼이 눌린
+순간에는 \sonatablecode{TRIG,\allowbreak{}<버튼>,\allowbreak{}<압력>},
+그 밖에는
+\sonatablecode{DATA,\allowbreak{}<버튼1>,\allowbreak{}<버튼2>,\allowbreak{}<압력>}이다.
 판정은 모두 파이썬 쪽(대시보드)이 한다.
 
 \textbf{당김 판정.} 압력 센서는 사용자가 손잡이를 급히 당겨 로봇을
 세우는 데 쓴다. 쥐고 있는지가 아니라 압력이 오르는 속도를 본다. 천천히
-꽉 쥐는 것을 정지 요청으로 잘못 읽지 않기 위해서이다.
+꽉 쥐는 것을 정지 요청으로 잘못 읽지 않기 위해서이다. 압력값이 3731에
+이르면 판정을 시작하고(무장), 무장 뒤 0.80초 안에 4095에 닿으면 당김으로
+본다. 3158 아래로 내려가면 다시 무장할 수 있다.
 
-\begin{itemize}
-\tightlist
-\item
-  압력값이 3731에 이르면 판정을 시작한다(무장).
-\item
-  무장 뒤 0.80초 안에 4095에 닿으면 당김으로 본다.
-\item
-  3158 아래로 내려가면 다시 무장할 수 있다.
-\end{itemize}
-
-\textbf{오작동 막기.} 입력이 잘못 읽히지 않도록 세 가지를 막는다.
-
-\begin{itemize}
-\tightlist
-\item
-  버튼을 누를 때도 압력이 튄다. 그래서 버튼을 누른 뒤 2초 동안은 당김
-  판정을 잠근다.
-\item
-  안내 문구가 나오는 동안 누른 버튼은 무시한다.
-\item
-  연타는 1.5초 가드로 막는다.
-\end{itemize}
+\textbf{오작동 막기.} 버튼을 누를 때도 압력이 튀므로, 버튼을 누른 뒤 2초
+동안은 당김 판정을 잠근다. 안내 문구가 나오는 동안 누른 버튼은 무시하고,
+연타는 1.5초 가드로 막는다.
 
 버튼 2는 ``로봇은 정해진 문구만 말한다''는 원칙(5.3절)의 유일한
 예외이다. GPT-4o가 만든 설명을 그대로 읽기 때문이다.
@@ -600,39 +569,25 @@ sweb3791이 올린 G-Clamp deeper(\#504560, CC BY-NC-SA)를 그대로 썼다.
 
 \subsection{4.3 카메라와 라이다}
 
-카메라는 두 대이고 쓰임이 다르다.
-
-\begin{itemize}
-\tightlist
-\item
-  헤드 D435if(USB3, \texttt{/camera/camera/}): 사람 추적과 버튼 2의 전방
-  촬영.
-\item
-  그리퍼 D405(USB2 허브, \texttt{image\_rect\_raw}만 발행): 버튼 인식.
-\end{itemize}
-
-RPLIDAR A1은 주행과 엘리베이터 구간의 여유 거리 확인에 쓴다.
+카메라는 두 대이고 쓰임이 다르다. 헤드의 D435if(USB3,
+\sonatablecode{/camera/\allowbreak{}camera/\allowbreak{}})는 사람 추적과
+버튼 2의 전방 촬영에, 그리퍼의 D405(USB2 허브,
+\sonatablecode{image\_\penalty300{}rect\_\penalty300{}raw}만 발행)는
+버튼 인식에 쓴다. RPLIDAR A1은 주행과 엘리베이터 구간의 여유 거리 확인에
+쓴다.
 
 두 카메라는 런치에서 시리얼 번호로 고정한다. 고정하지 않으면 부팅 순서에
 따라 몸체와 그리퍼 카메라가 뒤바뀐다.
 
 \subsection{4.4 알려진 물리 제약}
 
-하드웨어에는 소프트웨어로 피해 가야 하는 제약이 있다.
-
-\begin{itemize}
-\tightlist
-\item
-  \textbf{팔은 좌우로 움직이지 못한다.} 스냅샷 24세트에서 카메라 x좌표가
-  소수 넷째 자리까지 같았다. 그래서 버튼 정렬은 베이스 회전과 전진으로만
-  한다.
-\item
-  \textbf{턱은 1 cm까지 넘는다.} 주행 속도 상한은 0.3 m/s이다.
-\item
-  \textbf{배터리 퍼센트가 자주 NaN(값 없음)으로 온다.} 그래서 전압으로
-  판단한다. \texttt{round(NaN)}이 ROS 수신 스레드를 죽여 대시보드의 ROS
-  기능이 통째로 멎은 적이 있다.
-\end{itemize}
+하드웨어에는 소프트웨어로 피해 가야 하는 제약이 셋 있다. 첫째, 팔은
+좌우로 움직이지 못한다. 스냅샷 24세트에서 카메라 x좌표가 소수 넷째
+자리까지 같았다. 그래서 버튼 정렬은 베이스 회전과 전진으로만 한다. 둘째,
+턱은 1 cm까지 넘고, 주행 속도 상한은 0.3 m/s이다. 셋째, 배터리 퍼센트가
+자주 NaN(값 없음)으로 와서 전압으로 판단한다.
+\sonatablecode{round(NaN)}이 ROS 수신 스레드를 죽여 대시보드의 ROS
+기능이 통째로 멎은 적이 있다.
 
 운영 중 카메라, 통신, 부하 쪽 제약은 10.7절과 15.5절에 있다.
 
@@ -663,19 +618,21 @@ RPLIDAR A1은 주행과 엘리베이터 구간의 여유 거리 확인에 쓴다
 \section{\texorpdfstring{\texorpdfstring{\sonachaptermark{5. 소프트웨어 구조}}{}5.
 소프트웨어 구조}{5. 소프트웨어 구조}}
 
-그림 4는 전체 구성이다. 손잡이와 마이크의 입력이 상태 전이를 거쳐
-대시보드로 간다. 대시보드는 제어권을 Nav2 주행과 엘리베이터 여섯 단계 중
-한쪽에만 넘긴다. 그래서 바퀴와 팔에 명령을 보내는 쪽은 늘 하나이다. 그림
-4의 {\sonamincho ②}, {\sonamincho ③}, {\sonamincho ④}, {\sonamincho ⑥}
-칸에 적힌 ``고정 거리 기반''은 초기 방식이다. 지금 {\sonamincho ②},
-{\sonamincho ④}, {\sonamincho ⑥}은 좌표 목표로 회전·전진·회전을 최대 4회
-반복해 맞추고(7.1절), 고정 이동량은 좌표 목표가 없거나 위치를 못 읽을
-때({\sonamincho ⑥}은 좌표 이동이 클램프로 거부될 때도)만 쓴다.
-{\sonamincho ③}은 라이다로 문 열림을 판정한다.
+그림 4는 전체 구성이다. 손잡이와 마이크의 입력은 상태 전이를 거쳐
+대시보드로 가고, 대시보드는 제어권을 Nav2 주행과 엘리베이터 여섯 단계 중
+한쪽에만 넘긴다. 그래서 바퀴와 팔에 명령을 보내는 쪽은 늘 하나이다.
+
+그림 4의 {\sonamincho ②}, {\sonamincho ③}, {\sonamincho ④},
+{\sonamincho ⑥} 칸에 적힌 ``고정 거리 기반''은 초기 방식이다. 지금
+{\sonamincho ②}, {\sonamincho ④}, {\sonamincho ⑥}은 좌표 목표로
+회전·전진·회전을 최대 4회 반복해 맞추고(7.1절), 고정 이동량은 좌표
+목표가 없거나 위치를 못 읽을 때만 쓴다({\sonamincho ⑥}은 좌표 이동이
+클램프로 거부될 때도). {\sonamincho ③}은 라이다로 문 열림을 판정한다.
 
 \subsection{5.1 프로세스와 명령 경로}
 
-중심은 관제 대시보드(\texttt{main.py}, Flask :8080)이다(부록 B 그림 15).
+중심은 관제 대시보드(\sonatablecode{main.py}, Flask :8080)이다(부록 B
+그림 15).
 
 \textbf{대시보드가 하는 일.}
 
@@ -684,91 +641,67 @@ RPLIDAR A1은 주행과 엘리베이터 구간의 여유 거리 확인에 쓴다
 \item
   손잡이 시리얼을 읽어 버튼과 당김을 판정한다.
 \item
-  음성 인터페이스(\texttt{interface.py\ -\/-no-hw}), 시각
-  보조(\texttt{vision\_assistant.py}), 주행 진단
-  기록(\texttt{robot\_diag\_nav.py})을 자식 프로세스로 띄운다.
+  음성 인터페이스(\sonatablecode{interface.py --no-hw}), 시각
+  보조(\sonatablecode{vision\_\penalty300{}assistant.py}), 주행 진단
+  기록(\sonatablecode{robot\_\penalty300{}diag\_\penalty300{}nav.py})을
+  자식 프로세스로 띄운다.
 \item
-  자식에게 표준 입력으로 한 줄
-  명령(\texttt{/goto\ \textless{}호실\textgreater{}}, \texttt{/button},
-  \texttt{/pull}, \texttt{/vision})을 넘긴다.
+  자식에게 표준 입력으로 한 줄 명령(\sonatablecode{/goto <호실>},
+  \sonatablecode{/button}, \sonatablecode{/pull},
+  \sonatablecode{/vision})을 넘긴다.
 \item
   자동 여정 중 엘리베이터 앱(:5000)을 켜고 끈다.
 \end{itemize}
 
-음성 인터페이스는 여정의 취소, 일시정지, 확정, 재개를
-HTTP(\texttt{/auto\_cancel}, \texttt{/auto\_pause},
-\texttt{/auto\_confirm}, \texttt{/auto\_resume})로 대시보드에 요청한다.
+음성 인터페이스는 여정의 취소·일시정지·확정·재개를 대시보드에 HTTP로
+요청한다(\sonatablecode{/auto\_\penalty300{}cancel},
+\sonatablecode{/auto\_\penalty300{}pause},
+\sonatablecode{/auto\_\penalty300{}confirm},
+\sonatablecode{/auto\_\penalty300{}resume}).
 
-\textbf{로봇을 움직이는 길.} 바퀴와 팔은 모두 ROS 2를 거친다.
+\textbf{로봇을 움직이는 길.} 바퀴와 팔은 모두 ROS 2를 거친다. 주행에서는
+음성 인터페이스 안의 Nav2 클라이언트가 \sonatablecode{NavigateToPose}
+액션을 보내고, Nav2가 내는 \sonatablecode{/cmd\_\penalty300{}vel}은
+\sonatablecode{/stretch/\allowbreak{}cmd\_\penalty300{}vel}로 이름이
+바뀌어(리맵) 드라이버에 간다. 엘리베이터 구간에서는 엘리베이터 앱이
+\sonatablecode{/stretch/\allowbreak{}cmd\_\penalty300{}vel}에 속도를
+직접 보내고, 바퀴 회전량(오도메트리)으로 이동을 확인하며 라이다로 여유
+거리를 본다. 팔은
+\sonatablecode{follow\_\penalty300{}joint\_\penalty300{}trajectory}
+액션으로 움직인다.
 
-\begin{itemize}
-\tightlist
-\item
-  주행: 음성 인터페이스 안의 Nav2 클라이언트가 \texttt{NavigateToPose}
-  액션을 보낸다. Nav2가 내는 \texttt{/cmd\_vel}은
-  \texttt{/stretch/cmd\_vel}로 이름이 바뀌어(리맵) 드라이버에 간다.
-\item
-  엘리베이터 구간: 엘리베이터 앱이 \texttt{/stretch/cmd\_vel}에 속도를
-  직접 보낸다. 바퀴 회전량(오도메트리)으로 이동을 확인하고, 라이다로
-  여유 거리를 본다.
-\item
-  팔: \texttt{follow\_joint\_trajectory} 액션으로 움직인다.
-\end{itemize}
+\textbf{두 가지 충돌.} 이 구조에서는 명령끼리 부딪힐 수 있다. 첫째, 속도
+명령을 보내는 프로그램이 8\textasciitilde9개인데 이 중 하나만 골라 주는
+중재 노드(먹스)가 없다. 그래서 제어권 플래그로 한쪽만 보내게 하고,
+주행과 엘리베이터 앱을 동시에 돌리지 않는다. 둘째, 팔을 쓰면 드라이버가
+position 모드가 되어 바퀴 속도 명령을 거부한다. 그래서 주행 전에
+대시보드가 navigation 모드 전환 서비스를 부른다.
 
-\textbf{두 가지 충돌.} 이 구조에서는 명령끼리 부딪힐 수 있다.
-
-\begin{itemize}
-\tightlist
-\item
-  속도 명령을 보내는 프로그램이 8\textasciitilde9개인데, 이 중 하나만
-  골라 주는 중재 노드(먹스)가 없다. 그래서 제어권 플래그로 한쪽만 보내게
-  하고, 주행과 엘리베이터 앱을 동시에 돌리지 않는다.
-\item
-  팔을 쓰면 드라이버가 position 모드가 되어 바퀴 속도 명령을 거부한다.
-  그래서 주행 전에 대시보드가 navigation 모드 전환 서비스를 부른다.
-\end{itemize}
-
-\textbf{제어권 리스.} 엘리베이터 앱은 여정마다 제어권을 한 번 빌린다.
-제어권은 이동권과 라이다 가드 해제를 묶은 것이다. 라이다 가드는 베이스의
-안전 가드로, 팔로 버튼을 누르려면 꺼져 있어야 한다. 대시보드의 생존
-신호(하트비트)가 끊기면 앱은 스스로 가드를 되살리고 선다.
+\textbf{제어권 리스(빌려 쓰기).} 엘리베이터 앱은 여정마다 제어권을 한 번
+빌린다. 제어권은 이동권과 라이다 가드 해제를 묶은 것이다. 라이다 가드는
+베이스의 안전 가드로, 팔로 버튼을 누르려면 꺼져 있어야 한다. 대시보드의
+생존 신호(하트비트)가 끊기면 앱은 스스로 가드를 되살리고 선다.
 
 \textbf{프로세스를 나눈 이유.} 프로세스를 하나로 합치지 않은 것은
-의도이다.
-
-\begin{itemize}
-\tightlist
-\item
-  버튼 인식 OCR은 CPU를 크게 쓴다.
-\item
-  진단 기록은 진단 대상과 함께 죽으면 안 된다.
-\item
-  먹통이 된 앱은 OS 수준에서 강제로 끊을 수 있어야 한다.
-\end{itemize}
+의도이다. 버튼 인식 OCR은 CPU를 크게 쓰고, 진단 기록은 진단 대상과 함께
+죽으면 안 되며, 먹통이 된 앱은 OS 수준에서 강제로 끊을 수 있어야 하기
+때문이다.
 
 \subsection{5.2 상태 기계}
 
 로봇이 지금 무엇을 하는 중인지는 상태로 관리한다. 상태가 많으면 어느
 입력에서 로봇이 출발하는지 따라가기 어렵다. 그래서 음성 인터페이스는 네
-상태만 둔다(그림 5).
-
-\begin{itemize}
-\tightlist
-\item
-  LOCKED: 처음 상태. 버튼 1을 누르면 목적지 입력을 시작한다.
-\item
-  READY: 목적지를 듣고, 필요하면 후보를 다시 묻고, 출발 확인을 기다린다.
-\item
-  NAV: 주행 중.
-\item
-  PAUSED: 일시정지.
-\end{itemize}
+상태만 둔다(그림 5). 처음 상태인 LOCKED에서 버튼 1을 누르면 목적지
+입력을 시작한다. READY에서는 목적지를 듣고, 필요하면 후보를 다시 묻고,
+출발 확인을 기다린다. NAV는 주행 중이고, PAUSED는 일시정지이다.
 
 목적지 입력, 후보 재질문, 출발 확인은 상태를 늘리지 않고 READY 안의 하위
-단계로 처리했다. 그래서 전이 규칙을 코드 한 곳(\texttt{interface.py}의
-\texttt{\_handle\_button}, \texttt{\_handle\_pull})에서 읽을 수 있다.
-상세 명세는 \texttt{interface-spec.md}에 있다. 로봇을 출발시키는 전이는
-모두 버튼 1이 필요하다.
+단계로 처리했다. 그래서 전이 규칙을 코드 한
+곳(\sonatablecode{interface.py}의
+\sonatablecode{\_\penalty300{}handle\_\penalty300{}button},
+\sonatablecode{\_\penalty300{}handle\_\penalty300{}pull})에서 읽을 수
+있다. 상세 명세는 \sonatablecode{interface-spec.md}에 있다. 로봇을
+출발시키는 전이는 모두 버튼 1이 필요하다.
 
 음성으로 받은 목적지는 대시보드의 \textbf{자동 여정}으로 넘어간다. 자동
 여정은 목적지까지 주행, 엘리베이터 여섯 단계, 도착 안내를 이어서
@@ -787,7 +720,7 @@ Google STT가 말을 글자로, GPT-4o-mini가 호실 목록 안의 후보로 �
 기다린다.
 
 GPT가 만든 자유 문장은 말하지 않는다. 로봇이 하는 말은 고정 문구
-23개뿐이며, \texttt{interface-spec.md} 13절에 있다.
+23개뿐이며, \sonatablecode{interface-spec.md} 13절에 있다.
 
 도착하면 ``504호(연구실)에 도착했습니다.''처럼 호실 이름을 말한다.
 엉뚱한 곳에서 도착 안내를 들어도 사용자가 알아챌 수 있게 하기
@@ -832,14 +765,17 @@ ratio}
 \subsection{6.1 Nav2 설정}
 
 Nav2는 로봇 혼자 움직인다고 가정한다. 그대로 쓰면 로봇이 후진하거나
-제자리에서 돌아 뒤의 사용자와 부딪힌다. 이 조건을 알고리즘이 아니라
-설정으로 표현했다(그림 7, 표 6). footprint, 곧 Nav2가 쓰는 로봇의 바닥
-모양을 사용자까지 덮도록 늘리고, 후진과 제자리 회전을 없앴다.
+제자리에서 돌아 뒤의 사용자와 부딪힌다. 이 제약은 알고리즘을 바꾸지 않고
+설정만으로 넣었다(그림 7, 표 6). Nav2가 쓰는 로봇의 바닥
+모양(footprint)을 사용자까지 덮도록 늘리고, 후진과 제자리 회전을 없앴다.
 
-설정은 이 저장소가 아니라 포크 \texttt{bell-ha/stretch\_ros2}의 브랜치
-\texttt{bell-ha/human-nav}에 있다. 파라미터 파일
-\texttt{nav2\_params\_human.yaml}과 행동 트리
-\texttt{*\_no\_backup.xml}이다. 표 6은 기본값에서 바꾼 항목이다.
+설정은 이 저장소가 아니라 포크
+\sonatablecode{bell-ha/\allowbreak{}stretch\_\penalty300{}ros2}의 브랜치
+\sonatablecode{bell-ha/\allowbreak{}human-nav}에 있다. 파라미터 파일
+\sonatablecode{nav2\_\penalty300{}params\_\penalty300{}human.yaml}과
+행동 트리
+\sonatablecode{*\_\penalty300{}no\_\penalty300{}backup.xml}이다. 표 6은
+기본값에서 바꾼 항목이다.
 
 \begin{sonafigure}
 \includegraphics[width=0.600\linewidth,height=0.40\textheight,keepaspectratio]{figures/deck/d06-footprint.png}
@@ -850,7 +786,7 @@ Nav2는 로봇 혼자 움직인다고 가정한다. 그대로 쓰면 로봇이 �
 \begin{sonatable}
 \sonatablecaption{표 6 Nav2 설정 변경}{Table 6 Nav2 parameter changes}
 \sonatablefont
-\begin{tabular}{|>{\raggedright\arraybackslash}p{0.2214\linewidth}|>{\raggedright\arraybackslash}p{0.6872\linewidth}|}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.1999\linewidth}|>{\raggedright\arraybackslash}p{0.7087\linewidth}|}
 \hline
 \rowcolor{sonahead}{\bfseries 항목} & {\bfseries 설정} \\ \hline
 footprint & 뒤 0.9 m, 왼쪽 0.475 m 확장(1.075 × 0.65 m), 국소 padding 0.08 \\ \hline
@@ -912,8 +848,8 @@ m 앞에 경유지 \(\mathbf{w}_{\mathrm{comp}}\)를 둔다. \(\mathbf{p}_r\)은
 \[\mathbf{w}_{\mathrm{comp}} = \mathbf{p}_r + 1.5\,\mathbf{b}/\|\mathbf{b}\|\]
 
 동행자 방향의 반영 비율은 \(\theta = 0^\circ\)에서 최대
-40\%(\texttt{COMPANION\_BLEND\ =\ 0.4})이고, \(\theta \ge 90^\circ\)이면
-반영하지 않는다.
+40\%(\sonatablecode{COMPANION\_\penalty300{}BLEND =\penalty300{} 0.4})이고,
+\(\theta \ge 90^\circ\)이면 반영하지 않는다.
 
 \textbf{주의.} 사람 추적은 런치에 없어 따로 띄워야 한다. 추적 결과가
 발행되지 않으면 경유지 수정은 경고 없이 꺼진다. 엘리베이터 구간에서는
@@ -925,13 +861,14 @@ m 앞에 경유지 \(\mathbf{w}_{\mathrm{comp}}\)를 둔다. \(\mathbf{p}_r\)은
 위치도 층마다 따로 관리해야 한다. 이를 피하려고 모든 층 지도를 5층
 좌표계로 통일했다.
 
-\textbf{지도 만들기.} 5층 지도를 기준으로, LIMO 로봇(ROS 1
-\texttt{lidar\_mapping})으로 따로 찍은 1\textasciitilde4층을 5층 지도에
-정렬하고 빈 캐빈과 복도를 채운 뒤 5층 좌표계로 옮겼다(그림 9, 절차는
-11.3.2\textasciitilde11.3.3절, 회전값은 부록 A). 그 결과 엘리베이터 문
-앞과 캐빈의 좌표는 다섯 층이 같다. 하차 뒤 지도를 바꿔도 캐빈 근처의
-AMCL 위치가 그대로 유효하다. 자동 정렬이 1층에서 엘리베이터를 화장실
-자리에 맞춘 적이 있어, 정렬 후보는 사람이 보고 고른다.
+\textbf{지도 만들기.} 1\textasciitilde4층은 빌린 LIMO 로봇(ROS 1
+\sonatablecode{lidar\_\penalty300{}mapping})으로 따로 찍었다. 이
+지도들을 5층 지도에 정렬하고, 비어 있는 캐빈과 복도를 채운 뒤 5층
+좌표계로 옮겼다(그림 9, 절차는 11.3.2\textasciitilde11.3.3절, 회전값은
+부록 A). 그 결과 엘리베이터 문 앞과 캐빈의 좌표는 다섯 층이 같다. 하차
+뒤 지도를 바꿔도 캐빈 근처의 AMCL 위치가 그대로 유효하다. 자동 정렬이
+1층에서 엘리베이터를 화장실 자리에 맞춘 적이 있어, 정렬 후보는 사람이
+보고 고른다.
 
 \textbf{호실 좌표 찍기.} 로봇을 끌고 다니지 않고, 층별 지도 PDF에 문
 앞을 표시한 뒤 클릭 도구로 좌표와 도착 방향을 찍었다(11.3.4절).
@@ -954,7 +891,7 @@ AMCL 위치가 그대로 유효하다. 자동 정렬이 1층에서 엘리베이�
 
 \par\vspace{6pt}
 
-\sonabegintwocolU
+\sonabegintwocol
 
 \begin{figure*}[t]
 \centering
@@ -977,10 +914,12 @@ AMCL 위치가 그대로 유효하다. 자동 정렬이 1층에서 엘리베이�
 복도(약 25 m)를 거쳐 504호에 도착하는 것이다(그림 10). 엘리베이터 구간은
 표 7의 여섯 단계로 나뉘며, 코드에서는 장면 0\textasciitilde5로 부른다.
 
+\sonaendtwocol
+
 \begin{sonatable}
 \sonatablecaption{표 7 엘리베이터 여섯 단계}{Table 7 Six stages of elevator riding}
 \sonatablefont
-\begin{tabular}{|>{\raggedright\arraybackslash}p{0.1789\linewidth}|>{\raggedright\arraybackslash}p{0.3312\linewidth}|>{\raggedright\arraybackslash}p{0.3564\linewidth}|}
+\begin{tabular}{|l|l|l|}
 \hline
 \rowcolor{sonahead}{\bfseries 단계} & {\bfseries 방법} & {\bfseries 확인과 실패 처리} \\ \hline
 {\sonamincho ①} 호출 & 버튼 앞 정렬, 팔로 15 mm 누르기 & 점등 판정, 변화 없으면 1회 재누르기 \\ \hline
@@ -992,23 +931,26 @@ AMCL 위치가 그대로 유효하다. 자동 정렬이 1층에서 엘리베이�
 \end{tabular}
 \end{sonatable}
 
+\sonabegintwocolU
+
 \textbf{기본 이동량.} {\sonamincho ②}, {\sonamincho ④},
-{\sonamincho ⑥}의 기본 이동량(\texttt{SCENE\_MOVES})은 70.0, +187.5,
--187.5 cm이다. {\sonamincho ②}와 {\sonamincho ④}는 로그의 실측
+{\sonamincho ⑥}의 기본
+이동량(\sonatablecode{SCENE\_\penalty300{}MOVES})은 70.0, +187.5, -187.5
+cm이다. {\sonamincho ②}와 {\sonamincho ④}는 로그의 실측
 중앙값({\sonamincho ②} n=9, {\sonamincho ④}
-n=16)이다(\texttt{elevator\_button\_press/main.py}
+n=16)이다(\sonatablecode{elevator\_\penalty300{}button\_\penalty300{}press/\allowbreak{}main.py}
 2861{\sonatimes –}2863줄). {\sonamincho ⑥}은 {\sonamincho ④}와 같은 두
 지점 사이를 반대로 가므로 크기를 맞췄다({\sonamincho ⑥} 실측 중앙값
--188.0 cm, n=4). 좌표 목표가 있을 때도 이 값은 쓰인다. 좌표로 계산한
-이동량을 이 값의 ±40 cm 안으로 묶는(클램프) 기준이 되기 때문이다.
-\texttt{.claude/} 기록에 나오는 185, 186 cm는 2026년 10월 12일 이전
-값이다.
+-188.0 cm, n=4). 좌표 목표가 있을 때도 이 값을 쓴다. 좌표로 계산한
+이동량을 이 값 ±40 cm 안으로 제한(클램프)하는 기준이기 때문이다.
+\sonatablecode{.claude/\allowbreak{}} 기록에 나오는 185, 186 cm는 2026년
+10월 12일 이전 값이다.
 
 \subsection{7.2 버튼 높이 표}
 
 팔이 좌우로 움직이지 못하므로, 베이스를 버튼 앞에 세우고 리프트를 정확한
-높이에 맞춰야 누를 수 있다. 5층 승강장 버튼 높이를 고정해 얻은
-효과(8.2절)를 모든 버튼으로 넓힌 것이 버튼 높이 표이다(9월 29일 확정).
+높이에 맞춰야 누를 수 있다. 버튼 높이 표는 5층 승강장 버튼에서 높이를
+고정해 얻은 효과(8.2절)를 모든 버튼으로 넓힌 것이다(9월 29일 확정).
 
 \textbf{주행 중 쓰는 법.} OCR-RCNN이 그리퍼 영상에서 버튼 위치만 찾고,
 높이는 표에서 읽는다.
@@ -1047,8 +989,8 @@ n=16)이다(\texttt{elevator\_button\_press/main.py}
 \begin{itemize}
 \tightlist
 \item
-  높이는 개루프이다. 곧 리프트를 표값으로 보낼 뿐 센서로 다시 확인하지
-  않는다. 표가 틀리면 그 층에서는 무조건 실패한다.
+  높이는 개루프로 맞춘다. 리프트를 표값으로 보낼 뿐 센서로 다시 확인하지
+  않으므로, 표가 틀리면 그 층에서는 무조건 실패한다.
 \item
   3·4층 값은 2026년 10월 12일 줄자로 잰 버튼 중심 높이(3층 89.5/83.1 cm,
   4층 91.3/85.2 cm)에서 5.75 cm를 뺀 것이다. 실기로 누른 적이 없다(±10
@@ -1056,24 +998,16 @@ n=16)이다(\texttt{elevator\_button\_press/main.py}
 \item
   1·3·4층은 신형 패널, 2·5층은 구형 패널이라 높이가 다르다.
 \item
-  차내 배치는 \texttt{button\_layout.json}을 따른다. 파일이 없으면 경고
-  없이 코드의 하드코딩 배치로 대체된다.
+  차내 배치는 \sonatablecode{button\_\penalty300{}layout.json}을 따른다.
+  파일이 없으면 경고 없이 코드의 하드코딩 배치로 대체된다.
 \end{itemize}
 
-\textbf{사진에서 높이 차를 복원하는 법.} 표는 오프라인에서 한 번 만든다.
-
-\begin{enumerate}
-\def\labelenumi{\arabic{enumi}.}
-\tightlist
-\item
-  그리퍼 스냅샷(컬러, 깊이, 카메라 내부값, TF)에서 원 검출로 버튼 후보를
-  뽑는다. 사진은 누를 때와 같은 팔 조건(리프트·팔 뻗기)에서 찍는다.
-\item
-  후보에 안내판과 빈 칸이 섞이므로, VLM(이미지를 함께 읽는 언어 모델,
-  Claude)에 후보 타일을 보여 버튼인지와 숫자를 판정하게 한다(그림 12).
-\item
-  버튼 점을 3차원으로 복원해 평면을 맞추고, 행과 열로 정렬한다.
-\end{enumerate}
+\textbf{사진에서 높이 차를 복원하는 법.} 표는 오프라인에서 한 번
+만든다(그림 12). 먼저 누를 때와 같은 팔 조건(리프트·팔 뻗기)에서 그리퍼
+스냅샷(컬러, 깊이, 카메라 내부값, TF)을 찍고, 원 검출로 버튼 후보를
+뽑는다. 후보에 안내판과 빈 칸이 섞이므로, VLM(이미지를 함께 읽는 언어
+모델, Claude)에 후보 타일을 보여 버튼인지와 숫자를 판정하게 한다.
+마지막으로 버튼 점을 3차원으로 복원해 평면을 맞추고, 행과 열로 정렬한다.
 
 \begin{figure*}[t]
 \centering
@@ -1083,18 +1017,9 @@ n=16)이다(\texttt{elevator\_button\_press/main.py}
 \sonacaption{그림 12 버튼 높이 표를 만드는 과정과 VLM이 고른 버튼}{Fig. 12 Pipeline for the button height table with VLM-labeled buttons}
 \end{figure*}
 
-검증 결과는 다음과 같다.
-
-\begin{itemize}
-\tightlist
-\item
-  촬영일, 거리, 코드가 다른 독립 측정 3회에서 버튼 간격이 4.8 mm 안에서
-  일치했다.
-\item
-  평면 잔차는 18장 중 13장에서 0.2\textasciitilde0.7 mm였다.
-\item
-  표와 사진 복원값의 차이는 2.0\textasciitilde3.4 mm였다.
-\end{itemize}
+검증 결과, 촬영일·거리·코드가 다른 독립 측정 3회에서 버튼 간격이 4.8 mm
+안에서 일치했다. 평면 잔차는 18장 중 13장에서 0.2\textasciitilde0.7
+mm였고, 표와 사진 복원값의 차이는 2.0\textasciitilde3.4 mm였다.
 
 GPU가 없고 VLM은 클라우드 호출이라 주행 중에는 쓰지 않는다.
 
@@ -1104,16 +1029,9 @@ GPU가 없고 VLM은 클라우드 호출이라 주행 중에는 쓰지 않는다
 버튼 불이 켜졌는지 사진으로 확인한다.
 
 \textbf{판정 방법.} 누르기 직전(A)과 2초 뒤(D)의 사진에서, 버튼 영역 중
-밝은 화소(R \textgreater{} 200)의 비율 L을 구한다(그림 11 오른쪽). 다음
-중 하나면 점등으로 본다.
-
-\begin{itemize}
-\tightlist
-\item
-  증가량 ΔL이 10\%p 이상이다.
-\item
-  누르기 전에는 11\% 아래였는데, 누른 뒤 11\% 이상이 되었다.
-\end{itemize}
+밝은 화소(R \textgreater{} 200)의 비율 L을 구한다(그림 11 오른쪽).
+증가량 ΔL이 10\%p 이상이거나(아래 식), 누르기 전에는 11\% 아래였는데
+누른 뒤 11\% 이상이 되었으면 점등으로 본다.
 
 \[\Delta L = L_D - L_A \ge 10\,\%\mathrm{p}\]
 
@@ -1124,19 +1042,10 @@ GPU가 없고 VLM은 클라우드 호출이라 주행 중에는 쓰지 않는다
 
 \textbf{재누르기.} 변화가 없으면 같은 자리에서 한 번 더 누른다.
 {\sonamincho ①}과 {\sonamincho ⑤}에 모두 적용하며, 2026년 12월 1일
-반영했고 실기로 확인하지 않았다.
-
-\begin{itemize}
-\tightlist
-\item
-  두 번까지만 누른다. 이 건물 버튼은 켜진 상태에서 다시 누르면 취소되기
-  때문이다.
-\item
-  재시도도 실패하면 사람에게 묻지 않고 진행한다.
-\item
-  사용자에게 ``불이 안 켜졌다''고 말하지 않는다. 변화가 없는데
-  엘리베이터가 온 회차도 있기 때문이다.
-\end{itemize}
+반영했고 실기로 확인하지 않았다. 두 번까지만 누르는 것은 이 건물 버튼이
+켜진 상태에서 다시 누르면 취소되기 때문이다. 재시도도 실패하면 사람에게
+묻지 않고 진행한다. 사용자에게 ``불이 안 켜졌다''고 말하지도 않는다.
+변화가 없는데 엘리베이터가 온 회차도 있기 때문이다.
 
 \subsection{7.4 층 확정과 지도 전환}
 
@@ -1152,7 +1061,7 @@ GPU가 없고 VLM은 클라우드 호출이라 주행 중에는 쓰지 않는다
 \item
   그 층 지도로 바꾼다.
 \item
-  지도 서버의 응답(\texttt{ok}, 층 번호)을 확인한다.
+  지도 서버의 응답(\sonatablecode{ok}, 층 번호)을 확인한다.
 \item
   확인한 뒤에야 목적지로 출발한다.
 \end{enumerate}
@@ -1205,35 +1114,20 @@ GPU가 없고 VLM은 클라우드 호출이라 주행 중에는 쓰지 않는다
 표 9는 문제를 고치기 전과 후를 항목별로 비교한 것이다. 그림 13은 그중
 다섯 항목을 반올림해 막대로 보인 것이다.
 
-두 항목은 읽을 때 주의한다.
-
-\begin{itemize}
-\tightlist
-\item
-  코스트맵 드롭이 사라진 원인은 주행과 엘리베이터 앱을 동시에 돌리던
-  부하를 없앤 것이다. 스레드 제한 때문이 아니다.
-\item
-  캐빈 횡오차의 개선 전 값은 실제 로그의 방향 오차 4.53°로 계산한
-  값이다. 개선 후 값은 시뮬레이션 50회의 중앙값(9.1 mm)이며 실기 값이
-  아니다.
-\end{itemize}
+두 항목은 읽을 때 주의한다. 코스트맵 드롭이 사라진 원인은 주행과
+엘리베이터 앱을 동시에 돌리던 부하를 없앤 것이지, 스레드 제한이 아니다.
+캐빈 횡오차의 개선 전 값은 실제 로그의 방향 오차 4.53°로 계산한 값이다.
+개선 후 값은 시뮬레이션 50회의 중앙값(9.1 mm)이며 실기 값이 아니다.
 
 \subsection{8.2 버튼 접촉과 점등}
 
-버튼을 정확한 높이에서 누르는 것이 엘리베이터 단계의 첫 관문이다.
-여기서는 \textbf{접촉 판정}을 쓴다. 팔이 명령한 깊이보다 5 mm 이상 덜
-나가면, 무언가에 막힌 것이므로 버튼에 닿은 것으로 본다.
+버튼을 정확한 높이에서 누르는 것이 엘리베이터 단계의 첫 관문이다. 이
+절의 성공 기준은 \textbf{접촉 판정}이다. 팔이 명령한 깊이보다 5 mm 이상
+덜 나가면 무언가에 막힌 것이므로 버튼에 닿은 것으로 본다.
 
-5층 승강장 ▼ 버튼의 누르기 31건을 높이 고정 전후로 나누면 다음과 같다.
-
-\begin{itemize}
-\tightlist
-\item
-  9월 4일 전 21회: 리프트가 0.900\textasciitilde0.964 m에 흩어져 있었고,
-  13회 닿았다(62\%).
-\item
-  9월 4일부터 0.930 m로 고정한 10회: 9회 닿았다(90\%).
-\end{itemize}
+5층 승강장 ▼ 버튼의 누르기 31건을 높이 고정 전후로 나누면, 9월 4일 전
+21회는 리프트가 0.900\textasciitilde0.964 m에 흩어져 있었고 13회
+닿았다(62\%). 9월 4일부터 0.930 m로 고정한 10회는 9회 닿았다(90\%).
 
 31건을 사진 복원값 0.9334 m 기준의 높이 차로 나누면, ±6 mm 안에서는 13회
 중 12회 닿았다. 19 mm 이상 낮으면 13회 중 5회만 닿았다. 지금 표의 5층 ▼
@@ -1278,8 +1172,9 @@ change after fixing}
 \end{sonatable}
 
 \textbf{하차 이후 단계.} 표의 ``하차 뒤 주행 시작 전'', ``목적지 주행'',
-``도착 안내''를 합한 18회가 하차 이후 단계에 도달했다. 같은 층 여정이
-일부 섞여 있다. 연구원은 내린 것을 확인한 뒤 여정을 끈 경우가 많다.
+``도착 안내''를 합한 18회가 하차 이후 단계에 도달했다. 단, 여기에는 같은
+층 여정이 일부 섞여 있다. 또 연구원이 하차를 확인한 뒤 여정을 끈 경우가
+많다.
 
 \textbf{도착 안내 2회.} 둘 다 504호이다. 엘리베이터를 거친 것은 11월
 13일(3층에서 5층) 1회이고, 11월 18일은 같은 층 여정이다. 블랙박스 도입
@@ -1287,35 +1182,18 @@ change after fixing}
 8일에는 엘리베이터 {\sonamincho ①}\textasciitilde{}{\sonamincho ⑥} 전
 구간을 통과했다(연구원 확인, 기록 없음).
 
-\textbf{해석에 주의할 줄.}
-
-\begin{itemize}
-\tightlist
-\item
-  목적지 주행 12회는 모두 사람이 대시보드에서 끊었다. 잘 통과해서 끊은
-  회차와 포기한 회차를 로그로 가를 수 없다.
-\item
-  하차 뒤 주행 시작 전 4회는 Nav2 파라미터 복원에 실패해 주행이 거부된
-  경우로, 11월 18일 이후 0회이다.
-\item
-  11월 18일 이후 여정 7회 중 탑승 지점까지 주행에서 끝난 것은 없다.
-\end{itemize}
+\textbf{해석할 때 주의할 점.} 목적지 주행 12회는 모두 사람이
+대시보드에서 끊었으므로, 잘 통과해서 끊은 회차와 포기한 회차를 로그로
+가를 수 없다. 하차 뒤 주행 시작 전 4회는 Nav2 파라미터 복원에 실패해
+주행이 거부된 경우로, 11월 18일 이후 0회이다. 11월 18일 이후 여정 7회 중
+탑승 지점까지 주행에서 끝난 것은 없다.
 
 \subsection{8.4 보행 흐름 주행과 사용자 확정}
 
 보행 흐름 주행과 당김 정지는 실기로 동작을 확인했지만 정량 기록은 없다.
-
-\begin{itemize}
-\tightlist
-\item
-  접근자 회피: 10월 14일 복도에서 1회 확인했다.
-\item
-  동행자 합류: 1명 합류를 실기로 확인했다.
-\item
-  여러 사람의 합류와 Nav2 기본 설정 대비 효과는 검증하지 않았다.
-\item
-  당김에 의한 정지와 여정 취소는 11월 18일 확인했다.
-\end{itemize}
+접근자 회피는 10월 14일 복도에서 1회 확인했고, 동행자 합류는 1명 합류를
+실기로 확인했다. 여러 사람의 합류와 Nav2 기본 설정 대비 효과는 검증하지
+않았다. 당김에 의한 정지와 여정 취소는 11월 18일 확인했다.
 
 \sonaendmark{8}
 
@@ -1351,8 +1229,8 @@ change after fixing}
   \textbf{일반화.} 높이 표는 패널마다 새로 만들어야 하고, 터치식 패널은
   누를 수 없다.
 \item
-  \textbf{코드 구조.} 코드가 세 파일에 몰려 있다(표 28). ``버그 먼저,
-  리팩터 나중'' 원칙에 따라 분해는 남겼다.
+  \textbf{코드 구조.} 코드가 세 파일에 몰려 있다(표 27). ``버그 먼저,
+  리팩터 나중'' 원칙에 따라 파일 분해는 미뤘다.
 \end{itemize}
 
 \subsection{9.2 열린 결함}
@@ -1365,7 +1243,7 @@ change after fixing}
 \subsection{9.3 향후 과제}
 
 논문을 투고하려면 조건을 고정한 검증이 필요하다. 같은 경로(1층 104호에서
-5층 504호)로 표 11의 세 단계를 거친 뒤 투고한다. 그 전에 \#242를 먼저
+5층 504호)로 표 11의 세 단계를 거친 뒤 투고한다. 검증에 앞서 \#242를
 고친다.
 
 \sonaendtwocol
@@ -1392,59 +1270,47 @@ change after fixing}
 Hello Robot Stretch 3와 ROS 2
 기초}{10. Hello Robot Stretch 3와 ROS 2 기초}}
 
-이 장은 Stretch 3를 처음 만지는 사람이 이 프로젝트 코드보다 먼저 익힐
-바탕이다.
+Stretch 3를 처음 다룬다면 이 프로젝트 코드보다 로봇을 먼저 익힌다.
+명령이 모터까지 가는 계층, 전원과 홈, 드라이버 모드를 익힌
+뒤(10.1\textasciitilde10.3절), 이 프로젝트가 쓰는 ROS 2 인터페이스, 작업
+공간, 상태 확인법, 흔한 함정으로 넘어간다(10.4\textasciitilde10.7절).
+주차별 학습 계획과 공식 문서 링크는 10.8절에 있다.
 
-Hello Robot의 공식 문서 주소가 바뀌었다는 점부터 알아 둔다. 2026년 12월
-기준 \texttt{docs.hello-robot.com}은 Stretch 4 문서이고, 옛
-주소(\texttt{docs.hello-robot.com/0.3/...})는 ``Page Not Found''를 낸다.
-Stretch 3 문서는 \texttt{docs-arch.hello-robot.com/0.3/}로 옮겨져 있다.
-인터넷 예제의 링크가 깨져 있으면 주소의 앞부분만 이렇게 바꿔 본다.
+\subsection{10.1 로봇의 계층 구조}
 
-\subsection{10.1 로봇의 층 구조}
-
-로봇을 움직이는 명령은 여러 층을 거쳐 모터에 닿는다. 문제가 생겼을 때
-어느 층에서 막혔는지 가려야 하므로 층을 먼저 익힌다(표 12).
+로봇을 움직이는 명령은 여러 계층을 거쳐 모터에 닿는다. 문제가 생겼을 때
+어느 계층에서 막혔는지 가려야 하므로 계층부터 익힌다(표 12).
 
 \begin{sonalongtable}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.1916\linewidth}|>{\raggedright\arraybackslash}p{0.3701\linewidth}|>{\raggedright\arraybackslash}p{0.3743\linewidth}|}
-\multicolumn{3}{@{}c@{}}{\begin{minipage}{\linewidth}\sonatablecaption{표 12 Stretch 3의 층}{Table 12 Software layers of Stretch 3}\end{minipage}} \\
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.1498\linewidth}|>{\raggedright\arraybackslash}p{0.3182\linewidth}|>{\raggedright\arraybackslash}p{0.4680\linewidth}|}
+\multicolumn{3}{@{}c@{}}{\begin{minipage}{\linewidth}\sonatablecaption{표 12 Stretch 3의 계층}{Table 12 Software layers of Stretch 3}\end{minipage}} \\
 \hline
-\rowcolor{sonahead}{\bfseries 층} & {\bfseries 무엇} & {\bfseries 이 프로젝트에서 만지는 방법} \\ \hline
+\rowcolor{sonahead}{\bfseries 계층} & {\bfseries 무엇} & {\bfseries 이 프로젝트에서 만지는 방법} \\ \hline
 \endfirsthead
 \hline
-\rowcolor{sonahead}{\bfseries 층} & {\bfseries 무엇} & {\bfseries 이 프로젝트에서 만지는 방법} \\ \hline
+\rowcolor{sonahead}{\bfseries 계층} & {\bfseries 무엇} & {\bfseries 이 프로젝트에서 만지는 방법} \\ \hline
 \endhead
 1 하드웨어 & 관절 5종, 센서, 런스톱 버튼 & 전원 스위치, 런스톱, 손으로 밀기(런스톱 중) \\ \hline
 2 펌웨어·보정 & 보드 펌웨어, 로봇별 보정값 & 만지지 않는다. \sonatablecode{\textasciitilde{}/\allowbreak{}stretch\_\penalty300{}user/\allowbreak{}}를 백업만 한다 \\ \hline
-3 stretch\_body & 시리얼로 보드와 통신하는 파이썬 라이브러리 & \sonatablecode{stretch\_\penalty300{}robot\_\penalty300{}home.py} 같은 명령줄 도구로만 쓴다 \\ \hline
-4 stretch\_driver & stretch\_body를 감싸 ROS 2 인터페이스로 내놓는 노드 & 런치가 \sonatablecode{mode:=\penalty300{}navigation}으로 띄운다 \\ \hline
-5 ROS 2 노드 & 라이다·카메라 드라이버, 지도, 측위, Nav2 & 런치 \sonatablecode{stretch\_\penalty300{}robot\_\penalty300{}process.launch.xml} 하나로 뜬다 \\ \hline
+3 stretch\_body & 보드와 시리얼로 통신하는 파이썬 라이브러리 & \sonatablecode{stretch\_\penalty300{}robot\_\penalty300{}home.py} 같은 명령줄 도구로만 쓴다 \\ \hline
+4 stretch\_driver & stretch\_body를 ROS 2로 감싼 노드 & 런치가 \sonatablecode{mode:=\penalty300{}navigation}으로 띄운다 \\ \hline
+5 ROS 2 노드 & 라이다·카메라 드라이버, 지도, 측위, Nav2 & \sonatablecode{stretch\_\penalty300{}robot\_\penalty300{}process.launch.xml} 하나로 뜬다 \\ \hline
 6 이 프로젝트 & 대시보드, 음성, 엘리베이터 앱, 사람 추적 & \sonatablecode{python3}로 직접 실행 \\ \hline
 \end{longtable}
 \end{sonalongtable}
 
-세 가지를 기억한다.
-
-\begin{itemize}
-\tightlist
-\item
-  이 프로젝트의 파이썬 코드는 stretch\_body를 직접 부르지 않는다. 바퀴와
-  팔은 모두 stretch\_driver를 거친다.
-\item
-  예외는 대시보드가 하위 프로세스로 부르는 명령줄 도구 셋(배터리 확인,
-  프로세스 정리, 홈)이다.
-\item
-  stretch\_body를 직접 쓰는 도구는 바디 락(로봇 하드웨어를 한 프로세스만
-  쓰게 하는 잠금)을 두고 드라이버와 다툰다(10.7절 2번).
-\end{itemize}
+이 프로젝트의 파이썬 코드는 stretch\_body를 직접 부르지 않는다. 바퀴와
+팔은 모두 stretch\_driver를 거친다. 예외는 대시보드가 하위 프로세스로
+부르는 명령줄 도구 셋(배터리 확인, 프로세스 정리, 홈)이다.
+stretch\_body를 직접 쓰는 도구는 바디 락(로봇 하드웨어를 한 프로세스만
+쓰게 하는 잠금)을 두고 드라이버와 다툰다(10.7절 2번).
 
 \subsection{10.2 전원을 켜고 처음 할 일}
 
 전원을 켠 뒤에는 점검, 정리, 홈의 순서로 한다. 아래 명령은 모두 로봇
 터미널에서 런치를 띄우기 전에 실행한다.
 
-\begin{sonacode}
+\begin{sonacode}[samepage=true]
 stretch_system_check.py          # 하위 장치 점검, 홈 필요 여부 (처음 받았을 때, 이상할 때)
 stretch_robot_battery_check.py   # 전압과 전류 (매번)
 stretch_free_robot_process.py    # 다른 프로세스가 쥔 로봇 잠금 해제 (홈 전, 드라이버가 곧 죽을 때)
@@ -1456,8 +1322,9 @@ stretch_robot_stow.py            # 팔을 내리고 그리퍼를 베이스 안�
 \tightlist
 \item
   \textbf{이름 차이.} 점검 도구는 문서에 따라
-  \texttt{stretch\_robot\_system\_check.py}로도 적혀 있다.
-  \texttt{stretch\_}까지 치고 탭으로 깔린 이름을 확인한다.
+  \sonatablecode{stretch\_\penalty300{}robot\_\penalty300{}system\_\penalty300{}check.py}로도
+  적혀 있다. \sonatablecode{stretch\_\penalty300{}}까지 치고 탭으로 깔린
+  이름을 확인한다.
 \item
   \textbf{홈.} 공식 문서는 전원을 켤 때마다 한 번 하라고 한다. 리프트,
   팔, 손목이 부딪히지 않도록 주변을 비운다. 런스톱, 손으로 밀기, PC
@@ -1465,48 +1332,33 @@ stretch_robot_stow.py            # 팔을 내리고 그리퍼를 베이스 안�
 \item
   \textbf{프로세스 정리.} 공식 목록에는 설명이 없다. 이 프로젝트에서는
   바디 락을 푸는 용도로 쓴다. 대시보드도 런치를 끈 뒤 이 명령을
-  부른다(\texttt{main.py}).
+  부른다(\sonatablecode{main.py}).
 \end{itemize}
 
 \textbf{런스톱.} 런스톱(run-stop)은 헤드 옆의 빛나는 버튼이다. 사람이
-손으로 누르는 하드웨어 정지 장치이다.
+손으로 누르는 하드웨어 정지 장치이다. 짧게 누르면 삑 소리와 함께
+깜박이고, 베이스·리프트·팔의 움직임이 멈추며 관절이 손으로 밀리는 상태가
+된다. 그래서 팔과 리프트가 아래로 내려앉을 수 있으니, 누르기 전에 팔
+아래에 사람이 없는지 본다. 풀 때는 버튼을 2\textasciitilde3초 길게
+누르고, 다시 계속 빛나면 풀린 것이다.
 
-\begin{itemize}
-\tightlist
-\item
-  짧게 누르면 삑 소리와 함께 깜박이고, 베이스·리프트·팔의 움직임이
-  멈춘다. 관절이 손으로 밀리는 상태가 된다.
-\item
-  그래서 팔과 리프트가 아래로 내려앉을 수 있다. 누르기 전에 팔 아래에
-  사람이 없는지 본다.
-\item
-  풀 때는 버튼을 2\textasciitilde3초 길게 누른다. 다시 계속 빛나면 풀린
-  것이다.
-\item
-  런스톱 중에는 드라이버가 명령을 거부한다. 상태는
-  \texttt{/is\_runstopped} 토픽으로 나온다.
-\item
-  이 프로젝트에서 이 토픽을 읽는 것은 엘리베이터 앱뿐이다. 대시보드와
-  음성 인터페이스는 런스톱이 눌린 줄 모른다(FINDINGS \#198).
-\end{itemize}
+런스톱 중에는 드라이버가 명령을 거부하고, 상태는
+\sonatablecode{/is\_\penalty300{}runstopped} 토픽으로 나온다. 이
+프로젝트에서 이 토픽을 읽는 것은 엘리베이터 앱뿐이라, 대시보드와 음성
+인터페이스는 런스톱이 눌린 줄 모른다(FINDINGS \#198).
 
-\textbf{수동 조작.} 사람이 로봇을 직접 모는 방법은 세 가지이다.
+\textbf{수동 조작.} 공식 게임패드
+도구(\sonatablecode{stretch\_\penalty300{}gamepad\_\penalty300{}teleop.py},
+드라이버 \sonatablecode{mode:=\penalty300{}gamepad})는 쓰지
+않는다(14장). 런치가 떠 있을 때는 ROS 2로 몬다. 게임패드는
+\sonatablecode{joy\_\penalty300{}node}와
+\sonatablecode{teleop\_\penalty300{}twist\_\penalty300{}joy}로
+\sonatablecode{/stretch/\allowbreak{}cmd\_\penalty300{}vel}에
+보내고(11.3.1절의 지도 찍기 명령), 키보드는 공식 튜토리얼의
+\sonatablecode{teleop\_\penalty300{}twist\_\penalty300{}keyboard}를
+쓴다. 키보드로 몰려면 드라이버가 navigation 모드여야 한다.
 
-\begin{itemize}
-\tightlist
-\item
-  공식 게임패드 도구(\texttt{stretch\_gamepad\_teleop.py}, 드라이버
-  \texttt{mode:=gamepad})는 쓰지 않는다(14장).
-\item
-  런치가 떠 있을 때는 ROS 2로 몬다. 게임패드는 \texttt{joy\_node}와
-  \texttt{teleop\_twist\_joy}로 \texttt{/stretch/cmd\_vel}에
-  보낸다(11.3.1절의 지도 찍기 명령).
-\item
-  키보드는 공식 튜토리얼의 \texttt{teleop\_twist\_keyboard}를 쓴다.
-  드라이버가 navigation 모드여야 한다.
-\end{itemize}
-
-\begin{sonacode}
+\begin{sonacode}[samepage=true]
 ros2 run teleop_twist_keyboard teleop_twist_keyboard cmd_vel:=stretch/cmd_vel
 \end{sonacode}
 
@@ -1522,7 +1374,7 @@ stretch\_driver는 모드에 따라 받는 명령이 다르다(표 13). 모드�
 ``명령은 나가는데 로봇이 안 움직이는'' 상황을 풀 수 없다.
 
 \begin{sonalongtable}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.1240\linewidth}|>{\raggedright\arraybackslash}p{0.5765\linewidth}|>{\raggedright\arraybackslash}p{0.2354\linewidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.1217\linewidth}|>{\raggedright\arraybackslash}p{0.5335\linewidth}|>{\raggedright\arraybackslash}p{0.2808\linewidth}|}
 \multicolumn{3}{@{}c@{}}{\begin{minipage}{\linewidth}\sonatablecaption{표 13 stretch\_driver 모드}{Table 13 stretch\_driver modes}\end{minipage}} \\
 \hline
 \rowcolor{sonahead}{\bfseries 모드} & {\bfseries 공식 정의} & {\bfseries 이 프로젝트} \\ \hline
@@ -1530,7 +1382,7 @@ stretch\_driver는 모드에 따라 받는 명령이 다르다(표 13). 모드�
 \hline
 \rowcolor{sonahead}{\bfseries 모드} & {\bfseries 공식 정의} & {\bfseries 이 프로젝트} \\ \hline
 \endhead
-position & 기본 모드. 관절을 위치 명령으로 움직인다. 베이스는 정해진 거리만큼 가고 도는 방식이다 & 쓰지 않는다. 여기 남으면 주행이 안 된다 \\ \hline
+position & 기본 모드. 관절을 위치 명령으로 움직인다. 베이스는 정해진 거리만큼 가고 도는 방식이다 & 쓰지 않는다. 남으면 주행 불가 \\ \hline
 navigation & position과 같되 베이스가 속도 명령(\sonatablecode{cmd\_\penalty300{}vel})을 받는다. 0.5초 동안 새 명령이 없으면 부드럽게 선다 & 런치가 이 모드로 띄운다 \\ \hline
 runstopped & 런스톱이 눌렸다는 표시. 풀릴 때까지 명령을 거부한다 & 표시만 \\ \hline
 \end{longtable}
@@ -1539,26 +1391,18 @@ runstopped & 런스톱이 눌렸다는 표시. 풀릴 때까지 명령을 거부
 trajectory, gamepad 모드는 쓰지 않는다. homing, stowing은 홈·접기
 중이라는 표시로, 끝나면 이전 모드로 돌아간다.
 
-포크의 드라이버 코드에서 확인한 사실은 다음과 같다.
-
-\begin{itemize}
-\tightlist
-\item
-  드라이버 런치의 기본 모드는 \texttt{position}이다. 그래서 이
-  프로젝트의 런치는 \texttt{mode:=navigation}을 명시한다.
-\item
-  속도 명령은 navigation 모드에서만 받는다. 다른 모드이면
-  \texttt{must\ be\ in\ navigation\ mode\ to\ receive\ a\ twist\ on\ cmd\_vel}
-  오류를 찍고 버린다.
-\item
-  팔 궤적 액션(\texttt{follow\_joint\_trajectory})은 position,
-  trajectory, navigation 모드에서 모두 받는다.
-\item
-  모드 전환 서비스는
-  \texttt{/switch\_to\_\textless{}모드\textgreater{}\_mode} 꼴로
-  navigation, position, trajectory, gamepad의 넷이다. 형은 모두
-  \texttt{std\_srvs/srv/Trigger}이다.
-\end{itemize}
+포크의 드라이버 코드에서 확인한 사실은 다음과 같다. 드라이버 런치의 기본
+모드는 \sonatablecode{position}이어서, 이 프로젝트의 런치는
+\sonatablecode{mode:=\penalty300{}navigation}을 명시한다. 속도 명령은
+navigation 모드에서만 받고, 다른 모드이면
+\sonatablecode{must be in navigation mode to receive a twist on cmd\_\penalty300{}vel}
+오류를 찍고 버린다. 반면 팔 궤적
+액션(\sonatablecode{follow\_\penalty300{}joint\_\penalty300{}trajectory})은
+position, trajectory, navigation 모드에서 모두 받는다. 모드 전환
+서비스는
+\sonatablecode{/switch\_\penalty300{}to\_\penalty300{}<모드>\_\penalty300{}mode}
+꼴로 navigation, position, trajectory, gamepad의 넷이고, 형은 모두
+\sonatablecode{std\_\penalty300{}srvs/\allowbreak{}srv/\allowbreak{}Trigger}이다.
 
 \textbf{이 프로젝트에서 겪은 일.} 2026년 10월 14일 팔을 쓴 뒤 드라이버가
 position 모드에 남아, 화면은 주행 중인데 약 4분 동안 속도 명령이
@@ -1566,11 +1410,13 @@ position 모드에 남아, 화면은 주행 중인데 약 4분 동안 속도 명
 저장소에는 position 모드로 바꾸는 호출이 없다.
 
 그래서 대시보드는 자동 모드로 바꿀 때와 출발 직전에
-\texttt{/switch\_to\_navigation\_mode}를 부른다(\texttt{main.py}의
-\texttt{\_ensure\_navigation\_mode}). 이미 navigation 모드여도 불러서
-해가 없다. 손으로 되돌리고 확인하는 법은 다음과 같다.
+\sonatablecode{/switch\_\penalty300{}to\_\penalty300{}navigation\_\penalty300{}mode}를
+부른다(\sonatablecode{main.py}의
+\sonatablecode{\_\penalty300{}ensure\_\penalty300{}navigation\_\penalty300{}mode}).
+이미 navigation 모드일 때 불러도 문제없다. 손으로 되돌리고 확인하는 법은
+다음과 같다.
 
-\begin{sonacode}
+\begin{sonacode}[samepage=true]
 ros2 service call /switch_to_navigation_mode std_srvs/srv/Trigger
 ros2 topic list | grep mode        # 모드 토픽 이름 확인 (코드상 /mode, 공식 문서는 /stretch/mode)
 ros2 topic echo /mode --once       # data: navigation 이어야 한다
@@ -1578,7 +1424,7 @@ ros2 topic echo /mode --once       # data: navigation 이어야 한다
 
 \subsection{10.4 이 프로젝트가 쓰는 ROS 2 인터페이스}
 
-ROS 2에서 프로그램은 세 가지 방법으로 주고받는다.
+ROS 2의 프로그램(노드)은 세 가지 방법으로 데이터를 주고받는다.
 
 \begin{itemize}
 \tightlist
@@ -1603,11 +1449,11 @@ ROS 2에서 프로그램은 세 가지 방법으로 주고받는다.
 \rowcolor{sonahead}{\bfseries 이름} & {\bfseries 종류} & {\bfseries 보내는 쪽 → 받는 쪽} & {\bfseries 용도} \\ \hline
 \endhead
 \sonatablecode{/stretch/\allowbreak{}cmd\_\penalty300{}vel} & 토픽 Twist & Nav2(\sonatablecode{/cmd\_\penalty300{}vel} 리맵), 엘리베이터 앱, 대시보드, 정지용 \sonatablecode{navigation\_\penalty300{}client} → 드라이버 & 바퀴 속도 \\ \hline
-\sonatablecode{/odom} & 토픽 Odometry & 드라이버 → 엘리베이터 앱, 주행 진단, Nav2 & 바퀴 이동량. 런치의 \sonatablecode{broadcast\_\penalty300{}odom\_\penalty300{}tf:=\penalty300{}True}로 \sonatablecode{odom→base\_\penalty300{}link} TF도 낸다 \\ \hline
+\sonatablecode{/odom} & 토픽 Odometry & 드라이버 → 엘리베이터 앱, 주행 진단, Nav2 & 바퀴 이동량 \\ \hline
 \sonatablecode{/scan} & 토픽 LaserScan & rplidar → AMCL, Nav2 코스트맵, 엘리베이터 앱 & 라이다 거리 \\ \hline
 \sonatablecode{/battery} & 토픽 BatteryState & 드라이버 → 대시보드 & 전압·전류. 퍼센트는 NaN일 때가 많다 \\ \hline
 \sonatablecode{/is\_\penalty300{}runstopped} & 토픽 Bool & 드라이버 → 엘리베이터 앱 & 런스톱 상태 \\ \hline
-\sonatablecode{/stretch/\allowbreak{}joint\_\penalty300{}states}, \sonatablecode{/joint\_\penalty300{}states} & 토픽 JointState & 드라이버 → joint\_state\_publisher → 엘리베이터 앱 & 관절 값. \sonatablecode{wrist\_\penalty300{}extension}은 \sonatablecode{/stretch/\allowbreak{}joint\_\penalty300{}states}에만 있다 \\ \hline
+\sonatablecode{/stretch/\allowbreak{}joint\_\penalty300{}states}, \sonatablecode{/joint\_\penalty300{}states} & 토픽 JointState & 드라이버 → joint\_state\_publisher → 엘리베이터 앱 & 관절 값 \\ \hline
 \sonatablecode{/stretch\_\penalty300{}controller/\allowbreak{}follow\_\penalty300{}joint\_\penalty300{}trajectory} & 액션 & 대시보드(팔 수납), 엘리베이터 앱 → 드라이버 & 리프트·팔·손목·그리퍼 \\ \hline
 \sonatablecode{/switch\_\penalty300{}to\_\penalty300{}navigation\_\penalty300{}mode} & 서비스 Trigger & 대시보드 → 드라이버 & 모드 되돌리기 \\ \hline
 \sonatablecode{navigate\_\penalty300{}to\_\penalty300{}pose}, \sonatablecode{navigate\_\penalty300{}through\_\penalty300{}poses} & 액션 & \sonatablecode{interface.py} 안의 \sonatablecode{navigation\_\penalty300{}client} → Nav2 & 목적지 주행(직행, 경유지) \\ \hline
@@ -1627,23 +1473,24 @@ ROS 2에서 프로그램은 세 가지 방법으로 주고받는다.
 \end{longtable}
 \end{sonalongtable}
 
-\begin{itemize}
-\tightlist
-\item
-  드라이버 쪽 이름은 포크 코드로 확인했다. 드라이버는
-  \texttt{cmd\_vel}을 \texttt{/stretch/cmd\_vel}로,
-  \texttt{joint\_states}를 \texttt{/stretch/joint\_states}로 리맵해
-  띄운다.
-\item
-  드라이버는 이 밖에도 \texttt{/stop\_the\_robot},
-  \texttt{/home\_the\_robot}, \texttt{/stow\_the\_robot}(Trigger),
-  \texttt{/runstop}(SetBool) 서비스를 낸다. 이 프로젝트 코드는 이것들을
-  부르지 않는다.
-\item
-  엘리베이터 앱은 그리퍼 토픽 이름이 부팅마다 달라질 수 있다고 보고,
-  후보 이름을 모두 구독한다(\texttt{elevator\_button\_press/main.py}의
-  \texttt{GRIPPER\_TOPICS}).
-\end{itemize}
+드라이버 쪽 이름은 포크 코드로 확인했다. 드라이버는
+\sonatablecode{cmd\_\penalty300{}vel}을
+\sonatablecode{/stretch/\allowbreak{}cmd\_\penalty300{}vel}로,
+\sonatablecode{joint\_\penalty300{}states}를
+\sonatablecode{/stretch/\allowbreak{}joint\_\penalty300{}states}로
+리맵해 띄운다. \sonatablecode{wrist\_\penalty300{}extension}은
+\sonatablecode{/stretch/\allowbreak{}joint\_\penalty300{}states}에만
+있다. 드라이버는 런치의
+\sonatablecode{broadcast\_\penalty300{}odom\_\penalty300{}tf:=\penalty300{}True}에
+따라 \sonatablecode{odom→base\_\penalty300{}link} TF도 낸다. 이 밖에
+\sonatablecode{/stop\_\penalty300{}the\_\penalty300{}robot},
+\sonatablecode{/home\_\penalty300{}the\_\penalty300{}robot},
+\sonatablecode{/stow\_\penalty300{}the\_\penalty300{}robot}(Trigger),
+\sonatablecode{/runstop}(SetBool) 서비스도 내지만, 이 프로젝트 코드는
+이것들을 부르지 않는다. 엘리베이터 앱은 그리퍼 토픽 이름이 부팅마다
+달라질 수 있다고 보고, 후보 이름을 모두
+구독한다(\sonatablecode{elevator\_\penalty300{}button\_\penalty300{}press/\allowbreak{}main.py}의
+\sonatablecode{GRIPPER\_\penalty300{}TOPICS}).
 
 \subsection{10.5 작업 공간과 저장소}
 
@@ -1651,7 +1498,7 @@ ROS 2에서 프로그램은 세 가지 방법으로 주고받는다.
 지키는지가 다르다.
 
 \begin{sonalongtable}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.4090\linewidth}|>{\raggedright\arraybackslash}p{0.3101\linewidth}|>{\raggedright\arraybackslash}p{0.2169\linewidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.3931\linewidth}|>{\raggedright\arraybackslash}p{0.2995\linewidth}|>{\raggedright\arraybackslash}p{0.2434\linewidth}|}
 \multicolumn{3}{@{}c@{}}{\begin{minipage}{\linewidth}\sonatablecaption{표 15 로봇 안의 세 폴더}{Table 15 Three locations on the robot}\end{minipage}} \\
 \hline
 \rowcolor{sonahead}{\bfseries 위치} & {\bfseries 무엇} & {\bfseries 다루는 법} \\ \hline
@@ -1659,103 +1506,98 @@ ROS 2에서 프로그램은 세 가지 방법으로 주고받는다.
 \hline
 \rowcolor{sonahead}{\bfseries 위치} & {\bfseries 무엇} & {\bfseries 다루는 법} \\ \hline
 \endhead
-\sonatablecode{\textasciitilde{}/\allowbreak{}ament\_\penalty300{}ws/\allowbreak{}src/\allowbreak{}stretch\_\penalty300{}ros2} & Hello Robot ROS 2 패키지의 포크, 브랜치 \sonatablecode{bell-ha/\allowbreak{}human-nav} & 고치면 \sonatablecode{cd \textasciitilde{}/\allowbreak{}ament\_\penalty300{}ws \&\& colcon build} \\ \hline
+\sonatablecode{\textasciitilde{}/\allowbreak{}ament\_\penalty300{}ws/\allowbreak{}src/\allowbreak{}stretch\_\penalty300{}ros2} & Hello Robot ROS 2 패키지 포크(\sonatablecode{bell-ha/\allowbreak{}human-nav}) & 고치면 \sonatablecode{cd \textasciitilde{}/\allowbreak{}ament\_\penalty300{}ws \&\& colcon build} \\ \hline
 \sonatablecode{\textasciitilde{}/\allowbreak{}GitHub/\allowbreak{}visually-impaired-navigation-robot} & 이 저장소 & 빌드 없음. 가상환경에서 \sonatablecode{python3}로 실행 \\ \hline
 \sonatablecode{\textasciitilde{}/\allowbreak{}stretch\_\penalty300{}user/\allowbreak{}} & 로봇별 보정값, 지도, 로그(Hello Robot 제공, git 밖) & 지우지 않는다. 백업한다 \\ \hline
 \end{longtable}
 \end{sonalongtable}
 
-\textbf{포크.} \texttt{bell-ha/stretch\_ros2}는 GitHub의 포크 관계가
-아닌 독립 저장소이고, 브랜치는 \texttt{bell-ha/human-nav} 하나이다.
+\textbf{포크.}
+\sonatablecode{bell-ha/\allowbreak{}stretch\_\penalty300{}ros2}는
+GitHub의 포크 관계가 아닌 독립 저장소이고, 브랜치는
+\sonatablecode{bell-ha/\allowbreak{}human-nav} 하나이다.
 
 \begin{itemize}
 \tightlist
 \item
-  업스트림 \texttt{hello-robot/stretch\_ros2}의 \texttt{humble} 브랜치
-  2025년 6월 24일 커밋(\texttt{24d0323}) 위에 커밋 8개를
+  업스트림
+  \sonatablecode{hello-robot/\allowbreak{}stretch\_\penalty300{}ros2}의
+  \sonatablecode{humble} 브랜치 2025년 6월 24일
+  커밋(\sonatablecode{24d0323}) 위에 커밋 8개를
   얹었다(2026-08-04\textasciitilde12-16).
 \item
-  실제로 쓰는 변경은 \texttt{nav2\_params\_human.yaml}, 후진·제자리
-  회전을 뺀 행동 트리 2개, \texttt{navigation\_launch.py}의
-  \texttt{bond\_timeout} 30초이다. 무엇을 왜 바꿨는지는 포크 README
-  머리와 6.1절에 있다.
+  실제로 쓰는 변경은
+  \sonatablecode{nav2\_\penalty300{}params\_\penalty300{}human.yaml},
+  후진·제자리 회전을 뺀 행동 트리 2개,
+  \sonatablecode{navigation\_\penalty300{}launch.py}의
+  \sonatablecode{bond\_\penalty300{}timeout} 30초이다. 무엇을 왜
+  바꿨는지는 포크 README 머리와 6.1절에 있다.
 \item
   포크의
-  \texttt{stretch\_description/batch/prince/urdf/stretch\_main.xacro}는
-  이 저장소의 \texttt{src/urdf/human\_safety\_zone.xacro}를 절대경로로
-  불러온다. 이 xacro가 지금 쓰는 URDF에 반영됐는지는 확인하지 못했다.
+  \sonatablecode{stretch\_\penalty300{}description/\allowbreak{}batch/\allowbreak{}prince/\allowbreak{}urdf/\allowbreak{}stretch\_\penalty300{}main.xacro}는
+  이 저장소의
+  \sonatablecode{src/\allowbreak{}urdf/\allowbreak{}human\_\penalty300{}safety\_\penalty300{}zone.xacro}를
+  절대경로로 불러온다. 이 xacro가 지금 쓰는 URDF에 반영됐는지는 확인하지
+  못했다.
 \item
   업스트림은 그 뒤에도 바뀌었다. 2026년 5월에 Nav2 노드들의
-  \texttt{cmd\_vel} 리맵을 바꾼 커밋 2건이 있고, 포크에는 없다.
-  업스트림을 합칠 때는 이 프로젝트 런치의
-  리맵(\texttt{/cmd\_vel}→\texttt{/stretch/cmd\_vel})과 겹치지 않는지
-  본다.
+  \sonatablecode{cmd\_\penalty300{}vel} 리맵을 바꾼 커밋 2건이 있고,
+  포크에는 없다. 업스트림을 합칠 때는 이 프로젝트 런치의
+  리맵(\sonatablecode{/cmd\_\penalty300{}vel}→\sonatablecode{/stretch/\allowbreak{}cmd\_\penalty300{}vel})과
+  겹치지 않는지 본다.
 \end{itemize}
 
-\textbf{빌드할 때 주의.}
+\textbf{빌드할 때 주의.} 포크의 런치 파일은
+\sonatablecode{find-pkg-share}로 설치 폴더에서 읽히므로, 고친 뒤
+\sonatablecode{colcon build}를 해야 반영된다. 반면 Nav2 파라미터 파일은
+이 프로젝트 런치가 \sonatablecode{src} 안의 절대경로로
+읽으므로(\sonatablecode{stretch\_\penalty300{}robot\_\penalty300{}process.launch.xml}
+14줄), 고치면 런치를 다시 띄울 때 바로 반영된다.
 
-\begin{itemize}
-\tightlist
-\item
-  포크의 런치 파일은 \texttt{find-pkg-share}로 설치 폴더에서 읽힌다.
-  그래서 고친 뒤 \texttt{colcon\ build}를 해야 반영된다.
-\item
-  Nav2 파라미터 파일은 이 프로젝트 런치가 \texttt{src} 안의 절대경로로
-  읽는다(\texttt{stretch\_robot\_process.launch.xml} 14줄). 파일을
-  고치면 런치를 다시 띄울 때 바로 반영된다.
-\end{itemize}
+\textbf{공식 업데이트.} 필요할 때만 공식 문서의 방법으로 한다.
 
-\textbf{공식 업데이트.} 공식 문서의 업데이트 방법은 다음과 같다. 필요할
-때만 한다.
-
-\begin{sonacode}
+\begin{sonacode}[samepage=true]
 pip3 install -U hello-robot-stretch-<패키지>     # 파이썬 라이브러리
 REx_firmware_updater.py --recommended            # 펌웨어 권장 버전 확인
 REx_firmware_updater.py --install                # 펌웨어 설치
 \end{sonacode}
 
-\begin{itemize}
-\tightlist
-\item
-  공식 작업 공간 스크립트(\texttt{stretch\_install}의
-  \texttt{./stretch\_update\_ros\_workspace.sh})는 작업 공간을 새로
-  만들거나 교체한다. 실행하면 포크 체크아웃이 바뀔 수 있다. 먼저 포크의
-  \texttt{git\ status}를 보고, 실행 뒤 \texttt{bell-ha/human-nav}로
-  돌아와 다시 빌드한다.
-\item
-  \texttt{REx\_}로 시작하는 도구는 공장 설정용이다. 공식 문서는 잘못
-  쓰면 사람이 다치거나 로봇이 상하고, 보정값을 덮어쓸 수 있다고
-  경고한다. 쓰지 않는다.
-\end{itemize}
+공식 작업 공간 스크립트(\sonatablecode{stretch\_\penalty300{}install}의
+\sonatablecode{./\allowbreak{}stretch\_\penalty300{}update\_\penalty300{}ros\_\penalty300{}workspace.sh})는
+작업 공간을 새로 만들거나 교체하므로, 실행하면 포크 체크아웃이 바뀔 수
+있다. 먼저 포크의 \sonatablecode{git status}를 보고, 실행 뒤
+\sonatablecode{bell-ha/\allowbreak{}human-nav}로 돌아와 다시 빌드한다.
+\sonatablecode{REx\_\penalty300{}}로 시작하는 도구는 Hello Robot이 출고
+전 점검과 보정에 쓰는 공장 도구이다. 공식 문서는 잘못 쓰면 사람이
+다치거나 로봇이 상하고, 보정값을 덮어쓸 수 있다고 경고한다. 위의
+\sonatablecode{REx\_\penalty300{}firmware\_\penalty300{}updater.py}는
+공식 업데이트 문서가 펌웨어 갱신에 쓰라고 안내하는 예외이고, 나머지
+\sonatablecode{REx\_\penalty300{}} 도구는 쓰지 않는다.
 
-\textbf{\texttt{\textasciitilde{}/stretch\_user/}.} 로봇별 보정 폴더는
-\texttt{stretch-se3-3145}이고 다시 만들기 어려우므로 16.1절대로
-복사한다.
+\textbf{\sonatablecode{\textasciitilde{}/\allowbreak{}stretch\_\penalty300{}user/\allowbreak{}}.}
+로봇별 보정 폴더는 \sonatablecode{stretch-se3-3145}이고 다시 만들기
+어려우므로 16.1절대로 복사한다.
 
-\textbf{통신 설정.} \texttt{\textasciitilde{}/.bashrc}(사본
-\texttt{setup/bashrc.snippet})가 ROS 2 환경을 정한다.
-
-\begin{itemize}
-\tightlist
-\item
-  \texttt{ROS\_DOMAIN\_ID=0},
-  \texttt{RMW\_IMPLEMENTATION=rmw\_fastrtps\_cpp}이다.
-\item
-  \texttt{FASTRTPS\_DEFAULT\_PROFILES\_FILE}이
-  \texttt{\textasciitilde{}/.ros/fastdds\_no\_shm.xml}을 가리킨다. 이
-  파일은 공유메모리를 끄고, 통신을 이 로봇 안(127.0.0.1)으로만 묶는다.
-\item
-  이 설정을 읽지 않은 셸에서 \texttt{ros2} 명령을 쓰면 다른 설정으로
-  통신에 끼어든다. 터미널은 \texttt{\textasciitilde{}/.bashrc}가 적용된
-  새 창으로 연다.
-\end{itemize}
+\textbf{통신 설정.}
+\sonatablecode{\textasciitilde{}/\allowbreak{}.bashrc}(사본
+\sonatablecode{setup/\allowbreak{}bashrc.snippet})가 ROS 2 환경을
+정한다.
+\sonatablecode{ROS\_\penalty300{}DOMAIN\_\penalty300{}ID=\penalty300{}0},
+\sonatablecode{RMW\_\penalty300{}IMPLEMENTATION=\penalty300{}rmw\_\penalty300{}fastrtps\_\penalty300{}cpp}이고,
+\sonatablecode{FASTRTPS\_\penalty300{}DEFAULT\_\penalty300{}PROFILES\_\penalty300{}FILE}이
+\sonatablecode{\textasciitilde{}/\allowbreak{}.ros/\allowbreak{}fastdds\_\penalty300{}no\_\penalty300{}shm.xml}을
+가리킨다. 이 파일은 공유메모리를 끄고, 통신을 이 로봇
+안(127.0.0.1)으로만 묶는다. 이 설정을 읽지 않은 셸에서
+\sonatablecode{ros2} 명령을 쓰면 다른 설정으로 통신에 끼어들므로,
+터미널은 \sonatablecode{\textasciitilde{}/\allowbreak{}.bashrc}가 적용된
+새 창으로 연다.
 
 \subsection{10.6 ROS 2로 로봇 상태를 보는 법}
 
 화면이 정상으로 보여도 실제 데이터가 오는지는 따로 확인해야 한다. 아래
 명령은 런치가 떠 있을 때 로봇 터미널에서 쓰고, 결과는 표 16으로 읽는다.
 
-\begin{sonacode}
+\begin{sonacode}[samepage=true]
 ros2 topic list --no-daemon                    # 어떤 토픽이 있는가
 ros2 topic hz /scan                            # 라이다 값이 계속 들어오는가
 ros2 topic hz /camera/camera/color/image_raw   # 헤드 카메라
@@ -1772,7 +1614,7 @@ rviz2 -d ~/robot_view.rviz                     # 그림으로 보기
 \end{sonacode}
 
 \begin{sonalongtable}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.1677\linewidth}|>{\raggedright\arraybackslash}p{0.4387\linewidth}|>{\raggedright\arraybackslash}p{0.3295\linewidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.1685\linewidth}|>{\raggedright\arraybackslash}p{0.3557\linewidth}|>{\raggedright\arraybackslash}p{0.4118\linewidth}|}
 \multicolumn{3}{@{}c@{}}{\begin{minipage}{\linewidth}\sonatablecaption{표 16 상태를 읽는 법}{Table 16 Reading robot state}\end{minipage}} \\
 \hline
 \rowcolor{sonahead}{\bfseries 확인할 것} & {\bfseries 정상} & {\bfseries 아니면} \\ \hline
@@ -1782,7 +1624,7 @@ rviz2 -d ~/robot_view.rviz                     # 그림으로 보기
 \endhead
 드라이버 모드 & \sonatablecode{navigation} & 10.3절 서비스로 되돌린다 \\ \hline
 런스톱 & \sonatablecode{false} & 헤드 버튼을 2\textasciitilde3초 눌러 푼다 \\ \hline
-배터리 & \sonatablecode{voltage}에 값이 있음. \sonatablecode{percentage}는 NaN이어도 정상 & 13장의 배터리 항목 \\ \hline
+배터리 & \sonatablecode{voltage}에 값(\sonatablecode{percentage} NaN은 정상) & 13장의 배터리 항목 \\ \hline
 \sonatablecode{/scan}, 카메라 & \sonatablecode{hz}가 계속 숫자를 낸다 & 노드 로그, 아래 10.7절 \\ \hline
 \sonatablecode{map→base\_\penalty300{}link} & 변환이 출력된다 & RViz에서 2D Pose Estimate \\ \hline
 Nav2 & \sonatablecode{success: True} & 런치 로그에서 Nav2 기동 실패를 찾는다 \\ \hline
@@ -1790,30 +1632,24 @@ Nav2 & \sonatablecode{success: True} & 런치 로그에서 Nav2 기동 실패를
 \end{longtable}
 \end{sonalongtable}
 
-\textbf{\texttt{ros2\ node\ list}를 믿지 않는다.} 이 명령은 기본으로
-백그라운드 데몬(ros2 daemon)이 캐시한 목록을 보여 준다.
+\textbf{\sonatablecode{ros2 node list}를 믿지 않는다.} 이 명령은
+기본으로 백그라운드 데몬(ros2 daemon)이 캐시한 목록을 보여 준다. 이
+로봇에서 데몬이 예전 설정을 들고 있어, 멀쩡한 노드를 ``안 보인다''고
+답한 적이 있다. \sonatablecode{ros2 daemon stop}을 한 번 해도 다음
+\sonatablecode{ros2} 명령이 데몬을 다시 띄우므로, 진단은 늘
+\sonatablecode{--no-daemon}을 붙인다. 반대로 노드가 보여도 데이터는 안
+올 수 있다. 프로세스가 모두 살아 있는데 \sonatablecode{/scan}과 카메라가
+끊긴 적이 있다(FINDINGS \#35). 데이터는 \sonatablecode{ros2 topic hz}로
+본다.
 
-\begin{itemize}
-\tightlist
-\item
-  이 로봇에서 데몬이 예전 설정을 들고 있어, 멀쩡한 노드를 ``안
-  보인다''고 답한 적이 있다.
-\item
-  \texttt{ros2\ daemon\ stop}을 한 번 해도 다음 \texttt{ros2} 명령이
-  데몬을 다시 띄운다. 진단은 늘 \texttt{-\/-no-daemon}을 붙인다.
-\item
-  반대로 노드가 보여도 데이터는 안 올 수 있다. 프로세스가 모두 살아
-  있는데 \texttt{/scan}과 카메라가 끊긴 적이 있다(FINDINGS \#35).
-  데이터는 \texttt{ros2\ topic\ hz}로 본다.
-\item
-  드라이버 오류는 런치를 띄운 터미널이나
-  \texttt{\textasciitilde{}/.ros/log/}에 남는다. 바퀴가 안 돌면
-  \texttt{must\ be\ in\ navigation\ mode}를 먼저 찾는다.
-\end{itemize}
+드라이버 오류는 런치를 띄운 터미널이나
+\sonatablecode{\textasciitilde{}/\allowbreak{}.ros/\allowbreak{}log/\allowbreak{}}에
+남는다. 바퀴가 안 돌면 \sonatablecode{must be in navigation mode}를 먼저
+찾는다.
 
 \subsection{10.7 처음 쓰는 사람이 빠지는 함정}
 
-각 항목은 증상, 이유, 대처 순서이다. 운영 중 증상별 조치는 15.1절에
+항목마다 증상, 원인, 대처 순으로 적었다. 운영 중 증상별 조치는 15.1절에
 있다.
 
 \begin{enumerate}
@@ -1825,27 +1661,33 @@ Nav2 & \sonatablecode{success: True} & 런치 로그에서 Nav2 기동 실패를
 \item
   \textbf{런치를 띄우자 드라이버나 라이다가 곧 죽는다.} 다른 프로세스가
   바디 락을 쥐고 있다. 이 로봇에서는 부팅 때 자동 시작된
-  \texttt{stretch\_gamepad\_teleop.py}였다. 자동 시작을 끄고
-  \texttt{stretch\_free\_robot\_process.py}를 실행한다(FINDINGS \#62).
+  \sonatablecode{stretch\_\penalty300{}gamepad\_\penalty300{}teleop.py}였다.
+  자동 시작을 끄고
+  \sonatablecode{stretch\_\penalty300{}free\_\penalty300{}robot\_\penalty300{}process.py}를
+  실행한다(FINDINGS \#62).
 \item
   \textbf{노드가 안 보이거나, 보이는데 데이터가 없다.} 데몬 캐시이거나
   UDP 수신 버퍼가 작아 큰 메시지가 버려진 것이다.
-  \texttt{-\/-no-daemon}으로 다시 보고,
-  \texttt{sysctl\ net.core.rmem\_max}가 16 MB(16777216)인지
-  확인한다(FINDINGS \#35, \texttt{setup/99-ros2-udp-buffers.conf}). 유령
-  참가자가 보이면 \texttt{\textasciitilde{}/.ros/fastdds\_no\_shm.xml}이
+  \sonatablecode{--no-daemon}으로 다시 보고,
+  \sonatablecode{sysctl net.core.rmem\_\penalty300{}max}가 16
+  MB(16777216)인지 확인한다(FINDINGS \#35,
+  \sonatablecode{setup/\allowbreak{}99-ros2-udp-buffers.conf}). 유령
+  참가자가 보이면
+  \sonatablecode{\textasciitilde{}/\allowbreak{}.ros/\allowbreak{}fastdds\_\penalty300{}no\_\penalty300{}shm.xml}이
   있는지도 본다.
 \item
   \textbf{노트북에서 로봇 토픽이 안 보인다.} 통신을 로봇 안으로만 묶어
   두었기 때문이다. 로봇에서 직접 본다. 꼭 원격으로 봐야 하면
-  \texttt{fastdds\_no\_shm.xml}의 \texttt{interfaceWhiteList} 블록을
-  지우고 전체를 재시작해야 한다.
+  \sonatablecode{fastdds\_\penalty300{}no\_\penalty300{}shm.xml}의
+  \sonatablecode{interfaceWhiteList} 블록을 지우고 전체를 재시작해야
+  한다.
 \item
   \textbf{몸체와 그리퍼 카메라가 뒤바뀐다.} 같은 회사 카메라 둘이라
-  시리얼을 지정하지 않으면 부팅 순서대로 잡는다. \texttt{include} 방식은
-  인자가 노드까지 가지 않아 그리퍼 노드가 몸체 카메라를 잡은 적도 있다.
-  직접 \texttt{\textless{}node\textgreater{}}로 띄우고
-  \texttt{serial\_no}를 고정한다(런치 66\textasciitilde73줄).
+  시리얼을 지정하지 않으면 부팅 순서대로 잡는다. \sonatablecode{include}
+  방식은 인자가 노드까지 가지 않아 그리퍼 노드가 몸체 카메라를 잡은 적도
+  있다. 직접 \sonatablecode{<node>}로 띄우고
+  \sonatablecode{serial\_\penalty300{}no}를 고정한다(런치
+  66\textasciitilde73줄).
 \item
   \textbf{그리퍼 카메라가 어떤 날은 뜨고 어떤 날은 안 뜬다.} D405가
   지원하지 않는 6 fps를 요구했기 때문이다. 프로파일을 지정하지 않고
@@ -1859,34 +1701,41 @@ Nav2 & \sonatablecode{success: True} & 런치 로그에서 Nav2 기동 실패를
 
 \subsection{10.8 배우는 순서}
 
-처음부터 이 프로젝트 코드를 열면 층이 섞여 보인다. 아래 순서로
-아래층부터 올라온다. 1\textasciitilde2주차는 이 프로젝트의 런치와
-대시보드를 띄우지 않은 상태에서 한다.
+이 프로젝트 코드부터 열면 어느 계층의 일인지 가리기 어렵다. 아래 순서로
+아래 계층부터 익힌다. 1\textasciitilde2주차는 이 프로젝트의 런치와
+대시보드를 띄우지 않고 한다.
 
 \begin{itemize}
 \tightlist
 \item
   \textbf{1주차 로봇과 안전.} 공식 Getting Started와 하드웨어 안내서,
   10.2절 명령. 런스톱을 누르고 2\textasciitilde3초 눌러 푸는 연습은 팔을
-  내린 상태에서 한다. \texttt{\textasciitilde{}/stretch\_user/}를
+  내린 상태에서 한다.
+  \sonatablecode{\textasciitilde{}/\allowbreak{}stretch\_\penalty300{}user/\allowbreak{}}를
   백업한다.
 \item
   \textbf{2주차 ROS 2와 드라이버.} ROS 2 튜토리얼(목차의 Getting
   Started부터 Follow Joint Trajectory까지). 드라이버를
-  \texttt{mode:=navigation}으로 띄워 키보드로 몰고, position 모드에서
-  주행이 거부되는 것을 직접 본다. 팔에는 주변을 비우고 작은 궤적만
-  보낸다.
+  \sonatablecode{mode:=\penalty300{}navigation}으로 띄워 키보드로 몰고,
+  position 모드에서 주행이 거부되는 것을 직접 본다. 팔에는 주변을 비우고
+  작은 궤적만 보낸다.
 \item
   \textbf{3주차 센서와 Nav2.} 튜토리얼의 Sensors, Tf2, Nav Stack. 이
   프로젝트 런치를 띄워 RViz에서 2D Pose Estimate와 목표 지정을 하고
   10.6절 명령으로 토픽을 확인한다.
 \item
   \textbf{4주차 이 프로젝트.} 5·6장을 읽고 포크 README와
-  \texttt{nav2\_params\_human.yaml}을 비교한다. 12·14장을 읽은 뒤 같은
-  층 주행부터 한다.
+  \sonatablecode{nav2\_\penalty300{}params\_\penalty300{}human.yaml}을
+  비교한다. 12장과 14장을 읽은 뒤 같은 층 주행부터 한다.
 \end{itemize}
 
-참고 링크(Stretch 3 문서, 2026년 12월 확인):
+참고 링크(2026년 12월 확인). Stretch 3 문서는
+\sonatablecode{docs-arch.hello-robot.com/\allowbreak{}0.3/\allowbreak{}}로
+옮겨졌고 \sonatablecode{docs.hello-robot.com}은 Stretch 4 문서이다.
+인터넷 예제의 옛
+링크(\sonatablecode{docs.hello-robot.com/\allowbreak{}0.3/\allowbreak{}...})가
+``Page Not Found''를 내면 앞부분만
+\sonatablecode{docs-arch.hello-robot.com}으로 바꾼다.
 
 \begin{itemize}
 \tightlist
@@ -1913,7 +1762,7 @@ Nav2 & \sonatablecode{success: True} & 런치 로그에서 Nav2 기동 실패를
   \url{https://docs-arch.hello-robot.com/0.3/ros2/robot_drivers/}
 \item
   업스트림 저장소: \url{https://github.com/hello-robot/stretch_ros2}
-  (브랜치 \texttt{humble})
+  (브랜치 \sonatablecode{humble})
 \item
   이 프로젝트의 포크:
   \url{https://github.com/bell-ha/stretch_ros2/tree/bell-ha/human-nav}
@@ -1924,53 +1773,56 @@ Nav2 & \sonatablecode{success: True} & 런치 로그에서 Nav2 기동 실패를
 \section{\texorpdfstring{\texorpdfstring{\sonachaptermark{11. 처음 설치}}{}11.
 처음 설치}{11. 처음 설치}}
 
-새 로봇에 설치하거나 저장소를 새로 받았을 때 한 번 한다. 이 저장소는
-colcon 패키지가 아니라 \texttt{python3}로 직접 실행하는 스크립트
-프로젝트이다. 대상은 Ubuntu 22.04와 ROS 2 Humble이 깔린 Stretch이고,
-모든 작업은 로봇에서 직접 한다.
+새 로봇에 설치하거나 저장소를 새로 받았을 때 한 번만 하는 작업이다.
+대상은 Ubuntu 22.04와 ROS 2 Humble이 깔린 Stretch이고, 모든 작업은
+로봇에서 직접 한다. 이 저장소는 colcon 패키지가 아니라
+\sonatablecode{python3}로 직접 실행하는 스크립트 프로젝트이므로 빌드할
+것이 없다.
 
 \subsection{11.1 경로는 바꾸지 않는다}
 
 코드 여러 곳이 아래 절대경로를 그대로 쓴다. Stretch 기본 사용자
-\texttt{hello-robot}과 이 위치를 지키면 고칠 것이 없다. 표 17은 그
-경로와 쓰는 곳이다.
+\sonatablecode{hello-robot}과 이 위치를 지키면 고칠 것이 없다. 표 17은
+그 경로와 쓰는 곳이다.
 
 \begin{sonalongtable}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.4153\linewidth}|>{\raggedright\arraybackslash}p{0.5409\linewidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.4016\linewidth}|>{\raggedright\arraybackslash}p{0.5546\linewidth}|}
 \multicolumn{2}{@{}c@{}}{\begin{minipage}{\linewidth}\sonatablecaption{표 17 하드코딩된 경로}{Table 17 Hard-coded paths}\end{minipage}} \\
 \hline
-\rowcolor{sonahead}{\bfseries 경로} & {\bfseries 쓰는 곳} \\ \hline
+\rowcolor{sonahead}{\bfseries 경로(\sonatablecode{/home/\allowbreak{}hello-robot/\allowbreak{}} 아래)} & {\bfseries 쓰는 곳} \\ \hline
 \endfirsthead
 \hline
-\rowcolor{sonahead}{\bfseries 경로} & {\bfseries 쓰는 곳} \\ \hline
+\rowcolor{sonahead}{\bfseries 경로(\sonatablecode{/home/\allowbreak{}hello-robot/\allowbreak{}} 아래)} & {\bfseries 쓰는 곳} \\ \hline
 \endhead
-\sonatablecode{/home/\allowbreak{}hello-robot/\allowbreak{}GitHub/\allowbreak{}visually-impaired-navigation-robot} & 런치 파일의 지도 경로, 대시보드 런치 버튼, \sonatablecode{interface.py}의 \sonatablecode{.env} 경로 \\ \hline
-\sonatablecode{/home/\allowbreak{}hello-robot/\allowbreak{}ament\_\penalty300{}ws/\allowbreak{}src/\allowbreak{}stretch\_\penalty300{}ros2} & 런치 파일의 Nav2 파라미터, \sonatablecode{navigation\_\penalty300{}client.py}의 BT xml, \sonatablecode{main.py}의 파라미터 읽기 \\ \hline
+\sonatablecode{GitHub/\allowbreak{}visually-impaired-navigation-robot} & 런치 파일의 지도 경로, 대시보드 런치 버튼, \sonatablecode{interface.py}의 \sonatablecode{.env} 경로 \\ \hline
+\sonatablecode{ament\_\penalty300{}ws/\allowbreak{}src/\allowbreak{}stretch\_\penalty300{}ros2} & 런치 파일의 Nav2 파라미터, \sonatablecode{navigation\_\penalty300{}client.py}의 BT xml, \sonatablecode{main.py}의 파라미터 읽기 \\ \hline
 \end{longtable}
 \end{sonalongtable}
 
 다른 위치에 두려면
-\texttt{git\ grep\ -n\ /home/hello-robot\ -\/-\ \textquotesingle{}*.py\textquotesingle{}\ \textquotesingle{}*.xml\textquotesingle{}}로
+\sonatablecode{git grep -n /home/\allowbreak{}hello-robot -- '*.py' '*.xml'}로
 나오는 13줄을 모두 고친다. 대상 파일은 6개이다: 런치 파일,
-\texttt{main.py}, \texttt{interface.py}, \texttt{navigation\_client.py},
-\texttt{tools/ablation.py},
-\texttt{snapshots/vlm\_mapping/grasp\_offset.py}.
+\sonatablecode{main.py}, \sonatablecode{interface.py},
+\sonatablecode{navigation\_\penalty300{}client.py},
+\sonatablecode{tools/\allowbreak{}ablation.py},
+\sonatablecode{snapshots/\allowbreak{}vlm\_\penalty300{}mapping/\allowbreak{}grasp\_\penalty300{}offset.py}.
 
-이 로봇(\texttt{stretch-se3-3145})의 하드웨어에 묶인 값도 코드에 있다.
-로봇이 바뀌면 새 값으로 고친다.
+이 로봇(\sonatablecode{stretch-se3-3145})의 하드웨어에 묶인 값도 코드에
+있다. 로봇이 바뀌면 새 값으로 고친다.
 
 \begin{itemize}
 \tightlist
 \item
   카메라 시리얼: 런치
-  \texttt{stretch\_robot\_process.launch.xml}(\texttt{src/blind\_nav\_system/launch/})의
-  \texttt{serial\_no}. 몸체 D435if \texttt{250222073610}, 그리퍼 D405
-  \texttt{130322271074}이다. 확인은 \texttt{rs-enumerate-devices\ -s}로
-  한다.
+  \sonatablecode{stretch\_\penalty300{}robot\_\penalty300{}process.launch.xml}(\sonatablecode{src/\allowbreak{}blind\_\penalty300{}nav\_\penalty300{}system/\allowbreak{}launch/\allowbreak{}})의
+  \sonatablecode{serial\_\penalty300{}no}. 몸체 D435if
+  \sonatablecode{250222073610}, 그리퍼 D405
+  \sonatablecode{130322271074}이다. 확인은
+  \sonatablecode{rs-enumerate-devices -s}로 한다.
 \item
-  손잡이 아두이노 포트: 대시보드 \texttt{main.py}의
-  \texttt{SERIAL\_PORT}. 지금 값은
-  \texttt{/dev/serial/by-id/usb-FTDI\_FT232R\_USB\_UART\_A5069RR4-if00-port0}이다.
+  손잡이 아두이노 포트: 대시보드 \sonatablecode{main.py}의
+  \sonatablecode{SERIAL\_\penalty300{}PORT}. 지금 값은
+  \sonatablecode{/dev/\allowbreak{}serial/\allowbreak{}by-id/\allowbreak{}usb-FTDI\_\penalty300{}FT232R\_\penalty300{}USB\_\penalty300{}UART\_\penalty300{}A5069RR4-if00-port0}이다.
 \item
   마이크와 스피커: ReSpeaker 4 Mic Array(index 5), 내장 HDA Intel PCH
   ALC256(index 0).
@@ -2039,20 +1891,22 @@ git clone https://github.com/zhudelong/ocr-rcnn-v2.git
   받는다:
   \url{https://drive.google.com/file/d/1FVXI-G-EsCrkKbknhHL-9Y1pBshY7JCv/view?usp=sharing}
 \item
-  \texttt{ocr-rcnn-v2/}는 \texttt{.gitignore}에 있는 별도 저장소이다. 이
-  저장소에 커밋하지 않는다.
+  \sonatablecode{ocr-rcnn-v2/\allowbreak{}}는
+  \sonatablecode{.gitignore}에 있는 별도 저장소이다. 이 저장소에
+  커밋하지 않는다.
 \item
-  \texttt{requirements.txt}에는 \texttt{scipy},
-  \texttt{flask-socketio}를 추가했다. 목록에 있지만 import하지 않는
-  것(\texttt{open3d}, \texttt{typing\_extensions}, \texttt{gdown},
-  \texttt{imageio})도 남아 있다.
+  \sonatablecode{requirements.txt}에는 \sonatablecode{scipy},
+  \sonatablecode{flask-socketio}를 추가했다. 목록에 있지만 import하지
+  않는 것(\sonatablecode{open3d},
+  \sonatablecode{typing\_\penalty300{}extensions},
+  \sonatablecode{gdown}, \sonatablecode{imageio})도 남아 있다.
 \item
   RViz가 snap 라이브러리 충돌로 안 뜨면
-  \texttt{\textasciitilde{}/.bashrc}에 다음 두 줄이 있는지
-  본다(\texttt{bashrc.snippet}에 포함).
+  \sonatablecode{\textasciitilde{}/\allowbreak{}.bashrc}에 다음 두 줄이
+  있는지 본다(\sonatablecode{bashrc.snippet}에 포함).
 \end{itemize}
 
-\begin{sonacode}
+\begin{sonacode}[samepage=true]
 export LD_LIBRARY_PATH=$(echo $LD_LIBRARY_PATH | tr ":" "\n" | grep -v "/snap/" | tr "\n" ":" | sed "s/:$//")
 export LD_PRELOAD=/lib/x86_64-linux-gnu/libpthread.so.0
 \end{sonacode}
@@ -2080,10 +1934,13 @@ ros2 run rviz2 rviz2 -d src/blind_nav_system/config/mapping/mapview.rviz
 # 조종: 게임패드(권장, LB 데드맨, 0.25 m/s) 또는 키보드
 ros2 run joy joy_node
 ros2 run teleop_twist_joy teleop_node --ros-args \
-  --params-file src/blind_nav_system/config/mapping/gamepad_xbox.yaml -r /cmd_vel:=/stretch/cmd_vel
+  --params-file src/blind_nav_system/config/mapping/gamepad_xbox.yaml \
+  -r /cmd_vel:=/stretch/cmd_vel
 # 저장 (포즈그래프도 같이 저장해 두면 다음에 이어 찍을 수 있다)
-ros2 run nav2_map_server map_saver_cli -f ~/GitHub/visually-impaired-navigation-robot/src/blind_nav_system/maps/<이름>
-ros2 service call /slam_toolbox/serialize_map slam_toolbox/srv/SerializePoseGraph "{filename: '<경로>/<이름>'}"
+ros2 run nav2_map_server map_saver_cli \
+  -f ~/GitHub/visually-impaired-navigation-robot/src/blind_nav_system/maps/<이름>
+ros2 service call /slam_toolbox/serialize_map slam_toolbox/srv/SerializePoseGraph \
+  "{filename: '<경로>/<이름>'}"
 \end{sonacode}
 
 확인할 것:
@@ -2091,18 +1948,20 @@ ros2 service call /slam_toolbox/serialize_map slam_toolbox/srv/SerializePoseGrap
 \begin{itemize}
 \tightlist
 \item
-  \textbf{\texttt{angle\_compensate:=true}를 빼지 않는다.} 빼면 빔 수가
-  950\textasciitilde956개로 흔들려, slam\_toolbox가 ``expected 942''를
-  내며 모든 스캔을 거부한다. 겉으로 보이는 증상은 ``지도가 안
-  커진다''뿐이다. 켜면 1080개로 고정된다.
+  \textbf{\sonatablecode{angle\_\penalty300{}compensate:=\penalty300{}true}를
+  빼지 않는다.} 빼면 빔 수가 950\textasciitilde956개로 흔들려,
+  slam\_toolbox가 ``expected 942''를 내며 모든 스캔을 거부한다. 겉으로
+  보이는 증상은 ``지도가 안 커진다''뿐이다. 켜면 1080개로 고정된다.
 \item
-  \textbf{\texttt{min\_laser\_range}는 장소에 맞춘다.} 복도는 0.8,
-  엘리베이터 캐빈 같은 좁은 공간은 0.3이다. 0.8이면 캐빈 벽이 통째로
-  버려진다.
+  \textbf{\sonatablecode{min\_\penalty300{}laser\_\penalty300{}range}는
+  장소에 맞춘다.} 복도는 0.8, 엘리베이터 캐빈 같은 좁은 공간은 0.3이다.
+  0.8이면 캐빈 벽이 통째로 버려진다.
 \item
-  \textbf{뒤따르는 사람이 벽으로 찍히면} \texttt{laser\_filters}로 뒤
-  ±60°를 자른다(\texttt{config/mapping/laser\_rear\_cut.yaml}, 스캔 토픽
-  \texttt{/scan\_rear\_cut}). \texttt{replace\_with\_nan:\ true}가
+  \textbf{뒤따르는 사람이 벽으로 찍히면}
+  \sonatablecode{laser\_\penalty300{}filters}로 뒤 ±60°를
+  자른다(\sonatablecode{config/\allowbreak{}mapping/\allowbreak{}laser\_\penalty300{}rear\_\penalty300{}cut.yaml},
+  스캔 토픽 \sonatablecode{/scan\_\penalty300{}rear\_\penalty300{}cut}).
+  \sonatablecode{replace\_\penalty300{}with\_\penalty300{}nan: true}가
   필수이다. 라이다 0°가 로봇 뒤쪽이다(base\_link→laser 180°).
 \item
   \textbf{기존 지도는 이어 찍을 수 없다.} 포즈그래프가 저장돼 있지 않기
@@ -2112,26 +1971,26 @@ ros2 service call /slam_toolbox/serialize_map slam_toolbox/srv/SerializePoseGrap
 \subsubsection{11.3.2 LIMO로 찍기(1\textasciitilde4층에 쓴 방법)}
 
 1\textasciitilde4층은 빌린 LIMO 로봇(ROS 1)으로 찍었다. 차번호 9313,
-상자번호 2715이고, 사용자는 \texttt{wego}이다. 바탕화면 아이콘은
-\texttt{\textasciitilde{}/limo\_start\_shortcut/bashes/}의 스크립트를
-실행한다.
+상자번호 2715이고, 사용자는 \sonatablecode{wego}이다. 바탕화면 아이콘은
+\sonatablecode{\textasciitilde{}/\allowbreak{}limo\_\penalty300{}start\_\penalty300{}shortcut/\allowbreak{}bashes/\allowbreak{}}의
+스크립트를 실행한다.
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
 \tightlist
 \item
-  \texttt{limo\_bringup\_without\_tf} 아이콘으로 로봇과 센서를 켠다.
-  창을 닫지 않는다.
+  \sonatablecode{limo\_\penalty300{}bringup\_\penalty300{}without\_\penalty300{}tf}
+  아이콘으로 로봇과 센서를 켠다. 창을 닫지 않는다.
 \item
-  \texttt{lidar\_mapping} 아이콘으로 맵핑을 켜고, RViz를 보며 공간을
-  천천히 한 바퀴 돈다.
+  \sonatablecode{lidar\_\penalty300{}mapping} 아이콘으로 맵핑을 켜고,
+  RViz를 보며 공간을 천천히 한 바퀴 돈다.
 \item
   두 창을 켜 둔 채 저장한다. 맵핑을 먼저 끄면 저장할 지도가 없다. 아이콘
-  저장은 늘 \texttt{test\_map}으로 덮어쓰므로, 이름을 붙이려면
-  터미널에서 저장한다.
+  저장은 늘 \sonatablecode{test\_\penalty300{}map}으로 덮어쓰므로,
+  이름을 붙이려면 터미널에서 저장한다.
 \end{enumerate}
 
-\begin{sonacode}
+\begin{sonacode}[samepage=true]
 rosrun map_server map_saver -f "$(xdg-user-dir DESKTOP)/floor3_map"
 \end{sonacode}
 
@@ -2140,89 +1999,87 @@ rosrun map_server map_saver -f "$(xdg-user-dir DESKTOP)/floor3_map"
 \setcounter{enumi}{3}
 \tightlist
 \item
-  저장된 yaml의 \texttt{image:}는 절대경로이다. 저장소에 넣을 때
-  \texttt{image:\ floorN.pgm}으로 고친다.
+  저장된 yaml의 \sonatablecode{image:}는 절대경로이다. 저장소에 넣을 때
+  \sonatablecode{image: floorN.pgm}으로 고친다.
 \end{enumerate}
 
 \subsubsection{11.3.3 정렬과 편집}
 
 LIMO 지도는 층마다 원점과 방향이 다르고 일부가 비어 있다. 5층 지도를
 기준으로 채우고 5층 좌표계로 옮긴다. 도구는
-\texttt{tools/map\_align/}이다.
+\sonatablecode{tools/\allowbreak{}map\_\penalty300{}align/\allowbreak{}}이다.
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
 \tightlist
 \item
   \textbf{정렬 후보 만들기.}
-  \texttt{align\_to\_floor5.py\ -\/-target\ floorN.yaml\ -\/-out\ \textless{}폴더\textgreater{}}로
+  \sonatablecode{align\_\penalty300{}to\_\penalty300{}floor5.py --target floorN.yaml --out <폴더>}로
   정렬 후보 그림을 낸다. 1등 후보가 틀릴 수 있으므로 사람이 보고
-  \texttt{-\/-pick\ N}으로 고른다.
+  \sonatablecode{--pick N}으로 고른다.
 \item
   \textbf{GIMP 3로 붙이기.} 정렬본의 필요한 부분을 복사해 대상에
   ``제자리에 붙여넣기''(Cmd+Option+V) 하고 아래로 합친다. 손질은
   연필(Hardness 100, dynamics 해제)로만 한다. 색은 길 254, 벽 0, 모름
   205이다. 이미지 크기 변경과 자르기는 origin을 틀어지게 하므로 하지
-  않는다. 내보내기는 회색조 \texttt{.pgm} Raw이다.
+  않는다. 내보내기는 회색조 \sonatablecode{.pgm} Raw이다.
 \item
   \textbf{검사.} 값이 0/205/254뿐인지, 문 앞과 캐빈이 이어지는지
   확인한다. 253이나 255로 칠한 칸은 254로 정리한다. map\_server는 89
   이하를 벽, 205 초과를 길, 나머지를 모름으로 읽는다.
 \item
   \textbf{5층 좌표계로 옮기기.} 다음 명령으로 옮긴다:
-  \texttt{reproject\_to\_floor5.py\ -\/-src\ floorN.yaml\ -\/-affine\ transforms\_20261111.json\ -\/-floor\ floorN}.
+  \sonatablecode{reproject\_\penalty300{}to\_\penalty300{}floor5.py --src floorN.yaml --affine transforms\_\penalty300{}20261111.json --floor floorN}.
 \end{enumerate}
 
 \subsubsection{11.3.4 호실 좌표}
 
-도구는 \texttt{tools/floor\_points/}이고, 원리와 주의는 그 폴더 README에
-있다.
+도구는
+\sonatablecode{tools/\allowbreak{}floor\_\penalty300{}points/\allowbreak{}}이고,
+원리와 주의는 그 폴더 README에 있다.
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
 \tightlist
 \item
-  \texttt{make\_map\_pdf.py}로 층별 PDF를 만들고, 펜으로 문 앞을
-  표시한다.
+  \sonatablecode{make\_\penalty300{}map\_\penalty300{}pdf.py}로 층별
+  PDF를 만들고, 펜으로 문 앞을 표시한다.
 \item
-  \texttt{make\_point\_tool.py}로 만든 HTML에서 클릭(방향 0°) 또는
-  드래그(도착 방향)로 찍는다. 사각형이 빨강이면 벽에 닿은 것이니 방향을
-  돌린다. 사각형은 로봇과 사용자를 합친 모양(뒤 0.98 m, 왼쪽 0.56
-  m)이다.
+  \sonatablecode{make\_\penalty300{}point\_\penalty300{}tool.py}로 만든
+  HTML에서 클릭(방향 0°) 또는 드래그(도착 방향)로 찍는다. 사각형이
+  빨강이면 벽에 닿은 것이니 방향을 돌린다. 사각형은 로봇과 사용자를 합친
+  모양(뒤 0.98 m, 왼쪽 0.56 m)이다.
 \item
   저장한 JSON을
-  \texttt{import\_points.py\ \textless{}JSON\textgreater{}}으로 미리
-  보고, \texttt{-\/-apply}로 \texttt{config/location.yaml}에 반영한다.
-  \texttt{.bak-날짜} 사본이 남는다.
+  \sonatablecode{import\_\penalty300{}points.py <JSON>}으로 미리 보고,
+  \sonatablecode{--apply}로
+  \sonatablecode{config/\allowbreak{}location.yaml}에 반영한다.
+  \sonatablecode{.bak-날짜} 사본이 남는다.
 \item
   층마다 몇 곳을 실제로 주행해 확인한다. 확인하기 전까지는 사람이 옆에서
   지켜본다.
 \end{enumerate}
 
-2026년 11월 11일 판의 PDF와 JSON은 \texttt{tools/floor\_points/data/}에
-있다. 다시 반영하면 지금 \texttt{location.yaml}과 같다.
+2026년 11월 11일 판의 PDF와 JSON은
+\sonatablecode{tools/\allowbreak{}floor\_\penalty300{}points/\allowbreak{}data/\allowbreak{}}에
+있다. 다시 반영하면 지금 \sonatablecode{location.yaml}과 같다.
 
 \subsubsection{11.3.5 엘리베이터 쪽}
 
-엘리베이터 관련 값은 다음 파일에 있다.
-
-\begin{itemize}
-\tightlist
-\item
-  문 앞과 캐빈 목표:
-  \texttt{elevator\_button\_press/scene\_targets.yaml}
-\item
-  버튼 배치: \texttt{button\_layout.json}, 조준 보정:
-  \texttt{aim\_trim.json}
-\item
-  높이 표: \texttt{elevator\_button\_press/main.py}의
-  \texttt{LIFT\_HALL\_BY\_FLOOR}와 행 앵커(\texttt{LIFT\_ROW1\_M})
-\end{itemize}
-
-좌표 목표를 옮기면 \texttt{SCENE\_MOVES}도 같이 옮긴다. 캐빈 지도는
-\texttt{cabin\_mapping/}으로 만든다. 런치를 켠 채 게임패드로 사람이
-움직이며 \texttt{cabin\_capture.py}로 기록하고,
-\texttt{cabin\_render.py}로 오프라인 렌더한다.
+엘리베이터 관련 값은 세 곳에 있다. 문 앞과 캐빈 목표는
+\sonatablecode{elevator\_\penalty300{}button\_\penalty300{}press/\allowbreak{}scene\_\penalty300{}targets.yaml},
+버튼 배치와 조준 보정은
+\sonatablecode{button\_\penalty300{}layout.json}과
+\sonatablecode{aim\_\penalty300{}trim.json}(표 20), 높이 표는
+\sonatablecode{elevator\_\penalty300{}button\_\penalty300{}press/\allowbreak{}main.py}의
+\sonatablecode{LIFT\_\penalty300{}HALL\_\penalty300{}BY\_\penalty300{}FLOOR}와
+행 앵커(\sonatablecode{LIFT\_\penalty300{}ROW1\_\penalty300{}M})이다.
+좌표 목표를 옮기면 \sonatablecode{SCENE\_\penalty300{}MOVES}도 같이
+옮긴다. 캐빈 지도는
+\sonatablecode{cabin\_\penalty300{}mapping/\allowbreak{}}으로 만든다.
+런치를 켠 채 게임패드로 사람이 움직이며
+\sonatablecode{cabin\_\penalty300{}capture.py}로 기록하고,
+\sonatablecode{cabin\_\penalty300{}render.py}로 오프라인 렌더한다.
 
 \clearpage
 
@@ -2245,7 +2102,7 @@ LIMO 지도는 층마다 원점과 방향이 다르고 일부가 비어 있다. 
   보낸다.
 \item
   \textbf{대시보드 실행.} 브라우저로
-  \texttt{http://\textless{}로봇IP\textgreater{}:8080}을 연다.
+  \sonatablecode{http:/\allowbreak{}/\allowbreak{}<로봇IP>:8080}을 연다.
 \item
   \textbf{런치 기동.} 대시보드의 ROS2 Launch 버튼(또는 터미널)으로
   드라이버, 라이다, 카메라, 지도 서버, AMCL, Nav2를 띄운다.
@@ -2300,6 +2157,8 @@ ros2 launch $PKG/launch/stretch_robot_process.launch.xml
 # 4. RViz (대시보드 RViz2 버튼과 같다)
 rviz2 -d ~/robot_view.rviz
 
+# 5. 현재 층 선택: 명령 없음, 대시보드 안내 화면에서 고른다
+
 # 6. 사람 추적
 cd $APP/people_tracker && ./run.sh
 \end{sonacode}
@@ -2307,16 +2166,19 @@ cd $APP/people_tracker && ./run.sh
 \begin{itemize}
 \tightlist
 \item
-  \textbf{사람 추적 확인.} \texttt{/people\_tracker/people}(JSON: 위치,
-  속도, 분류, 거리)과 \texttt{/people\_tracker/markers}(RViz, 빨강
-  접근자, 초록 동행자, 파랑 미분류)가 나와야 한다. 대시보드의 보행 흐름
-  칸이 '미기동'이면 이것부터 본다.
+  \textbf{사람 추적 확인.}
+  \sonatablecode{/people\_\penalty300{}tracker/\allowbreak{}people}(JSON:
+  위치, 속도, 분류, 거리)과
+  \sonatablecode{/people\_\penalty300{}tracker/\allowbreak{}markers}(RViz,
+  빨강 접근자, 초록 동행자, 파랑 미분류)가 나와야 한다. 대시보드의 보행
+  흐름 칸이 '미기동'이면 이것부터 본다.
 \item
   \textbf{주행 속도.} 대시보드의 속도 슬라이더(0.10\textasciitilde0.30
-  m/s)는 Nav2의 \texttt{FollowPath.max\_vel\_x}와
-  \texttt{FollowPath.max\_speed\_xy}를 함께 바꾼다. velocity smoother가
-  기동되지 않으므로(9.1절), 0.26 m/s를 넘기면 실제로 빨라진다. 여정
-  중에는 바꿀 수 없다.
+  m/s)는 Nav2의
+  \sonatablecode{FollowPath.max\_\penalty300{}vel\_\penalty300{}x}와
+  \sonatablecode{FollowPath.max\_\penalty300{}speed\_\penalty300{}xy}를
+  함께 바꾼다. velocity smoother가 기동되지 않으므로(9.1절), 0.26 m/s를
+  넘기면 실제로 빨라진다. 여정 중에는 바꿀 수 없다.
 \end{itemize}
 
 \subsection{12.3 종료 순서}
@@ -2330,20 +2192,21 @@ cd $APP/people_tracker && ./run.sh
 \item
   \textbf{여정 종료.} 완료를 기다리거나 대시보드 안내 화면에서 취소한다.
   엘리베이터 앱은 여정이 끈다. 다만 {\sonamincho ④}나 {\sonamincho ⑥}이
-  실패해 구조 모드(\texttt{\_rescue\_hold})가 되면, 사람이 로봇을 빼낼
-  수 있도록 앱을 살려 둔다. 로봇을 안전한 곳으로 옮긴 뒤 대시보드에서
-  직접 끈다.
+  실패해 구조
+  모드(\sonatablecode{\_\penalty300{}rescue\_\penalty300{}hold})가 되면,
+  사람이 로봇을 빼낼 수 있도록 앱을 살려 둔다. 로봇을 안전한 곳으로 옮긴
+  뒤 대시보드에서 직접 끈다.
 \item
   \textbf{런치 정지.} 대시보드 오른쪽 패널에서 끈다. 터미널로 띄웠으면
   그 터미널에서 Ctrl+C.
 \item
-  \textbf{대시보드 종료.} \texttt{main.py} 터미널에서 Ctrl+C. 자기가
-  띄운 자식은 정리하지만 엘리베이터 앱은 건드리지 않는다.
+  \textbf{대시보드 종료.} \sonatablecode{main.py} 터미널에서 Ctrl+C.
+  자기가 띄운 자식은 정리하지만 엘리베이터 앱은 건드리지 않는다.
 \item
   \textbf{남은 프로세스 확인.} 아래 명령의 결과가 비어 있어야 한다.
 \end{enumerate}
 
-\begin{sonacode}
+\begin{sonacode}[samepage=true]
 pgrep -af interface.py                                   # 비어 있어야 한다
 pgrep -af "vision_assistant|elevator_button_press|people_tracker|robot_diag_nav"
 kill <PID>                                               # 남았으면 PID 를 보고 하나씩
@@ -2355,20 +2218,21 @@ kill <PID>                                               # 남았으면 PID 를 
 띄우지 않는다. 이미 떠 있는 엘리베이터 앱은 여정이 그대로 다시 쓰므로,
 디버그가 끝나면 끈다.
 
-\begin{sonacode}
+\begin{sonacode}[samepage=true]
 source /opt/ros/humble/setup.bash && source $PKG/venv/bin/activate && cd $APP
 python3 interface.py                         # 음성 인터페이스 단독, 손잡이 시리얼을 직접 읽음
 python3 vision_assistant.py                  # 시각 보조 단독, Enter 로 전방 분석
 python3 elevator_button_press/main.py        # 엘리베이터 앱 :5000 (버튼 티칭, 디버그)
 \end{sonacode}
 
-엘리베이터 앱 화면은 로봇에서 \texttt{http://localhost:5000}(자동으로
+엘리베이터 앱 화면은 로봇에서
+\sonatablecode{http:/\allowbreak{}/\allowbreak{}localhost:5000}(자동으로
 열림), 현장에서는
-\texttt{http://\textless{}로봇IP\textgreater{}:5000}이다. 표 19는 문제를
-찾을 때 쓰는 진단 도구이다.
+\sonatablecode{http:/\allowbreak{}/\allowbreak{}<로봇IP>:5000}이다. 표
+19는 문제를 찾을 때 쓰는 진단 도구이다.
 
 \begin{sonalongtable}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.4662\linewidth}|>{\raggedright\arraybackslash}p{0.4900\linewidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.4590\linewidth}|>{\raggedright\arraybackslash}p{0.4972\linewidth}|}
 \multicolumn{2}{@{}c@{}}{\begin{minipage}{\linewidth}\sonatablecaption{표 19 진단 도구(\texttt{\$APP} 기준)}{Table 19 Diagnostic tools}\end{minipage}} \\
 \hline
 \rowcolor{sonahead}{\bfseries 명령} & {\bfseries 용도} \\ \hline
@@ -2376,32 +2240,25 @@ python3 elevator_button_press/main.py        # 엘리베이터 앱 :5000 (버튼
 \hline
 \rowcolor{sonahead}{\bfseries 명령} & {\bfseries 용도} \\ \hline
 \endhead
-\sonatablecode{tools/\allowbreak{}journey\_\penalty300{}report.py} & 여정 블랙박스 판독(최신 1건, \sonatablecode{--all} 전체 표, \sonatablecode{--no-logs} 빠르게) \\ \hline
+\sonatablecode{tools/\allowbreak{}journey\_\penalty300{}report.py} & 여정 블랙박스 판독(최신 1건, \sonatablecode{--all} 전체, \sonatablecode{--no-logs} 빠르게) \\ \hline
 \sonatablecode{tools/\allowbreak{}press\_\penalty300{}lit\_\penalty300{}report.py} & 누르기 점등 집계 \\ \hline
 \sonatablecode{robot\_\penalty300{}diag.py}, \sonatablecode{robot\_\penalty300{}diag\_\penalty300{}nav.py} & 로봇 상태 진단, 주행 진단(\sonatablecode{/rosout} 실패 이력) \\ \hline
 \sonatablecode{tools/\allowbreak{}audio\_\penalty300{}web\_\penalty300{}test.py} & 마이크 레벨과 스피커 440 Hz 확인 웹 도구 \\ \hline
 \sonatablecode{tools/\allowbreak{}mouse\_\penalty300{}teleop.py}, \sonatablecode{tools/\allowbreak{}armleft.py} & 마우스 원격 조종, 팔과 리프트 조작 \\ \hline
 \sonatablecode{tools/\allowbreak{}run\_\penalty300{}test\_\penalty300{}panels.py} & 버튼 패널 배치 추론 결과 이미지 저장 \\ \hline
-\sonatablecode{tools/\allowbreak{}hardware/\allowbreak{}input.py}, \sonatablecode{input\_\penalty300{}bridge.py} & 아두이노 시리얼 읽기(대시보드가 같은 포트를 쓰면 끄고 쓴다) \\ \hline
+\sonatablecode{tools/\allowbreak{}hardware/\allowbreak{}input.py}, \sonatablecode{input\_\penalty300{}bridge.py} & 아두이노 시리얼 읽기(대시보드와 같은 포트면 끄고 쓴다) \\ \hline
 \end{longtable}
 \end{sonalongtable}
 
 \subsection{12.5 여정 기록 읽기}
 
 여정이 실패하면 블랙박스로 어디서 왜 멈췄는지 본다. 여정마다
-\texttt{\textasciitilde{}/.ros/journey/*.jsonl}이 생긴다.
-
-\begin{enumerate}
-\def\labelenumi{\arabic{enumi}.}
-\tightlist
-\item
-  \texttt{python3\ tools/journey\_report.py}로 최신 1건을 본다.
-\item
-  \texttt{-\/-all}로 실행별 한 줄 요약과 단계별 실패 빈도를 본다.
-\item
-  범위를 좁히려면
-  \texttt{-\/-before\ 30\ -\/-after\ 10\ -\/-max-lines\ 400}을 쓴다.
-\end{enumerate}
+\sonatablecode{\textasciitilde{}/\allowbreak{}.ros/\allowbreak{}journey/\allowbreak{}*.jsonl}이
+생긴다.
+\sonatablecode{python3 tools/\allowbreak{}journey\_\penalty300{}report.py}는
+최신 1건을 보여 주고, \sonatablecode{--all}을 붙이면 실행별 한 줄 요약과
+단계별 실패 빈도를 보여 준다. 범위를 좁히려면
+\sonatablecode{--before 30 --after 10 --max-lines 400}을 쓴다.
 
 판독할 때 주의할 점은 다음과 같다.
 
@@ -2409,17 +2266,20 @@ python3 elevator_button_press/main.py        # 엘리베이터 앱 :5000 (버튼
 \tightlist
 \item
   ``목적지 도착 실패''를 주행 실패로 읽지 않는다.
-  \texttt{run\_end.exit\_cause.kind}와 \texttt{ev=human} 레코드를 먼저
-  본다.
+  \sonatablecode{run\_\penalty300{}end.exit\_\penalty300{}cause.kind}와
+  \sonatablecode{ev=\penalty300{}human} 레코드를 먼저 본다.
 \item
-  한 사건이 jsonl에 두 번(\texttt{step}, \texttt{human}), system 로그에
-  한 번 찍힌다. 사건 수는 \texttt{ev=="step"}만 센다.
+  한 사건이 jsonl에 두 번(\sonatablecode{step}, \sonatablecode{human}),
+  system 로그에 한 번 찍힌다. 사건 수는
+  \sonatablecode{ev=\penalty300{}=\penalty300{}"step"}만 센다.
 \item
   `기록 손실' 줄(dropped, write\_errors, seq 구멍)이 0이 아니면 판독을
-  덜 믿는다. \texttt{run\_end}가 없는 파일에는 이 줄이 안 나온다.
+  덜 믿는다. \sonatablecode{run\_\penalty300{}end}가 없는 파일에는 이
+  줄이 안 나온다.
 \item
-  '코드 정체'에 stale이 뜨면, 그 여정은 디스크의 지금 코드가 아닌 코드로
-  돈 것이다.
+  \sonatablecode{journey\_\penalty300{}report.py} 출력의 `코드 정체'
+  줄에 stale이 뜨면, 그 여정은 디스크의 지금 코드가 아닌 예전 코드로 돈
+  것이다.
 \end{itemize}
 
 \subsection{12.6 설정 파일}
@@ -2427,7 +2287,7 @@ python3 elevator_button_press/main.py        # 엘리베이터 앱 :5000 (버튼
 표 20은 운영 중 고칠 일이 있는 설정 파일과 그 내용이다.
 
 \begin{sonalongtable}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.4667\linewidth}|>{\raggedright\arraybackslash}p{0.4895\linewidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.4972\linewidth}|>{\raggedright\arraybackslash}p{0.4590\linewidth}|}
 \multicolumn{2}{@{}c@{}}{\begin{minipage}{\linewidth}\sonatablecaption{표 20 설정 파일}{Table 20 Configuration files}\end{minipage}} \\
 \hline
 \rowcolor{sonahead}{\bfseries 파일} & {\bfseries 내용} \\ \hline
@@ -2435,7 +2295,7 @@ python3 elevator_button_press/main.py        # 엘리베이터 앱 :5000 (버튼
 \hline
 \rowcolor{sonahead}{\bfseries 파일} & {\bfseries 내용} \\ \hline
 \endhead
-\sonatablecode{\$PKG/\allowbreak{}config/\allowbreak{}location.yaml} & 목적지 이름 → 좌표(호실 111곳 + 엘리베이터 3항목). 코드가 읽는 유일한 목적지 표 \\ \hline
+\sonatablecode{\$PKG/\allowbreak{}config/\allowbreak{}location.yaml} & 목적지 이름 → 좌표(호실 111곳, 엘리베이터 3항목). 코드가 읽는 유일한 목적지 표 \\ \hline
 \sonatablecode{\$PKG/\allowbreak{}maps/\allowbreak{}floor1\textasciitilde{}5.*}, \sonatablecode{itrc.*} & 층별 지도(5층 좌표계), 시연장 지도 \\ \hline
 \sonatablecode{\$APP/\allowbreak{}elevator\_\penalty300{}button\_\penalty300{}press/\allowbreak{}scene\_\penalty300{}targets.yaml} & 문 앞({\sonamincho ②}{\sonamincho ⑥}), 캐빈({\sonamincho ④}) 좌표 목표: 다섯 층 공용 \\ \hline
 \sonatablecode{\$APP/\allowbreak{}elevator\_\penalty300{}button\_\penalty300{}press/\allowbreak{}button\_\penalty300{}layout.json}, \sonatablecode{aim\_\penalty300{}trim.json} & 차내 버튼 배치, 조준 보정 \\ \hline
@@ -2450,10 +2310,11 @@ python3 elevator_button_press/main.py        # 엘리베이터 앱 :5000 (버튼
 관제 대시보드}{13. 관제 대시보드}}
 
 운영자는 대시보드 하나로 로봇을 다룬다. 브라우저 주소는 로봇에서
-\texttt{http://localhost:8080}, 현장 핫스팟에서는
-\texttt{http://\textless{}로봇IP\textgreater{}:8080}이다. 로봇이
-연결되지 않으면 상태 칸이 '연결 끊김'으로 나온다. 표 21은 화면별로 하는
-일이다.
+\sonatablecode{http:/\allowbreak{}/\allowbreak{}localhost:8080}, 현장
+핫스팟에서는
+\sonatablecode{http:/\allowbreak{}/\allowbreak{}<로봇IP>:8080}이다.
+로봇이 연결되지 않으면 상태 칸이 '연결 끊김'으로 나온다. 표 21은
+화면별로 하는 일이다.
 
 \begin{sonalongtable}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{0.1552\linewidth}|>{\raggedright\arraybackslash}p{0.8010\linewidth}|}
@@ -2487,7 +2348,7 @@ python3 elevator_button_press/main.py        # 엘리베이터 앱 :5000 (버튼
   이 충전기에 같은 모드가 있는지는 설명서로 확인한다.
 \item
   \textbf{화면 밝기.} 로봇 화면을 밝게 하려면
-  \texttt{xrandr\ -\/-output\ HDMI-1\ -\/-brightness\ 1.5}.
+  \sonatablecode{xrandr --output HDMI-1 --brightness 1.5}.
 \end{itemize}
 
 \clearpage
@@ -2495,8 +2356,8 @@ python3 elevator_button_press/main.py        # 엘리베이터 앱 :5000 (버튼
 \section{\texorpdfstring{\texorpdfstring{\sonachaptermark{14. 하지 말 것}}{}14.
 하지 말 것}{14. 하지 말 것}}
 
-사람이 손잡이를 잡고 뒤에 서 있는 로봇이다. 아래는 사고가 났거나 날 뻔한
-것, 또는 그럴 수 있는 것이다.
+이 로봇 뒤에는 늘 손잡이를 잡은 사람이 서 있다. 아래는 실제로 사고가
+났거나, 날 뻔했거나, 날 수 있는 일이다.
 
 \textbf{여정과 엘리베이터}
 
@@ -2508,16 +2369,16 @@ python3 elevator_button_press/main.py        # 엘리베이터 앱 :5000 (버튼
   떨어진다.
 \item
   \textbf{이동 단계({\sonamincho ②} 문 앞, {\sonamincho ④} 탑승,
-  {\sonamincho ⑥} 하차)를 중간부터 재개하지 않는다.} 사람을 경계 자리로
-  옮긴 뒤 다음 단계부터 한다.
+  {\sonamincho ⑥} 하차)를 중간부터 재개하지 않는다.} 사람이 로봇을
+  단계와 단계 사이의 자리로 옮긴 뒤 다음 단계부터 한다.
 \item
   \textbf{정상 완료가 아닌 여정 뒤에 현재 층을 그대로 두지 않는다.} 다음
   여정 전에 대시보드에서 다시 고른다(\#233, 15.3절).
 \item
-  \textbf{{\sonamincho ⑥} 하차 때 사용자가 서는 자리를 정해 두지
-  않았다.} {\sonamincho ⑥}은 사용자를 태운 채 로봇이 후진하는 유일한
+  \textbf{사용자가 설 자리를 정하기 전에는 {\sonamincho ⑥} 하차를 돌리지
+  않는다.} {\sonamincho ⑥}은 사용자를 태운 채 로봇이 후진하는 유일한
   구간이다. 운영 중 사용자에게 로봇 옆으로 비켜서도록 안내했는지 기록이
-  없다. 다음 실기 전에 정한다.
+  없으므로, 다음 실기 전에 정한다.
 \item
   \textbf{엘리베이터 앱 화면(:5000)을 여정 중에 조작하지 않는다.} 앱에는
   여정 잠금이 없다(\#210). 9월 23일 사람이 앱 화면에서 단계를 바꿔,
@@ -2535,16 +2396,16 @@ python3 elevator_button_press/main.py        # 엘리베이터 앱 :5000 (버튼
   \textbf{주행과 엘리베이터 앱을 동시에 돌리지 않는다.} 과부하로 센서
   데이터가 밀리고 로봇이 멈춘다.
 \item
-  \textbf{\texttt{interface.py}를 따로 띄우지 않는다.} 둘이 살면 Nav2에
-  목표를 보내는 쪽도 둘이 된다.
+  \textbf{\sonatablecode{interface.py}를 따로 띄우지 않는다.} 둘이 살면
+  Nav2에 목표를 보내는 쪽도 둘이 된다.
 \item
   \textbf{런치를 자주 재시작하지 않는다.} 리얼센스가 언다. 앱만
   재시작한다.
 \item
-  \textbf{\texttt{\textasciitilde{}/.local/bin/stretch\_gamepad\_teleop.py}를
+  \textbf{\sonatablecode{\textasciitilde{}/\allowbreak{}.local/\allowbreak{}bin/\allowbreak{}stretch\_\penalty300{}gamepad\_\penalty300{}teleop.py}를
   쓰지 않는다.} 로봇 바디 락과 시리얼을 물어 런치의 드라이버를 죽인다.
   자동
-  시작(\texttt{\textasciitilde{}/.config/autostart/hello\_robot\_gamepad\_teleop.desktop})에도
+  시작(\sonatablecode{\textasciitilde{}/\allowbreak{}.config/\allowbreak{}autostart/\allowbreak{}hello\_\penalty300{}robot\_\penalty300{}gamepad\_\penalty300{}teleop.desktop})에도
   등록돼 있으니 떠 있지 않은지 본다.
 \end{itemize}
 
@@ -2579,12 +2440,12 @@ python3 elevator_button_press/main.py        # 엘리베이터 앱 :5000 (버튼
   않는다.} 접촉 판정은 ``막혔다''는 뜻이지 ``맞는 버튼을 눌렀다''는 뜻이
   아니다. 성공한 높이가 64 mm나 흩어져 있다.
 \item
-  \textbf{리프트 높이 문턱 세 개 중 하나만 바꾸지 않는다.} 순서는 명령
-  데드밴드 3 mm ≤ 판정 허용폭 3 mm \textless{} 누르기 게이트 19 mm이다.
-  데드밴드는 이보다 작은 차이로는 리프트를 움직이지 않는 폭, 판정
-  허용폭은 높이가 맞았다고 인정하는 폭, 게이트는 표값에서 이만큼 넘게
-  벗어나면 누르지 않는 폭이다. 판정 허용폭이 데드밴드보다 작아지면,
-  움직이기엔 작고 인정하기엔 먼 구간이 생겨 로봇이 영구히 멈춘다.
+  \textbf{리프트 높이 문턱 세 개 중 하나만 바꾸지 않는다.} 세 값은 명령
+  데드밴드 3 mm ≤ 판정 허용폭 3 mm \textless{} 누르기 게이트 19 mm의
+  순서를 지켜야 한다. 데드밴드보다 작은 차이로는 리프트를 움직이지 않고,
+  허용폭 안이면 높이가 맞았다고 보며, 표값에서 게이트보다 더 벗어나면
+  누르지 않는다. 허용폭이 데드밴드보다 작아지면 움직이기엔 가깝고
+  맞았다고 하기엔 먼 구간이 생겨, 로봇이 영구히 멈춘다.
 \end{itemize}
 
 \clearpage
@@ -2598,7 +2459,7 @@ python3 elevator_button_press/main.py        # 엘리베이터 앱 :5000 (버튼
 모드 문제, 카메라, ROS 2 통신처럼 로봇 자체의 증상은 10.7절에 있다.
 
 \begin{sonalongtable}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.3326\linewidth}|>{\raggedright\arraybackslash}p{0.6236\linewidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.3251\linewidth}|>{\raggedright\arraybackslash}p{0.6311\linewidth}|}
 \multicolumn{2}{@{}c@{}}{\begin{minipage}{\linewidth}\sonatablecaption{표 22 증상별 조치}{Table 22 Troubleshooting}\end{minipage}} \\
 \hline
 \rowcolor{sonahead}{\bfseries 증상} & {\bfseries 조치} \\ \hline
@@ -2623,40 +2484,68 @@ python3 elevator_button_press/main.py        # 엘리베이터 앱 :5000 (버튼
 \subsection{15.2 열린 결함 Top 10}
 
 다음 담당자가 로봇을 다시 연결하면 가장 먼저 고칠 목록이다.
-\texttt{.claude/FINDINGS.md}와 2026년 12월 22일 코드 감사에서 물리
-안전과 조용한 실패 위주로 골랐다. 이번 정리에서는 코드로 고치지 않았다.
+\sonatablecode{.claude/\allowbreak{}FINDINGS.md}와 2026년 12월 22일 코드
+감사에서 물리 안전과 조용한 실패 위주로 골랐다. 이번 정리에서는 코드로
+고치지 않았다. 파일은
+\sonatablecode{src/\allowbreak{}blind\_\penalty300{}nav\_\penalty300{}system/\allowbreak{}blind\_\penalty300{}nav\_\penalty300{}system/\allowbreak{}}
+기준이고, 줄 번호는 12월 22일 코드 기준이다. 고친 뒤에는 각 항목의 실기
+시험으로 확인한다.
 
-\begin{itemize}
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
 \tightlist
 \item
-  파일은 \texttt{src/blind\_nav\_system/blind\_nav\_system/} 기준이다.
+  \textbf{\#242 (위험).} {\sonamincho ④} 탑승 전진(187.5 cm) 중
+  당김·취소가 엘리베이터 앱에 \sonatablecode{/step\_\penalty300{}stop}을
+  보내지 않는다. 계속 전진하는데 음성은 ``다 타지 못했습니다''라고 한다.
+  {\sonamincho ⑥}과 캐빈 안 취소는 보낸다. 파일: main.py 5215-5239(비교
+  4296, 4524). 시험: 빈 복도에서 {\sonamincho ④} 전진 중 당김,
+  \sonatablecode{/odom}이 계속 느는지.
 \item
-  줄 번호는 12월 22일 코드 기준이다.
+  \textbf{\#2 (위험).} Nav2가 목표 수락을 알리기 전에 멈추면 취소가 안
+  나가 목표가 주인 없이 주행한다. 파일: navigation\_client.py 560-574,
+  interface.py 1043-1059. 시험: 출발 1초 안에 당김, 로봇이 출발하는지.
 \item
-  고친 뒤에는 각 행의 실기 시험으로 확인한다.
-\end{itemize}
-
-\begin{sonalongtable}
-\begin{longtable}{|>{\centering\arraybackslash}p{0.0512\linewidth}|>{\raggedright\arraybackslash}p{0.1133\linewidth}|>{\raggedright\arraybackslash}p{0.3125\linewidth}|>{\raggedright\arraybackslash}p{0.2613\linewidth}|>{\raggedright\arraybackslash}p{0.1573\linewidth}|}
-\multicolumn{5}{@{}c@{}}{\begin{minipage}{\linewidth}\sonatablecaption{표 23 열린 결함 상위 10건}{Table 23 Top 10 open defects}\end{minipage}} \\
-\hline
-\rowcolor{sonahead}{\bfseries 순위} & {\bfseries FINDINGS} & {\bfseries 문제} & {\bfseries 관련 파일} & {\bfseries 실기 시험} \\ \hline
-\endfirsthead
-\hline
-\rowcolor{sonahead}{\bfseries 순위} & {\bfseries FINDINGS} & {\bfseries 문제} & {\bfseries 관련 파일} & {\bfseries 실기 시험} \\ \hline
-\endhead
-1 & \#242 (위험) & {\sonamincho ④} 탑승 전진(187.5 cm) 중 당김·취소가 엘리베이터 앱에 \sonatablecode{/step\_\penalty300{}stop}을 보내지 않음. 계속 전진하는데 음성은 ``다 타지 못했습니다''. {\sonamincho ⑥}과 캐빈 안 취소는 보냄 & main.py 5215-5239(비교 4296, 4524) & 빈 복도에서 {\sonamincho ④} 전진 중 당김, \sonatablecode{/odom}이 계속 느는지 \\ \hline
-2 & \#2 (위험) & Nav2가 목표 수락을 알리기 전에 멈추면 취소가 안 나가 목표가 주인 없이 주행 & navigation\_client.py 560-574, interface.py 1043-1059 & 출발 1초 안에 당김, 로봇이 출발하는지 \\ \hline
-3 & \#243 (위험) & 당김이 \sonatablecode{\_\penalty300{}write("iface",\allowbreak{}"/\allowbreak{}pull")} 한 줄뿐. \sonatablecode{interface.py}가 죽어 있으면 아무것도 못 멈추는데 로그엔 ``당김 감지'' & main.py 6766 & 세워 둔 채 \sonatablecode{interface.py} kill 후 당김 \\ \hline
-4 & \#43 (위험) & 시리얼 읽기 예외 시 읽기 스레드가 끝나고 다시 붙지 않음. 음성 통보도 없어 당김을 영구히 잃음 & main.py 6735-6777 & 기동 뒤 손잡이 USB 뽑았다 꽂기 \\ \hline
-5 & \#244 & 주행 중 당김 → ``일시정지되었습니다. 문제가 있으신가요?'' 묻고 마이크를 열지만 곧바로 LOCKED. 문구와 실제(취소)가 다름 & interface.py 1809-1816, main.py 5948-5955 & 같은 층 주행 중 당김 \\ \hline
-6 & \#245 & 같은 층 여정의 도착 대기가 시간초과로 끝나도 Nav2 목표를 취소하지 않음 & main.py 5040 & 목표 앞을 막아 시간초과 유도, 그 뒤 로봇이 움직이는지 \\ \hline
-7 & \#246 & 시각 보조의 gTTS 실패(오프라인) 시 \sonatablecode{UnboundLocalError}로 프로세스가 죽어 버튼 2 먹통 & vision\_assistant.py 164-208, 228 & 네트워크 끊고 버튼 2, 프로세스 생존 확인 \\ \hline
-8 & \#45 & \sonatablecode{\_\penalty300{}say}가 동기 재생이라 말하는 동안 당김이 밀림(출발 안내 중 약 3초). NAV가 아니면 안내를 다 말한 뒤 취소 & interface.py 1324-1331, 1540-1554, 1809-1816 & 출발 안내 중 당김, 당김과 정지 시각 차이 \\ \hline
-9 & \#46 & 대시보드가 SIGKILL·OOM으로 죽으면 \sonatablecode{robot\_\penalty300{}diag\_\penalty300{}nav.py}가 고아로 남음(Ctrl+C·SIGTERM은 정리됨) & main.py 353-381 & 대시보드 \sonatablecode{kill -9} 후 \sonatablecode{pgrep -af robot\_\penalty300{}diag\_\penalty300{}nav} \\ \hline
-10 & \#19, \#25 & 보행 흐름 사람 목록에 시각 정보가 없어 추적기가 멈추면 마지막 접근자가 남아 회피가 계속됨 & navigation\_modifier.py 64-71, 101-117 & 접근자가 잡힌 상태에서 추적기 Ctrl+C \\ \hline
-\end{longtable}
-\end{sonalongtable}
+  \textbf{\#243 (위험).} 당김이
+  \sonatablecode{\_\penalty300{}write("iface",\allowbreak{}"/\allowbreak{}pull")}
+  한 줄뿐이다. \sonatablecode{interface.py}가 죽어 있으면 아무것도 못
+  멈추는데 로그엔 ``당김 감지''가 남는다. 파일: main.py 6766. 시험: 세워
+  둔 채 \sonatablecode{interface.py} kill 후 당김.
+\item
+  \textbf{\#43 (위험).} 시리얼 읽기 예외 시 읽기 스레드가 끝나고 다시
+  붙지 않는다. 음성 통보도 없어 당김을 영구히 잃는다. 파일: main.py
+  6735-6777. 시험: 기동 뒤 손잡이 USB 뽑았다 꽂기.
+\item
+  \textbf{\#244.} 주행 중 당김 → ``일시정지되었습니다. 문제가
+  있으신가요?'' 묻고 마이크를 열지만 곧바로 LOCKED가 된다. 문구와
+  실제(취소)가 다르다. 파일: interface.py 1809-1816, main.py 5948-5955.
+  시험: 같은 층 주행 중 당김.
+\item
+  \textbf{\#245.} 같은 층 여정의 도착 대기가 시간초과로 끝나도 Nav2
+  목표를 취소하지 않는다. 파일: main.py 5040. 시험: 목표 앞을 막아
+  시간초과 유도, 그 뒤 로봇이 움직이는지.
+\item
+  \textbf{\#246.} 시각 보조의 gTTS 실패(오프라인) 시
+  \sonatablecode{UnboundLocalError}로 프로세스가 죽어 버튼 2가 먹통이
+  된다. 파일: vision\_assistant.py 164-208, 228. 시험: 네트워크 끊고
+  버튼 2, 프로세스 생존 확인.
+\item
+  \textbf{\#45.} \sonatablecode{\_\penalty300{}say}가 동기 재생이라
+  말하는 동안 당김이 밀린다(출발 안내 중 약 3초). NAV가 아니면 안내를 다
+  말한 뒤 취소한다. 파일: interface.py 1324-1331, 1540-1554, 1809-1816.
+  시험: 출발 안내 중 당김, 당김과 정지 시각 차이.
+\item
+  \textbf{\#46.} 대시보드가 SIGKILL·OOM으로 죽으면
+  \sonatablecode{robot\_\penalty300{}diag\_\penalty300{}nav.py}가 고아로
+  남는다(Ctrl+C·SIGTERM은 정리됨). 파일: main.py 353-381. 시험: 대시보드
+  \sonatablecode{kill -9} 후
+  \sonatablecode{pgrep -af robot\_\penalty300{}diag\_\penalty300{}nav}.
+\item
+  \textbf{\#19, \#25.} 보행 흐름 사람 목록에 시각 정보가 없어 추적기가
+  멈추면 마지막 접근자가 남아 회피가 계속된다. 파일:
+  navigation\_modifier.py 64-71, 101-117. 시험: 접근자가 잡힌 상태에서
+  추적기 Ctrl+C.
+\end{enumerate}
 
 \subsection{15.3 그 밖에 알아 둘 결함}
 
@@ -2668,11 +2557,14 @@ python3 elevator_button_press/main.py        # 엘리베이터 앱 :5000 (버튼
   여정이 틀린 층의 같은 자리에 정확히 도착해 ``도착''을 선언할 수 있다.
   코드 대신 운영 수칙(14장)으로 막고 있다.
 \item
-  \textbf{\#209.} 화면 정지는 \texttt{interface.py}에 \texttt{/cancel}을
-  보내도록 고쳐졌다. 그러나 엘리베이터 앱의 누르기
-  시퀀스(\texttt{\_press\_sequence})는 중단 신호를 보지 않는다. 이
-  구간의 \texttt{/step\_stop}은 \texttt{stopped\_press=False}와 사유를
-  돌려준다(11월 18일부터).
+  \textbf{\#209.} 화면 정지는 \sonatablecode{interface.py}에
+  \sonatablecode{/cancel}을 보내도록 고쳐졌다. 그러나 엘리베이터 앱의
+  누르기
+  시퀀스(\sonatablecode{\_\penalty300{}press\_\penalty300{}sequence})는
+  중단 신호를 보지 않는다. 이 구간의
+  \sonatablecode{/step\_\penalty300{}stop}은
+  \sonatablecode{stopped\_\penalty300{}press=\penalty300{}False}와
+  사유를 돌려준다(11월 18일부터).
 \item
   \textbf{\#173.} 엘리베이터 구간 이동 중 오도메트리가 없으면 시간으로
   움직이고, 명령값을 간 거리로 기록한다.
@@ -2688,8 +2580,9 @@ python3 elevator_button_press/main.py        # 엘리베이터 앱 :5000 (버튼
 \item
   \textbf{그 밖.} \#4 노드 이름 충돌, \#8 GPT 응답 대기 최대 35초(그동안
   버튼도 안 먹음), \#10 저전압 경고와 중단 없음(11월 5일 여정 중 전원이
-  끊김), \#13 버튼 2 음성이 열린 마이크로 들어감, \#48 \texttt{pkill}
-  이름 매칭과 \texttt{/killall\_robot}에 여정 게이트 없음.
+  끊김), \#13 버튼 2 음성이 열린 마이크로 들어감, \#48
+  \sonatablecode{pkill} 이름 매칭과
+  \sonatablecode{/killall\_\penalty300{}robot}에 여정 게이트 없음.
 \end{itemize}
 
 FINDINGS의 상태 칸은 9월 23일 이후 대부분 갱신되지 않았다. 12월 22일에
@@ -2698,23 +2591,25 @@ FINDINGS의 상태 칸은 9월 23일 이후 대부분 갱신되지 않았다. 12
 
 \subsection{15.4 알고 있지만 미룬 값}
 
-표 24는 틀렸거나 바꿀 만하다는 것을 알지만, 바꾸면 동작이 달라져 실기
-확인 뒤로 미룬 값이다.
+표 23은 틀렸거나 바꿀 만하다는 것을 알지만, 바꾸면 동작이 달라져 실기
+확인 뒤로 미룬 값이다. 다섯 값 모두 엘리베이터
+앱(\sonatablecode{elevator\_\penalty300{}button\_\penalty300{}press/\allowbreak{}main.py})에
+있다.
 
 \begin{sonalongtable}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.2809\linewidth}|>{\raggedright\arraybackslash}p{0.2800\linewidth}|>{\raggedright\arraybackslash}p{0.3751\linewidth}|}
-\multicolumn{3}{@{}c@{}}{\begin{minipage}{\linewidth}\sonatablecaption{표 24 알고 있지만 바꾸지 않은 값}{Table 24 Known values left unchanged}\end{minipage}} \\
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.2621\linewidth}|>{\raggedright\arraybackslash}p{0.2995\linewidth}|>{\raggedright\arraybackslash}p{0.3744\linewidth}|}
+\multicolumn{3}{@{}c@{}}{\begin{minipage}{\linewidth}\sonatablecaption{표 23 알고 있지만 바꾸지 않은 값}{Table 23 Known values left unchanged}\end{minipage}} \\
 \hline
-\rowcolor{sonahead}{\bfseries 값} & {\bfseries 위치} & {\bfseries 미룬 이유} \\ \hline
+\rowcolor{sonahead}{\bfseries 값} & {\bfseries 코드 위치} & {\bfseries 미룬 이유} \\ \hline
 \endfirsthead
 \hline
-\rowcolor{sonahead}{\bfseries 값} & {\bfseries 위치} & {\bfseries 미룬 이유} \\ \hline
+\rowcolor{sonahead}{\bfseries 값} & {\bfseries 코드 위치} & {\bfseries 미룬 이유} \\ \hline
 \endhead
-화소-거리 상수 420(광학 실측 325.7) & 엘리베이터 앱 이동 계산 & 정렬 루프가 이 값에 맞춰 돌아 바꾸면 동작이 바뀐다. 여정을 모은 뒤 \\ \hline
-{\sonamincho ⑥} 하차 회전 클램프 22°(\sonatablecode{SCENE\_\penalty300{}CLAMP\_\penalty300{}TURN\_\penalty300{}DEG\_\penalty300{}BY\_\penalty300{}SCENE}) & 엘리베이터 앱 & 좌표 하차가 거부되면 187.5 cm 고정 후진으로 폴백. 여정을 더 모은 뒤 \\ \hline
-반복 예산 4회(\sonatablecode{SCENE\_\penalty300{}MAX\_\penalty300{}ITERS}) & 엘리베이터 앱 씬 공용 루프 & 6으로 올리는 안을 미룸 \\ \hline
-승강장 높이 데드밴드 3 mm(\sonatablecode{LIFT\_\penalty300{}HALL\_\penalty300{}DEADBAND\_\penalty300{}M}) & 엘리베이터 앱 & 근거 주석의 ``σ 0.8 mm''는 표준오차이고 실제 표본σ는 약 1.8 mm. 값은 유지 \\ \hline
-1층 ▲ 0.830, 3·4층 승강장 & 높이 표 & 실기로 누른 적 없음. 4층 ▲를 0.855로 한 번 눌러 보는 것이 첫 확인 \\ \hline
+화소-거리 상수 420(광학 실측 325.7) & 이동 계산 & 정렬 루프가 이 값에 맞춰 돌아 바꾸면 동작이 바뀐다. 여정을 모은 뒤 \\ \hline
+{\sonamincho ⑥} 하차 회전 클램프 22° & \sonatablecode{SCENE\_\penalty300{}CLAMP\_\penalty300{}TURN\_\penalty300{}DEG\_\penalty300{}BY\_\penalty300{}SCENE} & 좌표 하차가 거부되면 187.5 cm 고정 후진으로 폴백. 여정을 더 모은 뒤 \\ \hline
+반복 예산 4회 & \sonatablecode{SCENE\_\penalty300{}MAX\_\penalty300{}ITERS}(씬 공용 루프) & 6으로 올리는 안을 미룸 \\ \hline
+승강장 높이 데드밴드 3 mm & \sonatablecode{LIFT\_\penalty300{}HALL\_\penalty300{}DEADBAND\_\penalty300{}M} & 근거 주석의 ``σ 0.8 mm''는 표준오차이고 실제 표본σ는 약 1.8 mm. 값은 유지 \\ \hline
+1층 ▲ 0.830, 3·4층 승강장 & 높이 표(\sonatablecode{LIFT\_\penalty300{}HALL\_\penalty300{}BY\_\penalty300{}FLOOR}) & 실기로 누른 적 없음. 4층 ▲를 0.855로 한 번 눌러 보는 것이 첫 확인 \\ \hline
 \end{longtable}
 \end{sonalongtable}
 
@@ -2725,17 +2620,18 @@ FINDINGS의 상태 칸은 9월 23일 이후 대부분 갱신되지 않았다. 12
 \item
   \textbf{라이다 모터.} rplidar 프로세스가 SIGKILL 등으로 비정상
   종료되면 모터 정지 명령이 나가지 않아 모터가 계속 돈다. 대시보드는
-  런치를 끈 뒤 시리얼로 모터를 직접 세운다(\texttt{main.py}의
-  \texttt{\_stop\_lidar\_motor}). 대시보드를 거치지 않고 런치를 강제로
-  죽였다면 라이다가 도는지 본다.
+  런치를 끈 뒤 시리얼로 모터를 직접 세운다(\sonatablecode{main.py}의
+  \sonatablecode{\_\penalty300{}stop\_\penalty300{}lidar\_\penalty300{}motor}).
+  대시보드를 거치지 않고 런치를 강제로 죽였다면 라이다가 도는지 본다.
 \item
   \textbf{다른 곳에서 띄운 런치와 RViz.} 대시보드는 자기가 띄우지 않은
   런치와 RViz도 명령줄을 확인한 뒤 끌 수 있다. 실행 여부를 판정하지
   못하면 409로 거부하므로, 그때는 터미널에서 끈다.
 \item
-  \textbf{절제 실험 파일.} \texttt{/tmp/ablation\_condition} 파일이 남아
-  있으면 보행 흐름 주행의 동작이 조용히
-  바뀐다(\texttt{navigation\_modifier.py}, 값 FULL,
+  \textbf{절제 실험 파일.}
+  \sonatablecode{/tmp/\allowbreak{}ablation\_\penalty300{}condition}
+  파일이 남아 있으면 보행 흐름 주행의 동작이 조용히
+  바뀐다(\sonatablecode{navigation\_\penalty300{}modifier.py}, 값 FULL,
   A0\textasciitilde A4, A0 = 기본 Nav2만). 실험이 끝나면 파일을 지운다.
 \item
   \textbf{헤드 뎁스 424×240, 6 fps.} 런치는 D435if 뎁스를 이 프로파일로
@@ -2748,11 +2644,11 @@ FINDINGS의 상태 칸은 9월 23일 이후 대부분 갱신되지 않았다. 12
 \section{\texorpdfstring{\texorpdfstring{\sonachaptermark{16. 기록과 자료 위치}}{}16.
 기록과 자료 위치}{16. 기록과 자료 위치}}
 
-표 25는 기록과 자료의 위치이고, git 칸은 저장소에 들어 있는지를 뜻한다.
+표 24는 기록과 자료의 위치이고, git 칸은 저장소에 들어 있는지를 뜻한다.
 
 \begin{sonalongtable}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.4650\linewidth}|>{\raggedright\arraybackslash}p{0.4197\linewidth}|>{\centering\arraybackslash}p{0.0512\linewidth}|}
-\multicolumn{3}{@{}c@{}}{\begin{minipage}{\linewidth}\sonatablecaption{표 25 기록과 자료 위치}{Table 25 Locations of logs and data}\end{minipage}} \\
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.3369\linewidth}|>{\raggedright\arraybackslash}p{0.5241\linewidth}|>{\centering\arraybackslash}p{0.0749\linewidth}|}
+\multicolumn{3}{@{}c@{}}{\begin{minipage}{\linewidth}\sonatablecaption{표 24 기록과 자료 위치}{Table 24 Locations of logs and data}\end{minipage}} \\
 \hline
 \rowcolor{sonahead}{\bfseries 무엇} & {\bfseries 위치} & {\bfseries git} \\ \hline
 \endfirsthead
@@ -2776,11 +2672,11 @@ LIMO 1\textasciitilde4층 지도 원본 & 연구실 PC 바탕화면 \sonatableco
 
 \subsection{16.1 인수인계 전에 복사할 것}
 
-표 25에서 git 칸이 ``없음''인 줄 중 런치 로그를 뺀 넷(여정 블랙박스,
-진단 로그, \texttt{\textasciitilde{}/stretch\_user/}, LIMO 원본)은
-로봇과 연구실 PC에만 있다. 초기화하면 사라지므로 로봇에 연결하면 먼저
-복사해 저장소나 공유 드라이브에 둔다. 여정 블랙박스는 8장 62회의
-근거이다.
+여정 블랙박스, 진단 로그,
+\sonatablecode{\textasciitilde{}/\allowbreak{}stretch\_\penalty300{}user/\allowbreak{}},
+LIMO 원본은 로봇과 연구실 PC에만 있다. 초기화하면 사라지므로 로봇에
+연결하면 먼저 복사해 저장소나 공유 드라이브에 둔다. 여정 블랙박스는 8장
+62회의 근거이다.
 
 \subsection{16.2 영상}
 
@@ -2793,7 +2689,7 @@ LIMO 1\textasciitilde4층 지도 원본 & 연구실 PC 바탕화면 \sonatableco
   음성 목적지 변경과 손잡이 조작(2분 8초): youtu.be/SAGndz1JyPY
 \item
   보행 흐름 접근자 회피(10월 14일):
-  \texttt{files/영상/20261014\_보행흐름\_접근자회피\_성공.mp4}
+  \sonatablecode{files/\allowbreak{}영상/\allowbreak{}20261014\_\penalty300{}보행흐름\_\penalty300{}접근자회피\_\penalty300{}성공.mp4}
 \end{itemize}
 
 코엑스 부스 원본 영상은 타인 얼굴이 있어 저장소에 넣지 않는다.
@@ -2803,40 +2699,41 @@ LIMO 1\textasciitilde4층 지도 원본 & 연구실 PC 바탕화면 \sonatableco
 \begin{itemize}
 \tightlist
 \item
-  \texttt{README.md}: 프로젝트 소개(그림은 \texttt{docs/readme/})
+  \sonatablecode{README.md}: 프로젝트 소개(그림은
+  \sonatablecode{docs/\allowbreak{}readme/\allowbreak{}})
 \item
-  \texttt{setup/README.md}: 시스템 설정
+  \sonatablecode{setup/\allowbreak{}README.md}: 시스템 설정
 \item
-  코드 폴더 README: \texttt{blind\_nav\_system/},
-  \texttt{elevator\_button\_press/}, \texttt{people\_tracker/},
-  \texttt{cabin\_mapping/}, \texttt{obstacle\_pusher/},
-  \texttt{tools/floor\_points/}
+  코드 폴더 README:
+  \sonatablecode{blind\_\penalty300{}nav\_\penalty300{}system/\allowbreak{}},
+  \sonatablecode{elevator\_\penalty300{}button\_\penalty300{}press/\allowbreak{}},
+  \sonatablecode{people\_\penalty300{}tracker/\allowbreak{}},
+  \sonatablecode{cabin\_\penalty300{}mapping/\allowbreak{}},
+  \sonatablecode{obstacle\_\penalty300{}pusher/\allowbreak{}},
+  \sonatablecode{tools/\allowbreak{}floor\_\penalty300{}points/\allowbreak{}}
 \item
-  \texttt{interface-spec.md}: 상태, 전이, 고정 문구
+  \sonatablecode{interface-spec.md}: 상태, 전이, 고정 문구
 \item
-  \texttt{.claude/}: 결함, 결정, 에이전트 규칙
+  \sonatablecode{.claude/\allowbreak{}}: 결함, 결정, 에이전트 규칙
 \item
   지운 옛 문서와 백업: 문서는
-  \texttt{git\ checkout\ e640c78\ -\/-\ \textless{}경로\textgreater{}},
-  \texttt{archive/} 등 코드 쪽은
-  \texttt{git\ checkout\ b831596\ -\/-\ \textless{}경로\textgreater{}}로
-  되살린다.
+  \sonatablecode{git checkout e640c78 -- <경로>},
+  \sonatablecode{archive/\allowbreak{}} 등 코드 쪽은
+  \sonatablecode{git checkout b831596 -- <경로>}로 되살린다.
 \end{itemize}
-
-숫자가 다르면 코드를 따른다.
 
 \clearpage
 
 \section{\texorpdfstring{\texorpdfstring{\sonachaptermark{부록 A. 숫자 원장}}{}부록
 A. 숫자 원장}{부록 A. 숫자 원장}}
 
-이 부록은 본문에 없는 세부값만 모았다. 2026년 12월 코드, 커밋, 측정
-기록과 대조했다. 값이 바뀌면 코드를 먼저 고친다. Nav2 설정값은 표 6에
-있다.
+본문에 없는 세부값을 모았다. 2026년 12월 코드, 커밋, 측정 기록과
+대조했다. 값을 바꿀 때는 코드를 먼저 고치고 이 표를 맞춘다. Nav2
+설정값은 표 6에 있다.
 
 \begin{sonalongtable}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.1355\linewidth}|>{\raggedright\arraybackslash}p{0.8207\linewidth}|}
-\multicolumn{2}{@{}c@{}}{\begin{minipage}{\linewidth}\sonatablecaption{표 26 로봇과 하드웨어 세부}{Table 26 Robot and hardware details}\end{minipage}} \\
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.1434\linewidth}|>{\raggedright\arraybackslash}p{0.8128\linewidth}|}
+\multicolumn{2}{@{}c@{}}{\begin{minipage}{\linewidth}\sonatablecaption{표 25 로봇과 하드웨어 세부}{Table 25 Robot and hardware details}\end{minipage}} \\
 \hline
 \rowcolor{sonahead}{\bfseries 항목} & {\bfseries 값} \\ \hline
 \endfirsthead
@@ -2855,8 +2752,8 @@ A. 숫자 원장}{부록 A. 숫자 원장}}
 \end{sonalongtable}
 
 \begin{sonalongtable}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.2852\linewidth}|>{\raggedright\arraybackslash}p{0.6710\linewidth}|}
-\multicolumn{2}{@{}c@{}}{\begin{minipage}{\linewidth}\sonatablecaption{표 27 본문에 없는 세부값}{Table 27 Values not given in the text}\end{minipage}} \\
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.1912\linewidth}|>{\raggedright\arraybackslash}p{0.7650\linewidth}|}
+\multicolumn{2}{@{}c@{}}{\begin{minipage}{\linewidth}\sonatablecaption{표 26 본문에 없는 세부값}{Table 26 Values not given in the text}\end{minipage}} \\
 \hline
 \rowcolor{sonahead}{\bfseries 항목} & {\bfseries 값} \\ \hline
 \endfirsthead
@@ -2884,7 +2781,7 @@ inflation & cost\_scaling 1.5 \\ \hline
 \section{\texorpdfstring{\texorpdfstring{\sonachaptermark{부록 B. 저장소와 코드 구조}}{}부록
 B. 저장소와 코드 구조}{부록 B. 저장소와 코드 구조}}
 
-코드를 처음 열 때 어디부터 읽을지 정하는 데 쓴다. 그림 15는 프로세스와
+코드를 처음 열 때 이 부록에서 읽을 파일을 고른다. 그림 15는 프로세스와
 명령 경로이다(설명은 5.1절).
 
 \begin{figure}[!htbp]
@@ -2915,9 +2812,9 @@ visually-impaired-navigation-robot/
 \end{sonacode}
 
 \begin{sonalongtable}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.4507\linewidth}|>{\raggedleft\arraybackslash}p{0.1448\linewidth}|>{\raggedright\arraybackslash}p{0.3404\linewidth}|}
-\multicolumn{3}{@{}c@{}}{\begin{minipage}{\linewidth}\sonatablecaption{표 28 주요 파일(\texttt{src/blind\_nav\_system/blind\_nav\_system/}, 줄
-수는 2026년 12월 17일 기준)}{Table 28 Main source files}\end{minipage}} \\
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.3931\linewidth}|>{\raggedleft\arraybackslash}p{0.1030\linewidth}|>{\raggedright\arraybackslash}p{0.4399\linewidth}|}
+\multicolumn{3}{@{}c@{}}{\begin{minipage}{\linewidth}\sonatablecaption{표 27 주요 파일(\texttt{src/blind\_nav\_system/blind\_nav\_system/}, 줄
+수는 2026년 12월 17일 기준)}{Table 27 Main source files}\end{minipage}} \\
 \hline
 \rowcolor{sonahead}{\bfseries 파일} & {\bfseries 줄} & {\bfseries 역할} \\ \hline
 \endfirsthead
@@ -2936,28 +2833,44 @@ visually-impaired-navigation-robot/
 \sonatablecode{vision\_\penalty300{}assistant.py} & 290 & 버튼 2 주변 설명 \\ \hline
 \sonatablecode{tools/\allowbreak{}press\_\penalty300{}lit\_\penalty300{}report.py}, \sonatablecode{tools/\allowbreak{}ablation.py} & 150, 86 & 점등 집계, 절제 실험 조건 \\ \hline
 \sonatablecode{coord\_\penalty300{}util.py}, \sonatablecode{elevator\_\penalty300{}button\_\penalty300{}press/\allowbreak{}ocr\_\penalty300{}rcnn\_\penalty300{}server.py} & 85, 57 & 쿼터니언 변환, 버튼 인식 서버 \\ \hline
-\sonatablecode{web/\allowbreak{}}, \sonatablecode{cabin\_\penalty300{}mapping/\allowbreak{}}, \sonatablecode{tools/\allowbreak{}map\_\penalty300{}align/\allowbreak{}}, \sonatablecode{tools/\allowbreak{}floor\_\penalty300{}points/\allowbreak{}}, \sonatablecode{tools/\allowbreak{}hardware/\allowbreak{}}, \sonatablecode{snapshots/\allowbreak{}} &  & 대시보드 화면, 캐빈 기록, 지도 정렬, 호실 좌표, 손잡이 시험, 사진 원자료 \\ \hline
 \end{longtable}
 \end{sonalongtable}
 
-표 29는 저장소에 남아 있지만 여정 코드가 쓰지 않는 것이다. 헷갈리지
+그 밖의 폴더는 \sonatablecode{web/\allowbreak{}}(대시보드 화면),
+\sonatablecode{cabin\_\penalty300{}mapping/\allowbreak{}}(캐빈 기록),
+\sonatablecode{tools/\allowbreak{}map\_\penalty300{}align/\allowbreak{}}(지도
+정렬),
+\sonatablecode{tools/\allowbreak{}floor\_\penalty300{}points/\allowbreak{}}(호실
+좌표), \sonatablecode{tools/\allowbreak{}hardware/\allowbreak{}}(손잡이
+시험), \sonatablecode{snapshots/\allowbreak{}}(사진 원자료)이다.
+
+표 28은 저장소에 남아 있지만 여정 코드가 쓰지 않는 것이다. 헷갈리지
 않도록 상태를 적었다.
 
 \begin{sonalongtable}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.2426\linewidth}|>{\raggedright\arraybackslash}p{0.7136\linewidth}|}
-\multicolumn{2}{@{}c@{}}{\begin{minipage}{\linewidth}\sonatablecaption{표 29 쓰지 않는 코드}{Table 29 Unused code}\end{minipage}} \\
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.3251\linewidth}|>{\raggedright\arraybackslash}p{0.6311\linewidth}|}
+\multicolumn{2}{@{}c@{}}{\begin{minipage}{\linewidth}\sonatablecaption{표 28 쓰지 않는 코드}{Table 28 Unused code}\end{minipage}} \\
 \hline
 \rowcolor{sonahead}{\bfseries 무엇} & {\bfseries 상태} \\ \hline
 \endfirsthead
 \hline
 \rowcolor{sonahead}{\bfseries 무엇} & {\bfseries 상태} \\ \hline
 \endhead
-\sonatablecode{obstacle\_\penalty300{}pusher/\allowbreak{}} & 인터뷰 후 폐기. import하는 곳 없음. 단 \sonatablecode{main.py}의 \sonatablecode{/obstacle\_\penalty300{}pusher/\allowbreak{}*} 구독(879{\sonatimes –}880줄), \sonatablecode{/toggle\_\penalty300{}obstacle\_\penalty300{}push} 라우트(2087줄), \sonatablecode{navigation\_\penalty300{}client.py}의 \sonatablecode{\_\penalty300{}obstacle\_\penalty300{}cb} 연결은 남음 \\ \hline
+\sonatablecode{obstacle\_\penalty300{}pusher/\allowbreak{}} & 인터뷰 후 폐기. import하는 곳 없음(남은 연결은 아래) \\ \hline
 \sonatablecode{src/\allowbreak{}blind\_\penalty300{}nav\_\penalty300{}system/\allowbreak{}yolov8n.pt} & \sonatablecode{obstacle\_\penalty300{}pusher/\allowbreak{}yolov8n.pt}와 같은 파일. 코드 참조 없음 \\ \hline
 \sonatablecode{tools/\allowbreak{}hardware/\allowbreak{}} 시험 도구 & 여정 코드는 쓰지 않음 \\ \hline
 \sonatablecode{config/\allowbreak{}location\_\penalty300{}itrc.yaml}, \sonatablecode{config/\allowbreak{}itrc.txt}, \sonatablecode{maps/\allowbreak{}itrc.*} & 시연장용. 코드 참조 없음 \\ \hline
 \end{longtable}
 \end{sonalongtable}
+
+\sonatablecode{obstacle\_\penalty300{}pusher/\allowbreak{}}를 import하는
+곳은 없지만, \sonatablecode{main.py}의
+\sonatablecode{/obstacle\_\penalty300{}pusher/\allowbreak{}*}
+구독(879{\sonatimes –}880줄),
+\sonatablecode{/toggle\_\penalty300{}obstacle\_\penalty300{}push}
+라우트(2087줄), \sonatablecode{navigation\_\penalty300{}client.py}의
+\sonatablecode{\_\penalty300{}obstacle\_\penalty300{}cb} 연결은 남아
+있다.
 
 \clearpage
 
@@ -2968,8 +2881,9 @@ C. AI 에이전트 분업}{부록 C. AI 에이전트 분업}}
 code-editor, verifier, scribe)로 나누어 개발에 썼다(그림 16). 사용자와는
 오케스트레이터만 이야기하고, advisor는 실행 전 계획을, verifier는 실행
 후 코드를 비평한다. 방향 결정, 변경 승인, 실기 시험은 사람이 했고,
-커밋에 AI 공동 저자 표기는 넣지 않는다. 정의는 \texttt{.claude/agents/},
-규칙은 \texttt{.claude/CLAUDE.md}에 있다.
+커밋에 AI 공동 저자 표기는 넣지 않는다. 정의는
+\sonatablecode{.claude/\allowbreak{}agents/\allowbreak{}}, 규칙은
+\sonatablecode{.claude/\allowbreak{}CLAUDE.md}에 있다.
 
 \begin{figure}[!htbp]
 \centering
