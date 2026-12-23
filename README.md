@@ -37,7 +37,7 @@ ITRC 과제로 만든 사회적 규범 인식 기반 실내 자율 안내 로봇
 **사회적 규범 인식**(주변 사람을 추적해 피하거나 따라가는 것)은 구현되지 않았습니다.
 
 <div align="center">
-<img src="docs/figures/fig4-gap.svg" width="880"/>
+<img src="docs/readme/fig4-gap.svg" width="880"/>
 </div>
 
 | 선행 연구 | 다층 | 시각장애인 | 로봇이 가압 |
@@ -65,7 +65,7 @@ ITRC 과제로 만든 사회적 규범 인식 기반 실내 자율 안내 로봇
 ## Architecture
 
 <div align="center">
-<img src="docs/figures/sona-arch.svg" width="880"/>
+<img src="docs/readme/sona-arch.svg" width="880"/>
 </div>
 
 입력(손잡이·마이크)이 상태 전이를 움직이고, 대시보드가 **주행과 엘리베이터 중 한쪽에만 제어권**을 넘깁니다.
@@ -74,17 +74,17 @@ ITRC 과제로 만든 사회적 규범 인식 기반 실내 자율 안내 로봇
 한 프로세스에 몰아넣지 않았습니다. **죽으면 안 되는 것부터 떼어냈습니다.**
 ROS2 노드 35개 · Flask 서버 2개(`:8080` 관제 · `:5000` 버튼 앱) · 층·장소별 지도 8종.
 
-프로세스를 어떻게 갈랐는지는 [설계 노트 5-4](docs/DESIGN.md)에 있습니다.
+프로세스를 어떻게 갈랐는지는 [인수인계서](docs/handover/SoNA_인수인계서.pdf) 5장(소프트웨어 구조)에 있습니다.
 
 ---
 
 ## Contributions
 
-근거와 측정값은 [설계 노트](docs/DESIGN.md)에 있습니다.
+근거와 측정값은 [인수인계서](docs/handover/SoNA_인수인계서.pdf) 3~8장과 부록 A(숫자 원장)에 있습니다.
 
 ### 손잡이 — 버튼 둘과 압력센서
 
-<img src="docs/images/handle-hardware.png" width="220" align="right"/>
+<img src="docs/readme/handle-hardware.png" width="220" align="right"/>
 
 Autodesk Fusion으로 설계해 3D 출력합니다. 버튼 2개와 압력센서를 아두이노로 읽습니다.
 
@@ -153,8 +153,8 @@ GPT는 말을 의도로 바꾸는 데까지만 사용합니다.
 <div align="center">
 <table>
 <tr>
-<td><img src="docs/images/coex-demo.gif" height="250"/></td>
-<td><img src="docs/images/coex-explain.jpg" height="250"/></td>
+<td><img src="docs/readme/coex-demo.gif" height="250"/></td>
+<td><img src="docs/readme/coex-explain.jpg" height="250"/></td>
 </tr>
 </table>
 </div>
@@ -213,9 +213,10 @@ GPT는 말을 의도로 바꾸는 데까지만 사용합니다.
 
 로봇(Stretch SE3) 위에서 도는 시스템입니다. colcon 패키지가 아니라 `python3` 로 직접 실행합니다.
 
-- **처음 읽을 문서** — [인수인계 문서 (HANDOVER)](docs/HANDOVER.md). 설치 · 실행 구조 · 현재 상태 · 열린 결함 · 하지 말 것
-- **처음 설치** — 리포에 없는 것(Nav2 설정 포크 · 시스템 설정 · 모델 · API 키)까지 HANDOVER 2절
-- **명령 전문 · 종료 순서 · 자주 겪는 문제** — [RUNBOOK](docs/RUNBOOK.md)
+- **처음 읽을 문서** — [인수인계서 (PDF)](docs/handover/SoNA_인수인계서.pdf) · [Word](docs/handover/SoNA_인수인계서.docx). 14장(하지 말 것)과 15장(자주 겪는 문제)을 먼저 읽는다
+- **Stretch 3가 처음이면** — 인수인계서 10장(Hello Robot Stretch 3와 ROS 2 기초)
+- **처음 설치** — 리포에 없는 것(Nav2 설정 포크 · 시스템 설정 · 모델 · API 키)까지 인수인계서 11장
+- **명령 전문 · 종료 순서** — 인수인계서 12장
 
 ```bash
 # 1. 로봇 상태 점검 · 홈
@@ -266,17 +267,12 @@ cd src/blind_nav_system/blind_nav_system/people_tracker && ./run.sh
 
 | | |
 |---|---|
-| [인수인계 (HANDOVER)](docs/HANDOVER.md) | **이어받는 사람은 여기부터** — 설치 · 실행 구조 · 현재 상태 · 열린 결함 Top 10 · 하지 말 것 |
-| [사실 원장 (FACTS)](docs/FACTS.md) | 숫자 · 설정값의 기준. 문서끼리 다르면 이 문서를 따른다 |
-| [기술 보고서](docs/report/) | 작성 중 |
-| [설계 노트 (DESIGN)](docs/DESIGN.md) | 왜 그렇게 만들었나 — 볼 수 없는 사용자 · 엘리베이터 · 통합 |
-| [실행 매뉴얼 (RUNBOOK)](docs/RUNBOOK.md) | 모든 실행 명령어 · 종료 순서 · 설정 파일 · 자주 겪는 문제 |
-| [하드웨어 사양](docs/HARDWARE.md) | 카메라 시리얼 고정 · 물리 제약 |
-| [Navigation & SLAM 가이드](docs/NAVIGATION.md) | 맵핑 재현 절차 · 호실 좌표 찍기 |
+| [**인수인계서** (PDF)](docs/handover/SoNA_인수인계서.pdf) · [Word](docs/handover/SoNA_인수인계서.docx) | **이어받는 사람은 여기부터** — 설계와 결과(1~9장), Stretch 3·ROS 2 기초(10장), 설치·실행·대시보드·하지 말 것·문제 해결·자료 위치(11~16장), 숫자 원장·코드 구조·설계 결정·개발 연표(부록) |
+| [인수인계서 원본](docs/handover/SoNA_인수인계서.md) | 고칠 때는 이 파일만 고친다. 빌드: `cd docs/handover && ./build/build.sh` (규칙은 `docs/handover/build/`) |
 | [기능 명세 (v3)](src/blind_nav_system/blind_nav_system/interface-spec.md) | 상태 4개 · 전이 규칙 · 고정 TTS 문구 |
-| [작업 일지](docs/journal/) | 날짜별 실기 기록 · 보류 목록 · 다음 시나리오 |
 | [결함 카탈로그 (FINDINGS)](.claude/FINDINGS.md) | 246건 · 확증/정황 구분 |
 | [설계 결정 로그 (DECISIONS)](.claude/DECISIONS.md) | 상황 → 분석 → 결정 → 결과 |
 | [버튼 3D 매핑 검증 (REPORT_B3)](src/blind_nav_system/blind_nav_system/snapshots/vlm_mapping/out_b3/REPORT_B3.md) | 독립 3측정 교차대조 전문 |
+| [승강장 줄자 실측](docs/measurements/) | 3·4층 버튼 높이의 근거 사진 |
 | [참고 문헌](files/) | 시각장애인 안내 · 엘리베이터 조작 |
 | [프로젝트 소개 페이지](https://bell-ha.github.io/projects/nav-robot/) | 요약 · 도면 · 데모 |

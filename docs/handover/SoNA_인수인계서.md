@@ -1542,11 +1542,11 @@ Table: 표 37 2026년 12월 22일 정리에서 지운 것 | Table 37 Removed dur
 | `archive/` | 지난 백업. 7/24 Nav2 파라미터 편집 전후 사본과 그날 미커밋 대시보드, 7/15 두 번 누르기 성공 시점 엘리베이터 앱, 층별 좌표 도입(11/11) 이전 목적지 표 2개 |
 | `tools/hardware/test.py` | 어디서도 참조하지 않던 임시 시험 스크립트 |
 
-이 문서로 통합한 뒤 기존 문서도 정리한다.
+이 문서로 통합한 뒤 기존 문서도 지웠다(2026년 12월 23일). 원문은 `git checkout e640c78 -- <경로>` 로 되살린다.
 
-- **삭제 예정.** `docs/HANDOVER.md`, `docs/RUNBOOK.md`, `docs/DESIGN.md`, `docs/NAVIGATION.md`, `docs/HARDWARE.md`, `docs/FACTS.md`, `docs/report/`(보고서 원본, 빌드 도구, 그림), `docs/journal/`(작업 기록 7편). 내용은 이 문서로 옮겼고, 원문은 삭제 커밋 직전 판에서 되살린다.
-- **남긴다.** `docs/measurements/`(승강장 줄자 사진 9장과 판독값). 3·4층 승강장 높이의 유일한 근거이고, `elevator_button_press/main.py`의 높이 표 주석이 이 폴더를 가리킨다.
-- **보류.** `docs/figures/`, `docs/images/`. `README.md`가 쓰므로 README 그림을 정리한 뒤 판단한다.
+- **지움.** `docs/HANDOVER.md`, `docs/RUNBOOK.md`, `docs/DESIGN.md`, `docs/NAVIGATION.md`, `docs/HARDWARE.md`, `docs/FACTS.md`, `docs/report/`(지난 기술 보고서), `docs/journal/`(작업 기록 7편), `docs/figures/`·`docs/images/`의 옛 그림. 내용은 이 문서로 옮겼다.
+- **옮김.** `README.md`가 쓰는 그림 5개는 `docs/readme/`로 옮겼다.
+- **남김.** `docs/measurements/`(승강장 줄자 사진 9장과 판독값). 3·4층 승강장 높이의 유일한 근거이고, `elevator_button_press/main.py`의 높이 표 주석이 이 폴더를 가리킨다.
 
 # 참 고 문 헌
 

@@ -18,8 +18,6 @@
 | d11-floor-maps.png | 22 층별 지도 | 2.78 | wide | 아래 각주 줄 제외 |
 | d12-user-flow.png | 23 사용자 사용 흐름 | 2.35 | wide | 최소 12pt, 144 mm 필요 |
 | d13-results.png | 25 주요 결과 | 2.78 | wide | 최소 12pt, 154 mm 필요 |
-| d14-journey-log.png | 26 여정 기록 62회 | 1.60 | wide | 최소 13pt, 83 mm 필요 (한 단이면 약 5pt). 오른쪽 글상자 제외 |
 | d15-agent-team.png | 29 AI 에이전트 분업 | 1.94 | wide | 최소 12pt, 98 mm 필요. 오른쪽 표 제외 |
 | d16-runtime-arch.png | 33 부록 C. 실행 구조와 명령 전달 | 2.80 | wide | 최소 12pt, 두 단에서 약 5.5pt. 맨 아래 설명 줄 제외 |
 | d17-height-table-pipeline.png | 36 부록 F. 버튼 높이 표 만들기 | 2.57 | wide | 오른쪽 검증 표·설명 글상자는 같은 사각 영역 안에 있어 흰색으로 지움(오른쪽 아래 빈칸) |
-| d18-room-coords-tool.png | 37 부록 G. 호실 좌표 | 1.92 | wide | 화면 캡처 속 글씨는 어느 폭에서도 판독 어려움. 오른쪽 표·글상자 제외 |

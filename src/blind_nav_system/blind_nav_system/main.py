@@ -5936,7 +5936,7 @@ def auto_cancel():
     """⏹ 여정 취소. notify_iface=False 면 interface 로 /cancel 을 되돌려 보내지 않는다.
 
     🔴 되돌림이 필요한 쪽과 해로운 쪽이 다르다:
-      · 화면의 ⏹ → 인터페이스는 모르므로 /cancel 로 세운다(기본값). ⚠ 당김은 interface._handle_pull 이 직접 기본값으로 부른다 — 되돌림이 PAUSED 를 덮는다(미해결, docs/HANDOVER.md 열린 결함 참고)
+      · 화면의 ⏹ → 인터페이스는 모르므로 /cancel 로 세운다(기본값). ⚠ 당김은 interface._handle_pull 이 직접 기본값으로 부른다 — 되돌림이 PAUSED 를 덮는다(미해결, docs/handover/SoNA_인수인계서 15장 열린 결함 참고)
       · 인터페이스가 **스스로** 부른 취소(목적지 변경·종료·무응답) → 그 되돌림이
         이벤트 큐에 들어와 `_go_locked("수동 모드 전환")` 으로 **방금 정한 상태를
         덮는다.** 2026-11-18 13:45:02 실측: 당김이 "문제가 있으신가요?"를 말하고
