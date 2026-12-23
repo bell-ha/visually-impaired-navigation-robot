@@ -256,7 +256,7 @@ GPT가 만든 자유 문장은 말하지 않는다. 로봇이 하는 말은 고�
 
 도착하면 "504호(연구실)에 도착했습니다."처럼 호실 이름을 말한다. 엉뚱한 곳에서 도착 안내를 들어도 사용자가 알아챌 수 있게 하기 위해서이다. 엘리베이터에서는 층 버튼을 누른 직후 "5층입니다. 버튼을 누르면 하차하겠습니다"라고 말한다. 그림 6은 출발부터 도착 안내까지 사용자, 로봇, 엘리베이터가 주고받는 순서이다.
 
-![그림 6 사용자 사용 흐름 | Fig. 6 Interaction sequence from request to arrival](figures/deck/d12-user-flow.png){.wide width=100%}
+![그림 6 사용자 사용 흐름 | Fig. 6 Interaction sequence from request to arrival](figures/deck/d12-user-flow.png){.wide width=100% place=here}
 
 # 6. 주행
 
@@ -315,11 +315,11 @@ $$\mathbf{w}_{\mathrm{comp}} = \mathbf{p}_r + 1.5\,\mathbf{b}/\|\mathbf{b}\|$$
 
 층을 옮기면 지도를 바꿔야 하는데, 층마다 좌표계가 다르면 엘리베이터 위치도 층마다 따로 관리해야 한다. 이를 피하려고 모든 층 지도를 5층 좌표계로 통일했다.
 
-**지도 만들기.** 5층 지도를 기준으로, LIMO 로봇(ROS 1 `lidar_mapping`)으로 따로 찍은 1~4층을 5층 지도에 정렬하고 빈 캐빈과 복도를 채운 뒤 5층 좌표계로 옮겼다(그림 9, 절차는 11.4.2~11.4.3절, 회전값은 부록 A). 그 결과 엘리베이터 문 앞과 캐빈의 좌표는 다섯 층이 같다. 하차 뒤 지도를 바꿔도 캐빈 근처의 AMCL 위치가 그대로 유효하다. 자동 정렬이 1층에서 엘리베이터를 화장실 자리에 맞춘 적이 있어, 정렬 후보는 사람이 보고 고른다.
+**지도 만들기.** 5층 지도를 기준으로, LIMO 로봇(ROS 1 `lidar_mapping`)으로 따로 찍은 1~4층을 5층 지도에 정렬하고 빈 캐빈과 복도를 채운 뒤 5층 좌표계로 옮겼다(그림 9, 절차는 11.3.2~11.3.3절, 회전값은 부록 A). 그 결과 엘리베이터 문 앞과 캐빈의 좌표는 다섯 층이 같다. 하차 뒤 지도를 바꿔도 캐빈 근처의 AMCL 위치가 그대로 유효하다. 자동 정렬이 1층에서 엘리베이터를 화장실 자리에 맞춘 적이 있어, 정렬 후보는 사람이 보고 고른다.
 
 ![그림 9 5층 좌표계로 옮긴 층별 지도와 호실 | Fig. 9 Floor maps in the floor-5 frame with registered rooms](figures/deck/d11-floor-maps.png){.wide width=100%}
 
-**호실 좌표 찍기.** 로봇을 끌고 다니지 않고, 층별 지도 PDF에 문 앞을 표시한 뒤 클릭 도구로 좌표와 도착 방향을 찍었다(11.4.4절).
+**호실 좌표 찍기.** 로봇을 끌고 다니지 않고, 층별 지도 PDF에 문 앞을 표시한 뒤 클릭 도구로 좌표와 도착 방향을 찍었다(11.3.4절).
 
 등록한 호실은 1층 12, 2층 17, 3층 27, 4층 27, 5층 28곳, 모두 111곳이다(그림 9). 지도 전환은 런치를 재시작하지 않고 지도 서버 서비스로 한다.
 
@@ -436,19 +436,19 @@ $$\Delta L = L_D - L_A \ge 10\,\%\mathrm{p}$$
 
 표 9는 문제를 고치기 전과 후를 항목별로 비교한 것이다. 그림 13은 그중 다섯 항목을 반올림해 막대로 보인 것이다.
 
-![그림 13 주요 결과 | Fig. 13 Main results](figures/deck/d13-results.png){.wide width=100%}
+![그림 13 주요 결과 | Fig. 13 Main results](figures/deck/d13-results.png){.wide width=100% place=early}
 
-Table: 표 9 항목별 개선 전후 | Table 9 Before-and-after comparison
+Table: 표 9 항목별 개선 전후 | Table 9 Before-and-after comparison {.wide place=chapter}
 
-| 항목 | 전 → 후 | 조건 |
-|:------------|:----------|:------------------|
-| 승강장 버튼 접촉 | 62% → 90% | 5층 ▼, 13/21 → 9/10, 실기 |
-| 버튼 인식 CPU 시간 | 11.38 → 3.98 s | 스레드 4개 제한, 로봇 측정 |
-| 한글 호수 인식 | 12/21 → 21/21 | 한글 수사 21건, 문장 시험 |
-| 지도 전환 | 3.265 → 0.216 s | 3층, 서비스 호출, 로봇 측정 |
-| 코스트맵 드롭 | 838 → 0회 | 8월 10일, 동시 실행 → 순차 운영 |
-| 시각 보조 대기 CPU | 43% → 약 0% | 요청 시에만 인코딩 |
-| 캐빈 진입 횡오차 | 16.3 → 약 0.9 cm | 좌표 반복 보정, 시뮬레이션 |
+| 항목 | 전 | 후 | 조건 |
+|:------------|----------:|----------:|:------------------|
+| 승강장 버튼 접촉 | 62% | 90% | 5층 ▼, 13/21 → 9/10, 실기 |
+| 버튼 인식 CPU 시간 | 11.38 s | 3.98 s | 스레드 4개 제한, 로봇 측정 |
+| 한글 호수 인식 | 12/21 | 21/21 | 한글 수사 21건, 문장 시험 |
+| 지도 전환 | 3.265 s | 0.216 s | 3층, 서비스 호출, 로봇 측정 |
+| 코스트맵 드롭 | 838회 | 0회 | 8월 10일, 동시 실행 → 순차 운영 |
+| 시각 보조 대기 CPU | 43% | 약 0% | 요청 시에만 인코딩 |
+| 캐빈 진입 횡오차 | 16.3 cm | 약 0.9 cm | 좌표 반복 보정, 시뮬레이션 |
 
 두 항목은 읽을 때 주의한다.
 
@@ -526,7 +526,7 @@ Table: 표 10 자동 여정 62회의 종료 단계 | Table 10 Final stages of 62
 
 논문을 투고하려면 조건을 고정한 검증이 필요하다. 같은 경로(1층 104호에서 5층 504호)로 표 11의 세 단계를 거친 뒤 투고한다. 그 전에 #242를 먼저 고친다.
 
-Table: 표 11 향후 검증 계획 | Table 11 Planned evaluation
+Table: 표 11 향후 검증 계획 | Table 11 Planned evaluation {.wide place=here}
 
 | 단계 | 방법 | 지표 |
 |:-------------|:-------------|:--------------|
@@ -591,7 +591,7 @@ stretch_robot_stow.py            # 팔을 내리고 그리퍼를 베이스 안�
 **수동 조작.** 사람이 로봇을 직접 모는 방법은 세 가지이다.
 
 - 공식 게임패드 도구(`stretch_gamepad_teleop.py`, 드라이버 `mode:=gamepad`)는 쓰지 않는다(14장).
-- 런치가 떠 있을 때는 ROS 2로 몬다. 게임패드는 `joy_node`와 `teleop_twist_joy`로 `/stretch/cmd_vel`에 보낸다(11.4.1절의 지도 찍기 명령).
+- 런치가 떠 있을 때는 ROS 2로 몬다. 게임패드는 `joy_node`와 `teleop_twist_joy`로 `/stretch/cmd_vel`에 보낸다(11.3.1절의 지도 찍기 명령).
 - 키보드는 공식 튜토리얼의 `teleop_twist_keyboard`를 쓴다. 드라이버가 navigation 모드여야 한다.
 
 ```bash
@@ -643,32 +643,32 @@ ROS 2에서 프로그램은 세 가지 방법으로 주고받는다.
 
 표 14는 이 저장소 코드에서 직접 확인한 것만 적었다.
 
-Table: 표 14 이 프로젝트의 ROS 2 인터페이스 | Table 14 ROS 2 interfaces used by this project
+Table: 표 14 이 프로젝트의 ROS 2 인터페이스 | Table 14 ROS 2 interfaces used by this project {widths="30,14,32,24"}
 
-| 이름 | 종류, 보내는 쪽 → 받는 쪽, 용도 |
-|:------------------------------------|:--------------------------------------------------|
-| `/stretch/cmd_vel` | 토픽 Twist. Nav2(`/cmd_vel` 리맵), 엘리베이터 앱, 대시보드, 정지용 `navigation_client` → 드라이버. 바퀴 속도 |
-| `/odom` | 토픽 Odometry. 드라이버 → 엘리베이터 앱, 주행 진단, Nav2. 바퀴 이동량. 런치의 `broadcast_odom_tf:=True`로 `odom→base_link` TF도 낸다 |
-| `/scan` | 토픽 LaserScan. rplidar → AMCL, Nav2 코스트맵, 엘리베이터 앱. 라이다 거리 |
-| `/battery` | 토픽 BatteryState. 드라이버 → 대시보드. 전압·전류. 퍼센트는 NaN일 때가 많다 |
-| `/is_runstopped` | 토픽 Bool. 드라이버 → 엘리베이터 앱. 런스톱 상태 |
-| `/stretch/joint_states`, `/joint_states` | 토픽 JointState. 드라이버 → joint_state_publisher → 엘리베이터 앱. 관절 값. `wrist_extension`은 `/stretch/joint_states`에만 있다 |
-| `/stretch_controller/follow_joint_trajectory` | 액션. 대시보드(팔 수납), 엘리베이터 앱 → 드라이버. 리프트·팔·손목·그리퍼 |
-| `/switch_to_navigation_mode` | 서비스 Trigger. 대시보드 → 드라이버. 모드 되돌리기 |
-| `navigate_to_pose`, `navigate_through_poses` | 액션. `interface.py` 안의 `navigation_client` → Nav2. 목적지 주행(직행, 경유지) |
-| `/amcl_pose` | 토픽. AMCL → 대시보드. 지도 위 현재 위치 |
-| `/initialpose` | 토픽. 대시보드(층 전환 때), RViz 2D Pose Estimate → AMCL. 위치 다시 잡기 |
-| `/map_server/load_map` | 서비스 LoadMap. 대시보드 → map_server. 층 지도 교체 |
-| `/lifecycle_manager_localization/is_active`, `/lifecycle_manager_navigation/is_active` | 서비스 Trigger. 대시보드 → Nav2. 준비 상태 바 |
-| `/global_costmap/clear_entirely_global_costmap` | 서비스. 런치의 `global_costmap_cleaner`(5초마다) → Nav2. 남은 장애물 지우기 |
-| `/local_costmap/costmap` | 토픽. Nav2 → `navigation_modifier`. 경유지가 지나갈 수 있는 자리인지 확인 |
-| `/camera/camera/color/image_raw` | 토픽 Image. D435if → 사람 추적, 시각 보조, 엘리베이터 앱. 헤드 컬러 영상 |
-| `/camera/camera/aligned_depth_to_color/image_raw` | 토픽 Image. D435if → 사람 추적. 사람까지 거리 |
-| `/camera/camera/depth/color/points` | 토픽 PointCloud2. D435if → Nav2 local costmap. 라이다 높이 밖 장애물 |
-| `/camera/gripper_camera/color/image_rect_raw` | 토픽 Image. D405 → 엘리베이터 앱. 버튼 인식 |
-| `/camera/gripper_camera/aligned_depth_to_color/image_raw` | 토픽 Image. D405 → 엘리베이터 앱. 버튼까지 거리 |
-| `/people_tracker/people`, `/people_tracker/markers` | 토픽 String(JSON), MarkerArray. 사람 추적 → 대시보드, `navigation_modifier`, RViz. 보행 흐름 주행 |
-| `/rosout` | 토픽 Log. 모든 노드 → 주행 진단. Nav2 실패 이력 기록 |
+| 이름 | 종류 | 보내는 쪽 → 받는 쪽 | 용도 |
+|:------------------|:-------|:------------------|:-------------|
+| `/stretch/cmd_vel` | 토픽 Twist | Nav2(`/cmd_vel` 리맵), 엘리베이터 앱, 대시보드, 정지용 `navigation_client` → 드라이버 | 바퀴 속도 |
+| `/odom` | 토픽 Odometry | 드라이버 → 엘리베이터 앱, 주행 진단, Nav2 | 바퀴 이동량. 런치의 `broadcast_odom_tf:=True`로 `odom→base_link` TF도 낸다 |
+| `/scan` | 토픽 LaserScan | rplidar → AMCL, Nav2 코스트맵, 엘리베이터 앱 | 라이다 거리 |
+| `/battery` | 토픽 BatteryState | 드라이버 → 대시보드 | 전압·전류. 퍼센트는 NaN일 때가 많다 |
+| `/is_runstopped` | 토픽 Bool | 드라이버 → 엘리베이터 앱 | 런스톱 상태 |
+| `/stretch/joint_states`, `/joint_states` | 토픽 JointState | 드라이버 → joint_state_publisher → 엘리베이터 앱 | 관절 값. `wrist_extension`은 `/stretch/joint_states`에만 있다 |
+| `/stretch_controller/follow_joint_trajectory` | 액션 | 대시보드(팔 수납), 엘리베이터 앱 → 드라이버 | 리프트·팔·손목·그리퍼 |
+| `/switch_to_navigation_mode` | 서비스 Trigger | 대시보드 → 드라이버 | 모드 되돌리기 |
+| `navigate_to_pose`, `navigate_through_poses` | 액션 | `interface.py` 안의 `navigation_client` → Nav2 | 목적지 주행(직행, 경유지) |
+| `/amcl_pose` | 토픽 | AMCL → 대시보드 | 지도 위 현재 위치 |
+| `/initialpose` | 토픽 | 대시보드(층 전환 때), RViz 2D Pose Estimate → AMCL | 위치 다시 잡기 |
+| `/map_server/load_map` | 서비스 LoadMap | 대시보드 → map_server | 층 지도 교체 |
+| `/lifecycle_manager_localization/is_active`, `/lifecycle_manager_navigation/is_active` | 서비스 Trigger | 대시보드 → Nav2 | 준비 상태 바 |
+| `/global_costmap/clear_entirely_global_costmap` | 서비스 | 런치의 `global_costmap_cleaner`(5초마다) → Nav2 | 남은 장애물 지우기 |
+| `/local_costmap/costmap` | 토픽 | Nav2 → `navigation_modifier` | 경유지가 지나갈 수 있는 자리인지 확인 |
+| `/camera/camera/color/image_raw` | 토픽 Image | D435if → 사람 추적, 시각 보조, 엘리베이터 앱 | 헤드 컬러 영상 |
+| `/camera/camera/aligned_depth_to_color/image_raw` | 토픽 Image | D435if → 사람 추적 | 사람까지 거리 |
+| `/camera/camera/depth/color/points` | 토픽 PointCloud2 | D435if → Nav2 local costmap | 라이다 높이 밖 장애물 |
+| `/camera/gripper_camera/color/image_rect_raw` | 토픽 Image | D405 → 엘리베이터 앱 | 버튼 인식 |
+| `/camera/gripper_camera/aligned_depth_to_color/image_raw` | 토픽 Image | D405 → 엘리베이터 앱 | 버튼까지 거리 |
+| `/people_tracker/people`, `/people_tracker/markers` | 토픽 String(JSON), MarkerArray | 사람 추적 → 대시보드, `navigation_modifier`, RViz | 보행 흐름 주행 |
+| `/rosout` | 토픽 Log | 모든 노드 → 주행 진단 | Nav2 실패 이력 기록 |
 
 - 드라이버 쪽 이름은 포크 코드로 확인했다. 드라이버는 `cmd_vel`을 `/stretch/cmd_vel`로, `joint_states`를 `/stretch/joint_states`로 리맵해 띄운다.
 - 드라이버는 이 밖에도 `/stop_the_robot`, `/home_the_robot`, `/stow_the_robot`(Trigger), `/runstop`(SetBool) 서비스를 낸다. 이 프로젝트 코드는 이것들을 부르지 않는다.
@@ -747,7 +747,7 @@ Table: 표 16 상태를 읽는 법 | Table 16 Reading robot state
 | `/scan`, 카메라 | `hz`가 계속 숫자를 낸다 | 노드 로그, 아래 10.7절 |
 | `map→base_link` | 변환이 출력된다 | RViz에서 2D Pose Estimate |
 | Nav2 | `success: True` | 런치 로그에서 Nav2 기동 실패를 찾는다 |
-| 카메라 시리얼 | 11.3절의 값 | 런치의 `serial_no` |
+| 카메라 시리얼 | 11.1절의 값 | 런치의 `serial_no` |
 
 **`ros2 node list`를 믿지 않는다.** 이 명령은 기본으로 백그라운드 데몬(ros2 daemon)이 캐시한 목록을 보여 준다.
 
@@ -805,6 +805,12 @@ Table: 표 17 하드코딩된 경로 | Table 17 Hard-coded paths
 | `/home/hello-robot/ament_ws/src/stretch_ros2` | 런치 파일의 Nav2 파라미터, `navigation_client.py`의 BT xml, `main.py`의 파라미터 읽기 |
 
 다른 위치에 두려면 `git grep -n /home/hello-robot -- '*.py' '*.xml'`로 나오는 13줄을 모두 고친다. 대상 파일은 6개이다: 런치 파일, `main.py`, `interface.py`, `navigation_client.py`, `tools/ablation.py`, `snapshots/vlm_mapping/grasp_offset.py`.
+
+이 로봇(`stretch-se3-3145`)의 하드웨어에 묶인 값도 코드에 있다. 로봇이 바뀌면 새 값으로 고친다.
+
+- 카메라 시리얼: 런치 `stretch_robot_process.launch.xml`(`src/blind_nav_system/launch/`)의 `serial_no`. 몸체 D435if `250222073610`, 그리퍼 D405 `130322271074`이다. 확인은 `rs-enumerate-devices -s`로 한다.
+- 손잡이 아두이노 포트: 대시보드 `main.py`의 `SERIAL_PORT`. 지금 값은 `/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_A5069RR4-if00-port0`이다.
+- 마이크와 스피커: ReSpeaker 4 Mic Array(index 5), 내장 HDA Intel PCH ALC256(index 0).
 
 ## 11.2 저장소 밖 준비물
 
@@ -864,20 +870,11 @@ export LD_LIBRARY_PATH=$(echo $LD_LIBRARY_PATH | tr ":" "\n" | grep -v "/snap/" 
 export LD_PRELOAD=/lib/x86_64-linux-gnu/libpthread.so.0
 ```
 
-## 11.3 다른 Stretch로 옮길 때
-
-아래 값은 이 로봇(`stretch-se3-3145`)의 하드웨어에 묶여 있다. 로봇이 바뀌면 각각 새 값으로 고친다.
-
-- **카메라 시리얼.** `src/blind_nav_system/launch/stretch_robot_process.launch.xml`의 `serial_no`이다. 지금 값은 몸체 D435if `250222073610`, 그리퍼 D405 `130322271074`이다. 확인은 `rs-enumerate-devices -s`로 한다. D405 프로파일은 지정하지 않는다(지원: Depth 480×270의 60/30/15/5 fps, Color 1280×720의 15/10/5 fps, 6 fps 없음). 깊이 파라미터 이름은 `depth_module.depth_profile`이다.
-- **손잡이 아두이노 포트.** 대시보드 `main.py`의 `SERIAL_PORT` = `/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_A5069RR4-if00-port0`이다. by-id 경로라 재부팅해도 바뀌지 않는다. `interface.py`의 `--hw-port` 기본값도 같지만, 대시보드가 `--no-hw`로 띄우므로 쓰이지 않는다. 아두이노 스케치는 `tools/hardware/signal_to_python/signal_to_python.ino`이다.
-- **마이크와 스피커.** ReSpeaker 4 Mic Array(index 5), 내장 HDA Intel PCH ALC256(index 0)이다. 시각 보조도 스피커 index 0을 쓴다.
-- **로봇 보정값.** `~/stretch_user/`(Hello Robot 제공, git 밖).
-
-## 11.4 건물이 바뀔 때
+## 11.3 건물이 바뀔 때
 
 건물이 바뀌면 지도, 호실 좌표, 엘리베이터 좌표, 버튼 높이 표를 모두 다시 만든다. 아래 순서로 한다.
 
-### 11.4.1 지도 찍기(SLAM)
+### 11.3.1 지도 찍기(SLAM)
 
 로봇에서 직접 한다. 드라이버, 라이다, SLAM, RViz를 띄우고 게임패드로 천천히 몰며 찍은 뒤 저장한다.
 
@@ -907,7 +904,7 @@ ros2 service call /slam_toolbox/serialize_map slam_toolbox/srv/SerializePoseGrap
 - **뒤따르는 사람이 벽으로 찍히면** `laser_filters`로 뒤 ±60°를 자른다(`config/mapping/laser_rear_cut.yaml`, 스캔 토픽 `/scan_rear_cut`). `replace_with_nan: true`가 필수이다. 라이다 0°가 로봇 뒤쪽이다(base_link→laser 180°).
 - **기존 지도는 이어 찍을 수 없다.** 포즈그래프가 저장돼 있지 않기 때문이다. 지금 방법은 새로 찍은 뒤 이미지로 정합하는 것이다.
 
-### 11.4.2 LIMO로 찍기(1~4층에 쓴 방법)
+### 11.3.2 LIMO로 찍기(1~4층에 쓴 방법)
 
 1~4층은 빌린 LIMO 로봇(ROS 1)으로 찍었다. 차번호 9313, 상자번호 2715이고, 사용자는 `wego`이다. 바탕화면 아이콘은 `~/limo_start_shortcut/bashes/`의 스크립트를 실행한다.
 
@@ -921,7 +918,7 @@ rosrun map_server map_saver -f "$(xdg-user-dir DESKTOP)/floor3_map"
 
 4. 저장된 yaml의 `image:`는 절대경로이다. 저장소에 넣을 때 `image: floorN.pgm`으로 고친다.
 
-### 11.4.3 정렬과 편집
+### 11.3.3 정렬과 편집
 
 LIMO 지도는 층마다 원점과 방향이 다르고 일부가 비어 있다. 5층 지도를 기준으로 채우고 5층 좌표계로 옮긴다. 도구는 `tools/map_align/`이다.
 
@@ -930,7 +927,7 @@ LIMO 지도는 층마다 원점과 방향이 다르고 일부가 비어 있다. 
 3. **검사.** 값이 0/205/254뿐인지, 문 앞과 캐빈이 이어지는지 확인한다. 253이나 255로 칠한 칸은 254로 정리한다. map_server는 89 이하를 벽, 205 초과를 길, 나머지를 모름으로 읽는다.
 4. **5층 좌표계로 옮기기.** 다음 명령으로 옮긴다: `reproject_to_floor5.py --src floorN.yaml --affine transforms_20261111.json --floor floorN`.
 
-### 11.4.4 호실 좌표
+### 11.3.4 호실 좌표
 
 도구는 `tools/floor_points/`이고, 원리와 주의는 그 폴더 README에 있다.
 
@@ -941,7 +938,7 @@ LIMO 지도는 층마다 원점과 방향이 다르고 일부가 비어 있다. 
 
 2026년 11월 11일 판의 PDF와 JSON은 `tools/floor_points/data/`에 있다. 다시 반영하면 지금 `location.yaml`과 같다.
 
-### 11.4.5 엘리베이터 쪽
+### 11.3.5 엘리베이터 쪽
 
 엘리베이터 관련 값은 다음 파일에 있다.
 
@@ -1175,6 +1172,7 @@ Table: 표 23 열린 결함 상위 10건 | Table 23 Top 10 open defects
 - **#233 (위험).** 엘리베이터 안에서 여정이 취소나 실패로 끝나도 출발 층 '확정'이 풀리지 않는다. 층마다 좌표 구조가 비슷해서, 다음 여정이 틀린 층의 같은 자리에 정확히 도착해 "도착"을 선언할 수 있다. 코드 대신 운영 수칙(14장)으로 막고 있다.
 - **#209.** 화면 정지는 `interface.py`에 `/cancel`을 보내도록 고쳐졌다. 그러나 엘리베이터 앱의 누르기 시퀀스(`_press_sequence`)는 중단 신호를 보지 않는다. 이 구간의 `/step_stop`은 `stopped_press=False`와 사유를 돌려준다(11월 18일부터).
 - **#173.** 엘리베이터 구간 이동 중 오도메트리가 없으면 시간으로 움직이고, 명령값을 간 거리로 기록한다.
+- **#156 (⑥ 하차).** 하차 후진 중 뒤쪽 좁은 섹터의 라이다 값이 1.5 m 내내 고정값으로 나왔다. 로봇 자기 몸에 반사된 것으로 추정하며 아직 고치지 않았다. ⑥은 사용자를 태운 채 후진하는 유일한 구간이므로, 이 구간에서는 뒤쪽 라이다를 믿지 말고 사람이 뒤를 본다.
 - **#168, #170.** 9.1절의 Nav2 보호 문제이다. 고치기 전에 로봇에 체크아웃된 포크가 GitHub 브랜치와 같은지 먼저 확인한다.
 - **그 밖.** #4 노드 이름 충돌, #8 GPT 응답 대기 최대 35초(그동안 버튼도 안 먹음), #10 저전압 경고와 중단 없음(11월 5일 여정 중 전원이 끊김), #13 버튼 2 음성이 열린 마이크로 들어감, #48 `pkill` 이름 매칭과 `/killall_robot`에 여정 게이트 없음.
 
@@ -1345,7 +1343,7 @@ Table: 표 29 쓰지 않는 코드 | Table 29 Unused code
 
 [1] S. Cai, N. Janaka, A. Ram, J. Shehan, Y. Wan, K. Hara et al., "Navigation beyond Wayfinding: Robots Collaborating with Visually Impaired Users for Environmental Interactions," Proc. ACM/IEEE Int. Conf. Human-Robot Interaction (HRI), pp. 1201-1210, 2026. DOI: 10.1145/3757279.3785576
 
-[2] H. Takagi, K. Naito, D. Sato et al., "Field Trials of Autonomous Navigation Robot for Visually Impaired People," Extended Abstracts of the CHI Conf. Human Factors in Computing Systems (CHI EA), 2025. DOI: 10.1145/3706599.3706663
+[2] H. Takagi, K. Naito, D. Sato et al., "Field Trials of Autonomous Navigation Robot for Visually Impaired People," Extended Abstracts of the CHI Conf. Human Factors in Computing Systems (CHI EA), pp. 1-8, 2025. DOI: 10.1145/3706599.3706663
 
 [3] I. Ozdamar, D. Sirintuna, P. Balatti, L. Fortini, Y. Cho, F. J. Ruiz-Ruiz, M. Leonori, A. Ajoudani, "Robot-assisted navigation with adaptive impedance and path planning for visually occluded users," The International Journal of Robotics Research, 2026. DOI: 10.1177/02783649261433609
 
@@ -1353,9 +1351,9 @@ Table: 표 29 쓰지 않는 코드 | Table 29 Unused code
 
 [5] P. R. Schulze, S. Müller, T. Müller, H.-M. Gross, "On realizing autonomous transport services in multi story buildings with doors and elevators," Frontiers in Robotics and AI, Vol. 12, Art. 1546894, 2025. DOI: 10.3389/frobt.2025.1546894
 
-[6] H. Hwang, S. Yang, J. S. Monon, N. A. Giudice, S. I. Lee, J. Biswas, D. Kim, "GuideNav: User-Informed Development of a Vision-Only Robotic Navigation Assistant for Blind Travelers," Proc. ACM/IEEE Int. Conf. Human-Robot Interaction (HRI), 2026. arXiv: 2512.06147
+[6] H. Hwang, S. Yang, J. S. Monon, N. A. Giudice, S. I. Lee, J. Biswas, D. Kim, "GuideNav: User-Informed Development of a Vision-Only Robotic Navigation Assistant for Blind Travelers," Proc. ACM/IEEE Int. Conf. Human-Robot Interaction (HRI), pp. 1129-1139, 2026. DOI: 10.1145/3757279.3785625
 
-[7] R. Hata, M. Kuribayashi, A. Wang, H. Takagi, C. Asakawa, "How Does Delegation in Social Interaction Evolve Over Time? Navigation with a Robot for Blind People," Proc. CHI Conf. Human Factors in Computing Systems (CHI), 2026. DOI: 10.1145/3772318.3791439
+[7] R. Hata, M. Kuribayashi, A. Wang, H. Takagi, C. Asakawa, "How Does Delegation in Social Interaction Evolve Over Time? Navigation with a Robot for Blind People," Proc. CHI Conf. Human Factors in Computing Systems (CHI), pp. 1-17, 2026. DOI: 10.1145/3772318.3791439
 
 [8] C. Yu, Z. Wang, A. Xiao, L. Li, D. Hsu, "CANINE: Coaching Visually Impaired Users for Interactive Navigation with a Robot Guide Dog," Robotics: Science and Systems (RSS), 2026. DOI: 10.15607/RSS.2026.XXII.114
 
@@ -1367,12 +1365,12 @@ Table: 표 29 쓰지 않는 코드 | Table 29 Unused code
 
 [12] D. Zhu, Z. Min, T. Zhou, T. Li, M. Q.-H. Meng, "An Autonomous Eye-in-Hand Robotic System for Elevator Button Operation Based on Deep Recognition Network," IEEE Transactions on Instrumentation and Measurement, Vol. 70, Art. 2504113, 2021. DOI: 10.1109/TIM.2020.3043118
 
-[13] D. Zhu, Y. Fang, Z. Min, D. Ho, M. Q.-H. Meng, "OCR-RCNN: An Accurate and Efficient Framework for Elevator Button Recognition," IEEE Transactions on Industrial Electronics, Vol. 69, No. 1, 2022. DOI: 10.1109/TIE.2021.3050357
+[13] D. Zhu, Y. Fang, Z. Min, D. Ho, M. Q.-H. Meng, "OCR-RCNN: An Accurate and Efficient Framework for Elevator Button Recognition," IEEE Transactions on Industrial Electronics, Vol. 69, No. 1, pp. 582-591, 2022. DOI: 10.1109/TIE.2021.3050357
 
 [14] C. C. Kemp, A. Edsinger, H. M. Clever, B. Matulevich, "The Design of Stretch: A Compact, Lightweight Mobile Manipulator for Indoor Human Environments," Proc. IEEE Int. Conf. Robotics and Automation (ICRA), pp. 3150-3157, 2022. DOI: 10.1109/ICRA46639.2022.9811922
 
-[15] S. Macenski, F. Martín, R. White, J. Ginés Clavero, "The Marathon 2: A Navigation System," Proc. IEEE/RSJ Int. Conf. Intelligent Robots and Systems (IROS), 2020. DOI: 10.1109/IROS45743.2020.9341207
+[15] S. Macenski, F. Martín, R. White, J. Ginés Clavero, "The Marathon 2: A Navigation System," Proc. IEEE/RSJ Int. Conf. Intelligent Robots and Systems (IROS), pp. 2718-2725, 2020. DOI: 10.1109/IROS45743.2020.9341207
 
-[16] Y. Zhang, P. Sun, Y. Jiang et al., "ByteTrack: Multi-Object Tracking by Associating Every Detection Box," Proc. European Conf. Computer Vision (ECCV), 2022. arXiv: 2110.06864
+[16] Y. Zhang, P. Sun, Y. Jiang et al., "ByteTrack: Multi-Object Tracking by Associating Every Detection Box," Proc. European Conf. Computer Vision (ECCV), pp. 1-21, 2022. DOI: 10.1007/978-3-031-20047-2_1
 
 [17] G. Jocher, A. Chaurasia, J. Qiu, "Ultralytics YOLOv8," 2023. https://github.com/ultralytics/ultralytics
