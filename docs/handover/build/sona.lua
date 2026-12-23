@@ -577,7 +577,9 @@ local function table_latex(tbl, region, mark)
   local H = table.concat(headtex, '\n')
   local B = table.concat(bodytex, '\n')
   local t = {}
-  if region == 'two' or region == 'wide' then
+  -- 1단 영역의 짧은 표(본문 6행 이하)는 쪽에서 나누지 않는다: 캡션과 첫 행만 쪽 끝에 남는 일을 막는다
+  local short_one = (region ~= 'two' and region ~= 'wide') and #body <= 6
+  if region == 'two' or region == 'wide' or short_one then
     if as_float then
       table.insert(t, '\\begin{table*}[t]\n\\centering')
       if mark then table.insert(t, mark) end
