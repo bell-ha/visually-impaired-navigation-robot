@@ -145,6 +145,9 @@
 % ---------------------------------------------------------------- 2단 ↔ 1단
 \newcommand\sonabegintwocol{\par\addvspace{10pt}\begin{multicols}{2}\raggedcolumns}
 \newcommand\sonaendtwocol{\end{multicols}\par}
+% 장 끝 구간: 균형 없이 왼쪽 단부터 채움
+\newcommand\sonabegintwocolU{\par\addvspace{10pt}\begin{multicols*}{2}\raggedcolumns}
+\newcommand\sonaendtwocolU{\end{multicols*}\par}
 % 장 시작 쪽 번호를 로그에 기록(build.sh 가 읽어 출력). 레벨 1 제목 글 안에 sona.lua 가 넣는다.
 \protected\def\sonachaptermark#1{\write-1{SONA-CHAPTER \thepage\space\unexpanded{#1}}}
 
@@ -212,7 +215,7 @@ Elevator Riding for Blind Users}
   {}
   {}
 
-\sonabegintwocol
+\sonabegintwocolU
 
 \section{\texorpdfstring{\texorpdfstring{\sonachaptermark{1. 개요}}{}1.
 개요}{1. 개요}}
@@ -290,8 +293,10 @@ Norm-Aware Indoor Navigation Assistant)를 구현했다. 기여는 세 가지이
 문제)을 먼저 읽는다. Stretch 3가 처음이면 10장(로봇과 ROS 2 기초)부터,
 아니면 11장부터 순서대로 로봇을 띄운다.
 
-\sonaendtwocol
+\sonaendtwocolU
+
 \clearpage
+
 \sonabegintwocol
 
 \section{\texorpdfstring{\texorpdfstring{\sonachaptermark{2. 관련 연구}}{}2.
@@ -330,7 +335,7 @@ Norm-Aware Indoor Navigation Assistant)를 구현했다. 기여는 세 가지이
 \sonacaption{그림 1 선행 연구의 구도}{Fig. 1 Positioning of prior work}
 \end{sonafigure}
 
-\sonabegintwocol
+\sonabegintwocolU
 
 엘리베이터 버튼 조작 자체는 일반 이동 로봇 분야에서 따로 연구되어 왔다.
 Klingbeil 등{[}11{]}은 처음 보는 버튼 패널을 인식하고 누르는 방법을
@@ -361,11 +366,13 @@ CoEgoGuide & arXiv {[}10{]}, 심사 전 & 사용자 시점 데이터, 오프라�
 \end{tabular}
 \end{sonatable}
 
-2026년 12월 17일 기준으로 시각장애인 안내, 로봇 팔의 버튼 누르기,
-엘리베이터 탑승을 함께 다룬 연구는 확인되지 않았다.
+시각장애인 안내, 로봇 팔의 버튼 누르기, 엘리베이터 탑승을 함께 다룬
+연구는 2026년 12월까지 없다.
 
-\sonaendtwocol
+\sonaendtwocolU
+
 \clearpage
+
 \sonabegintwocol
 
 \section{\texorpdfstring{\texorpdfstring{\sonachaptermark{3. 요구사항}}{}3.
@@ -455,11 +462,13 @@ N5 & 운영자 확인과 개입 & 관제 대시보드, 여정 블랙박스 \\
 \sonacaption{그림 2 해석과 실행 사이의 신뢰 경계}{Fig. 2 Trust boundary between interpretation and execution}
 \end{sonafigure}
 
-\sonabegintwocol
+\sonabegintwocolU
 
-\sonaendtwocol
+\sonaendtwocolU
+
 \clearpage
-\sonabegintwocol
+
+\sonabegintwocolU
 
 \section{\texorpdfstring{\texorpdfstring{\sonachaptermark{4. 하드웨어}}{}4.
 하드웨어}{4. 하드웨어}}
@@ -622,8 +631,10 @@ fps)으로 둔다. 지원하지 않는 6 fps를 요구했을 때 기동 성공 �
   남는 유령 참가자를 막기 위해서이다.
 \end{itemize}
 
-\sonaendtwocol
+\sonaendtwocolU
+
 \clearpage
+
 \sonabegintwocol
 
 \section{\texorpdfstring{\texorpdfstring{\sonachaptermark{5. 소프트웨어 구조}}{}5.
@@ -813,10 +824,12 @@ GPT가 만든 자유 문장은 말하지 않는다. 로봇이 하는 말은 고�
 \sonacaption{그림 6 사용자 사용 흐름}{Fig. 6 Interaction sequence from request to arrival}
 \end{sonafigure}
 
-\sonabegintwocol
+\sonabegintwocolU
 
-\sonaendtwocol
+\sonaendtwocolU
+
 \clearpage
+
 \sonabegintwocol
 
 \section{\texorpdfstring{\texorpdfstring{\sonachaptermark{6. 주행}}{}6.
@@ -961,7 +974,7 @@ m 앞에 경유지 \(\mathbf{w}_{\mathrm{comp}}\)를 둔다. \(\mathbf{p}_r\)은
 \sonacaption{그림 9 5층 좌표계로 옮긴 층별 지도와 호실}{Fig. 9 Floor maps in the floor-5 frame with registered rooms}
 \end{sonafigure}
 
-\sonabegintwocol
+\sonabegintwocolU
 
 \textbf{호실 좌표 찍기.} 로봇을 끌고 다니지 않고 지도 위에서 찍었다.
 
@@ -981,8 +994,10 @@ m 앞에 경유지 \(\mathbf{w}_{\mathrm{comp}}\)를 둔다. \(\mathbf{p}_r\)은
 111곳이다(그림 9). 지도 전환은 런치를 재시작하지 않고 지도 서버 서비스로
 한다.
 
-\sonaendtwocol
+\sonaendtwocolU
+
 \clearpage
+
 \sonabegintwocol
 
 \section{\texorpdfstring{\texorpdfstring{\sonachaptermark{7. 엘리베이터 자율 탑승}}{}7.
@@ -1127,7 +1142,7 @@ m 앞에 경유지 \(\mathbf{w}_{\mathrm{comp}}\)를 둔다. \(\mathbf{p}_r\)은
 \sonacaption{그림 12 버튼 높이 표를 만드는 과정과 VLM이 고른 버튼}{Fig. 12 Pipeline for the button height table with VLM-labeled buttons}
 \end{sonafigure}
 
-\sonabegintwocol
+\sonabegintwocolU
 
 검증 결과는 다음과 같다.
 
@@ -1207,8 +1222,10 @@ GPU가 없고 VLM은 클라우드 호출이라 주행 중에는 쓰지 않는다
 출발 층은 운영자가 대시보드에서 골라야 한다. 고르지 않으면 엘리베이터
 여정이 거부된다.
 
-\sonaendtwocol
+\sonaendtwocolU
+
 \clearpage
+
 \sonabegintwocol
 
 \section{\texorpdfstring{\texorpdfstring{\sonachaptermark{8. 결과}}{}8.
@@ -1301,7 +1318,7 @@ GPU가 없고 VLM은 클라우드 호출이라 주행 중에는 쓰지 않는다
 change after fixing}
 \end{sonafigure}
 
-\sonabegintwocol
+\sonabegintwocolU
 
 \subsection{8.3 자동 여정 62회}
 
@@ -1366,9 +1383,11 @@ change after fixing}
   당김에 의한 정지와 여정 취소는 11월 18일 확인했다.
 \end{itemize}
 
-\sonaendtwocol
+\sonaendtwocolU
+
 \clearpage
-\sonabegintwocol
+
+\sonabegintwocolU
 
 \section{\texorpdfstring{\texorpdfstring{\sonachaptermark{9. 한계와 향후 과제}}{}9.
 한계와 향후 과제}{9. 한계와 향후 과제}}
@@ -1450,7 +1469,7 @@ change after fixing}
   팔을 쓰려면 베이스 안전 가드를 스스로 꺼야 한다.
 \end{itemize}
 
-\sonaendtwocol
+\sonaendtwocolU
 
 \clearpage
 
