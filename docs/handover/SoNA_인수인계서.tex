@@ -1317,8 +1317,7 @@ Stretch 3를 처음 다룬다면 이 프로젝트 코드보다 로봇을 먼저 
 권한다. 이 장은 명령이 모터까지 가는 계층, 전원과 홈, 드라이버 모드를
 다룬 뒤(10.1\textasciitilde10.3절), 이 프로젝트가 쓰는 ROS 2 인터페이스,
 작업 공간, 상태 확인법, 흔한 함정으로
-넘어간다(10.4\textasciitilde10.7절). 주차별 학습 계획과 공식 문서 링크는
-10.8절에 있다.
+넘어간다(10.4\textasciitilde10.7절). 공식 문서 링크는 10.8절에 있다.
 
 \subsection{10.1 로봇의 계층 구조}
 
@@ -1724,36 +1723,9 @@ Nav2 & \sonatablecode{success: True} & 런치 로그에서 Nav2 기동 실패를
   전원을 끈 뒤 메인 전원을 30초 끊어야 한다.
 \end{enumerate}
 
-\subsection{10.8 배우는 순서}
+\subsection{10.8 참고 링크}
 
-코드부터 열면 어느 계층의 일인지 가려내기 어려우므로 하위 계층부터
-익힌다. 1\textasciitilde2주차에는 이 프로젝트의 런치와 대시보드를 쓰지
-않는다.
-
-\begin{itemize}
-\tightlist
-\item
-  \textbf{1주차 로봇과 안전.} 공식 Getting Started와 하드웨어 안내서,
-  10.2절 명령. 런스톱 누르고 풀기는 팔을 내린 채 연습하고,
-  \sonatablecode{\textasciitilde{}/\allowbreak{}stretch\_\penalty300{}user/\allowbreak{}}를
-  백업한다.
-\item
-  \textbf{2주차 ROS 2와 드라이버.} ROS 2 튜토리얼(목차의 Getting
-  Started부터 Follow Joint Trajectory까지). 드라이버를
-  \sonatablecode{mode:=\penalty300{}navigation}으로 실행해 키보드로
-  조종하고, position 모드에서 주행이 거부되는 것을 확인한다. 팔에는 작은
-  궤적만 보낸다.
-\item
-  \textbf{3주차 센서와 Nav2.} 튜토리얼의 Sensors, Tf2, Nav Stack. 이
-  프로젝트 런치를 실행해 RViz에서 2D Pose Estimate와 목표 지정을 하고
-  10.6절 명령으로 토픽을 확인한다.
-\item
-  \textbf{4주차 이 프로젝트.} 5·6·12·14장을 읽고 포크 README와
-  \sonatablecode{nav2\_\penalty300{}params\_\penalty300{}human.yaml}을
-  비교한 뒤, 같은 층 주행부터 한다.
-\end{itemize}
-
-참고 링크(2026년 12월 확인). Stretch 3 문서는
+2026년 12월에 확인한 링크이다. Stretch 3 문서는
 \sonatablecode{docs-arch.hello-robot.com/\allowbreak{}0.3/\allowbreak{}}로
 옮겨졌으니(\sonatablecode{docs.hello-robot.com}은 Stretch 4), 옛 링크가
 열리지 않으면 앞부분만 바꾼다. 문서:

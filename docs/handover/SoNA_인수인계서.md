@@ -464,7 +464,7 @@ Table: 표 11 향후 검증 계획 | Table 11 Planned evaluation {.wide place=he
 
 # 10. Hello Robot Stretch 3와 ROS 2 기초
 
-Stretch 3를 처음 다룬다면 이 프로젝트 코드보다 로봇을 먼저 익히기를 권한다. 이 장은 명령이 모터까지 가는 계층, 전원과 홈, 드라이버 모드를 다룬 뒤(10.1~10.3절), 이 프로젝트가 쓰는 ROS 2 인터페이스, 작업 공간, 상태 확인법, 흔한 함정으로 넘어간다(10.4~10.7절). 주차별 학습 계획과 공식 문서 링크는 10.8절에 있다.
+Stretch 3를 처음 다룬다면 이 프로젝트 코드보다 로봇을 먼저 익히기를 권한다. 이 장은 명령이 모터까지 가는 계층, 전원과 홈, 드라이버 모드를 다룬 뒤(10.1~10.3절), 이 프로젝트가 쓰는 ROS 2 인터페이스, 작업 공간, 상태 확인법, 흔한 함정으로 넘어간다(10.4~10.7절). 공식 문서 링크는 10.8절에 있다.
 
 ## 10.1 로봇의 계층 구조
 
@@ -659,16 +659,9 @@ Table: 표 16 상태를 읽는 법 | Table 16 Reading robot state {widths="18,38
 6. **그리퍼 카메라가 기동되기도 하고 기동되지 않기도 한다.** D405가 지원하지 않는 6 fps를 요구했기 때문이다. 프로파일을 지정하지 않고 기본값(848×480, 10 fps)에 맡긴다(DECISIONS #9). D405는 USB2 허브에 연결되어 있어 대역폭 여유도 적다.
 7. **카메라가 USB 목록에서 사라졌다.** 재부팅으로는 안 돌아오고, 전원을 끈 뒤 메인 전원을 30초 끊어야 한다.
 
-## 10.8 배우는 순서
+## 10.8 참고 링크
 
-코드부터 열면 어느 계층의 일인지 가려내기 어려우므로 하위 계층부터 익힌다. 1~2주차에는 이 프로젝트의 런치와 대시보드를 쓰지 않는다.
-
-- **1주차 로봇과 안전.** 공식 Getting Started와 하드웨어 안내서, 10.2절 명령. 런스톱 누르고 풀기는 팔을 내린 채 연습하고, `~/stretch_user/`를 백업한다.
-- **2주차 ROS 2와 드라이버.** ROS 2 튜토리얼(목차의 Getting Started부터 Follow Joint Trajectory까지). 드라이버를 `mode:=navigation`으로 실행해 키보드로 조종하고, position 모드에서 주행이 거부되는 것을 확인한다. 팔에는 작은 궤적만 보낸다.
-- **3주차 센서와 Nav2.** 튜토리얼의 Sensors, Tf2, Nav Stack. 이 프로젝트 런치를 실행해 RViz에서 2D Pose Estimate와 목표 지정을 하고 10.6절 명령으로 토픽을 확인한다.
-- **4주차 이 프로젝트.** 5·6·12·14장을 읽고 포크 README와 `nav2_params_human.yaml`을 비교한 뒤, 같은 층 주행부터 한다.
-
-참고 링크(2026년 12월 확인). Stretch 3 문서는 `docs-arch.hello-robot.com/0.3/`로 옮겨졌으니(`docs.hello-robot.com`은 Stretch 4), 옛 링크가 열리지 않으면 앞부분만 바꾼다. 문서: [Getting Started](https://docs-arch.hello-robot.com/0.3/getting_started/hello_robot/) · [하드웨어 안내서](https://docs-arch.hello-robot.com/0.3/hardware/hardware_guide_stretch_3/) · [명령줄 도구](https://docs-arch.hello-robot.com/0.3/developing/cli/) · [소프트웨어 업데이트](https://docs-arch.hello-robot.com/0.3/software/updating_software/) · [ROS 작업 공간 교체](https://docs-arch.hello-robot.com/0.3/installation/ros_workspace/) · [ROS 2 튜토리얼 목차](https://docs-arch.hello-robot.com/0.3/ros2/getting_started/) · [Robot Driver](https://docs-arch.hello-robot.com/0.3/ros2/robot_drivers/). 저장소: [업스트림 stretch_ros2](https://github.com/hello-robot/stretch_ros2)(브랜치 `humble`) · [이 프로젝트의 포크](https://github.com/bell-ha/stretch_ros2/tree/bell-ha/human-nav).
+2026년 12월에 확인한 링크이다. Stretch 3 문서는 `docs-arch.hello-robot.com/0.3/`로 옮겨졌으니(`docs.hello-robot.com`은 Stretch 4), 옛 링크가 열리지 않으면 앞부분만 바꾼다. 문서: [Getting Started](https://docs-arch.hello-robot.com/0.3/getting_started/hello_robot/) · [하드웨어 안내서](https://docs-arch.hello-robot.com/0.3/hardware/hardware_guide_stretch_3/) · [명령줄 도구](https://docs-arch.hello-robot.com/0.3/developing/cli/) · [소프트웨어 업데이트](https://docs-arch.hello-robot.com/0.3/software/updating_software/) · [ROS 작업 공간 교체](https://docs-arch.hello-robot.com/0.3/installation/ros_workspace/) · [ROS 2 튜토리얼 목차](https://docs-arch.hello-robot.com/0.3/ros2/getting_started/) · [Robot Driver](https://docs-arch.hello-robot.com/0.3/ros2/robot_drivers/). 저장소: [업스트림 stretch_ros2](https://github.com/hello-robot/stretch_ros2)(브랜치 `humble`) · [이 프로젝트의 포크](https://github.com/bell-ha/stretch_ros2/tree/bell-ha/human-nav).
 
 # 11. 처음 설치
 
