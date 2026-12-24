@@ -341,12 +341,10 @@ Norm-Aware Indoor Navigation Assistant)를 구현했다. 기여는 세 가지이
 
 1\textasciitilde9장은 무엇을 왜 만들었는지와 그 결과이다.
 10\textasciitilde16장은 로봇을 다루는 운영 매뉴얼이고, 부록은 숫자와
-코드 구조를 모았다. 이 시스템을 처음 이어받는다면 14장(하지 말 것)과
-15장(자주 겪는 문제)을 먼저 읽기를 권한다. Stretch 3를 처음 다룬다면
-10장(로봇과 ROS 2 기초)부터 읽는다. 새로 설치한다면 11장부터, 이미
-설치된 로봇이라면 12장(실행과 종료)과 13장(관제 대시보드)을 보며
-대시보드로 기동하면 된다. 이 문서와 코드의 숫자가 다르면 코드가
-기준이다.
+코드 구조를 모았다. 처음 이어받는다면 14장(하지 말 것)과 15장(자주 겪는
+문제)부터 읽는다. Stretch 3가 처음이면 10장(로봇과 ROS 2 기초)부터, 새로
+설치한다면 11장부터, 이미 설치된 로봇이라면 12장(실행과 종료)과
+13장(관제 대시보드)부터 본다.
 
 \sonaendmark{1}
 
@@ -455,8 +453,7 @@ CoEgoGuide & arXiv {[}10{]}, 심사 전 & 사용자 시점 데이터, 오프라�
 \subsection{3.2 기능 요구와 비기능 요구}
 
 요구사항은 인터뷰 결과와 ``사용자는 화면을 볼 수 없다''는 조건에서
-도출했다. 기능 요구(F)는 시스템이 할 일이고, 비기능 요구(N)는 그 일을 할
-때 지켜야 할 조건이다. 표 3은 각 요구와 이를 반영한 설계이다.
+나왔다(표 3).
 
 \begin{sonatable}
 \sonatablecaption{표 3 기능 요구(F)와 비기능 요구(N)}{Table 3 Functional and non-functional requirements}
@@ -534,8 +531,7 @@ Hello Robot Stretch 3(모델명 SE3)이다. 차동 구동 베이스에 세로 �
 \end{tabular}
 \end{sonatable}
 
-GPU가 없다는 점에 주의해야 한다. 버튼 인식, 사람 추적, 주행이 CPU 하나를
-나누어 쓴다.
+GPU가 없어 버튼 인식, 사람 추적, 주행이 CPU 하나를 나누어 쓴다.
 
 \subsection{4.2 손잡이}
 
@@ -719,10 +715,9 @@ MakerWorld에 sweb3791이 올린 G-Clamp deeper(\#504560, CC BY-NC-SA)를
 대시보드의 생존 신호(하트비트)가 끊기면 앱은 스스로 라이다 가드를 다시
 켜고 정지한다.
 
-\textbf{프로세스를 나눈 이유.} 프로세스를 하나로 합치지 않은 것은
-의도이다. 버튼 인식 OCR은 CPU를 크게 쓰고, 진단 기록은 진단 대상과 함께
-종료되면 안 되며, 응답하지 않는 앱은 OS 수준에서 강제로 종료할 수 있어야
-하기 때문이다.
+\textbf{프로세스를 나눈 이유.} 버튼 인식 OCR은 CPU를 크게 쓰고, 진단
+기록은 진단 대상과 함께 종료되면 안 되며, 응답하지 않는 앱은 OS 수준에서
+강제로 종료할 수 있어야 하기 때문이다.
 
 \subsection{5.2 상태 기계}
 
@@ -1313,17 +1308,13 @@ change after fixing}
 Hello Robot Stretch 3와 ROS 2
 기초}{10. Hello Robot Stretch 3와 ROS 2 기초}}
 
-Stretch 3를 처음 다룬다면 이 프로젝트 코드보다 로봇을 먼저 익히기를
-권한다. 이 장은 명령이 모터까지 가는 계층, 전원과 홈, 드라이버 모드를
-다룬 뒤(10.1\textasciitilde10.3절), 이 프로젝트가 쓰는 ROS 2 인터페이스,
-작업 공간, 상태 확인법, 흔한 함정으로
-넘어간다(10.4\textasciitilde10.7절). 공식 문서 링크는 10.8절에 있다.
+Stretch 3를 처음 다룬다면 이 프로젝트 코드보다 로봇을 먼저 익힌다. 공식
+문서 링크는 10.8절에 있다.
 
 \subsection{10.1 로봇의 계층 구조}
 
-로봇을 움직이는 명령은 여러 계층을 거쳐 모터에 닿는다. 문제가 생겼을 때
-어느 계층에서 막혔는지 가려내야 하므로 계층 구조부터 익혀 두는 것이
-좋다(표 12).
+로봇을 움직이는 명령은 여러 계층을 거쳐 모터에 닿는다(표 12). 문제가
+생기면 어느 계층에서 막혔는지부터 가린다.
 
 \begin{sonatable}
 \sonatablecaption{표 12 Stretch 3의 계층}{Table 12 Software layers of Stretch 3}
@@ -1472,8 +1463,6 @@ ROS 2의 프로그램(노드)은 세 가지 방법으로 데이터를 주고받�
   액션: 오래 걸리는 일을 맡기고 진행과 결과를 받는다. 중간에 취소할 수
   있다(목적지 주행, 팔 궤적).
 \end{itemize}
-
-표 14는 이 저장소 코드에서 직접 확인한 것만 적었다.
 
 \begin{sonalongtable}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{0.2747\linewidth}|>{\raggedright\arraybackslash}p{0.1282\linewidth}|>{\raggedright\arraybackslash}p{0.2930\linewidth}|>{\raggedright\arraybackslash}p{0.2198\linewidth}|}
@@ -1662,20 +1651,19 @@ Nav2 & \sonatablecode{success: True} & 런치 로그에서 Nav2 기동 실패를
 이 로봇에서 데몬이 예전 설정을 들고 있어, 정상 동작하는 노드를 ``보이지
 않는다''고 답한 적이 있다. \sonatablecode{ros2 daemon stop}을 한 번 해도
 다음 \sonatablecode{ros2} 명령이 데몬을 다시 실행하므로, 진단할 때는
-항상 \sonatablecode{--no-daemon}을 붙이는 것이 안전하다. 반대로 노드가
-보여도 데이터가 오지 않을 수 있다. 프로세스가 모두 살아 있는데
-\sonatablecode{/scan}과 카메라가 끊긴 적이 있다(FINDINGS \#35). 데이터
-수신 여부는 \sonatablecode{ros2 topic hz}로 확인하는 것이 좋다.
+항상 \sonatablecode{--no-daemon}을 붙인다. 반대로 노드가 보여도 데이터가
+오지 않을 수 있다. 프로세스가 모두 살아 있는데 \sonatablecode{/scan}과
+카메라가 끊긴 적이 있다(FINDINGS \#35). 데이터 수신 여부는
+\sonatablecode{ros2 topic hz}로 확인한다.
 
 드라이버 오류는 런치를 실행한 터미널이나
 \sonatablecode{\textasciitilde{}/\allowbreak{}.ros/\allowbreak{}log/\allowbreak{}}에
-남는다. 바퀴가 돌지 않으면 \sonatablecode{must be in navigation mode}를
-먼저 찾아보기를 권한다.
+남는다. 바퀴가 돌지 않으면
+\sonatablecode{must be in navigation mode}부터 찾는다.
 
 \subsection{10.7 처음 다룰 때 흔한 함정}
 
-항목마다 증상, 원인, 대처 순으로 적었다. 운영 중 증상별 조치는 15.1절에
-있다.
+운영 중 증상별 조치는 15.1절에 있다.
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
@@ -2387,8 +2375,7 @@ python3 elevator_button_press/main.py        # 엘리베이터 앱 :5000 (버튼
 \item
   ``목적지 도착 실패''는 주행 실패와 다르다.
   \sonatablecode{run\_\penalty300{}end.exit\_\penalty300{}cause.kind}와
-  \sonatablecode{ev=\penalty300{}human} 레코드를 먼저 확인하는 것이
-  좋다.
+  \sonatablecode{ev=\penalty300{}human} 레코드를 먼저 본다.
 \item
   한 사건이 jsonl에 두 번(\sonatablecode{step}, \sonatablecode{human}),
   system 로그에 한 번 기록된다. 사건 수는
@@ -2430,8 +2417,7 @@ python3 elevator_button_press/main.py        # 엘리베이터 앱 :5000 (버튼
 대시보드는 그림 20처럼 다섯 영역으로 나뉜다. A는 제목, 자동 모드 배지, ■
 정지이고, B는 준비 상태 바, C는 탭과 그 본문이다. D는 「모드
 전환」·「장소 목록」·「빠른 액션」·「스냅샷」, E는 「기능 설정」부터
-「음성 속도」까지이다. 실행 순서는 12장에 있고, 이 장은 버튼마다 하는
-일과 주의할 점을 모았다(표 21).
+「음성 속도」까지이다. 버튼마다 하는 일과 주의할 점은 표 21과 같다.
 
 \begin{figure}[!htbp]
 \centering
@@ -2607,13 +2593,13 @@ E & 음성 속도 & 0.5\textasciitilde2.0배. 새로고침하면 화면은 1.5�
 
 \subsection{15.2 열린 결함 Top 10}
 
-로봇을 다시 연결했을 때 가장 먼저 고치기를 권하는 목록이다.
+로봇을 다시 연결하면 가장 먼저 고칠 목록이다.
 \sonatablecode{.claude/\allowbreak{}FINDINGS.md}와 2026년 12월 22일 코드
-감사에서 물리 안전과 조용한 실패 위주로 골랐다. 이번 정리에서는 코드로
-고치지 않았다. 파일은
+감사에서 물리 안전과 조용한 실패 위주로 골랐고, 아직 고치지 않았다.
+파일은
 \sonatablecode{src/\allowbreak{}blind\_\penalty300{}nav\_\penalty300{}system/\allowbreak{}blind\_\penalty300{}nav\_\penalty300{}system/\allowbreak{}}
-기준이고, 줄 번호는 12월 22일 코드 기준이다. 고친 뒤에는 각 항목의 실기
-시험으로 확인하기를 권한다.
+기준이고, 줄 번호는 12월 22일 코드 기준이다. 고친 뒤에는 항목별 실기
+시험으로 확인한다.
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
@@ -2835,10 +2821,8 @@ README, \sonatablecode{interface-spec.md}(상태·전이·고정 문구),
 \section{\texorpdfstring{\texorpdfstring{\sonachaptermark{부록 A. 숫자 원장}}{}부록
 A. 숫자 원장}{부록 A. 숫자 원장}}
 
-본문에 없는 세부값을 모았다. 2026년 12월 코드, 커밋, 측정 기록과
-대조했다. 값을 바꿀 때는 코드를 먼저 고친 뒤 이 표를 맞춰야 한다. Nav2
-설정값은 표 6, 로봇 사양 세부는 Hello Robot 공식 하드웨어 안내서(10.8절
-링크)에 있다.
+본문에 없는 세부값이다(2026년 12월 코드 기준). Nav2 설정값은 표 6, 로봇
+사양 세부는 Hello Robot 공식 하드웨어 안내서(10.8절 링크)에 있다.
 
 \begin{sonalongtable}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{0.1912\linewidth}|>{\raggedright\arraybackslash}p{0.7650\linewidth}|}
@@ -2867,8 +2851,7 @@ inflation & cost\_scaling 1.5 \\ \hline
 \section{\texorpdfstring{\texorpdfstring{\sonachaptermark{부록 B. 저장소와 코드 구조}}{}부록
 B. 저장소와 코드 구조}{부록 B. 저장소와 코드 구조}}
 
-코드를 처음 열 때는 이 부록을 참고해 읽을 파일을 고르기를 권한다. 그림
-21은 프로세스와 명령 경로이다(설명은 5.1절).
+그림 21은 프로세스와 명령 경로이다(설명은 5.1절).
 
 \begin{figure}[!htbp]
 \centering
@@ -2928,8 +2911,7 @@ visually-impaired-navigation-robot/
 좌표), \sonatablecode{tools/\allowbreak{}hardware/\allowbreak{}}(손잡이
 시험), \sonatablecode{snapshots/\allowbreak{}}(사진 원자료)이다.
 
-표 27은 저장소에 남아 있지만 여정 코드가 쓰지 않는 것이다. 혼동하지
-않도록 상태를 적었다.
+표 27은 저장소에 남아 있지만 여정 코드가 쓰지 않는 것이다.
 
 \begin{sonatable}
 \sonatablecaption{표 27 쓰지 않는 코드}{Table 27 Unused code}
@@ -2962,7 +2944,7 @@ C. AI 에이전트 분업}{부록 C. AI 에이전트 분업}}
 code-editor, verifier, scribe)로 나누어 개발에 썼다(그림 22). 개발자와
 대화하는 역할은 오케스트레이터뿐이고, advisor는 실행 전 계획을,
 verifier는 실행 후 코드를 비평한다. 방향 결정, 변경 승인, 실기 시험은
-사람이 했고, 커밋에 AI 공동 저자 표기는 넣지 않는다. 정의는
+사람이 했다. 정의는
 \sonatablecode{.claude/\allowbreak{}agents/\allowbreak{}}, 규칙은
 \sonatablecode{.claude/\allowbreak{}CLAUDE.md}에 있다.
 
