@@ -865,8 +865,7 @@ inflation & 국소 0.35{\sonatimes  }m, 전역 0.55{\sonatimes  }m \\ \hline
 
 \[\mathbf{w}_{\mathrm{comp}} = \mathbf{p}_r + 1.5\,\mathbf{b}/\|\mathbf{b}\|\]
 
-동행자 방향의 반영 비율은 \(\theta = 0^\circ\)에서 최대
-40\%(\sonatablecode{COMPANION\_\penalty300{}BLEND =\penalty300{} 0.4})이고,
+동행자 방향의 반영 비율은 \(\theta = 0^\circ\)에서 최대 40\%이고,
 \(\theta \ge 90^\circ\)이면 반영하지 않는다.
 
 \textbf{주의.} 사람 추적은 런치에 포함되어 있지 않아 따로 실행해야 한다.
@@ -947,25 +946,17 @@ PDF에 문 앞을 표시한 뒤 클릭 도구로 좌표와 도착 방향을
 {\sonamincho ③} 대기 & 라이다로 문 열림 판정 & 90초 넘으면 사람 확인 \\ \hline
 {\sonamincho ④} 탑승 & 캐빈 목표 자세(82.1°), 축별 판정 & 여유 거리를 못 재면 정지 \\ \hline
 {\sonamincho ⑤} 층 버튼 & 높이 표 리프트로 누르기, 층 안내 & 점등 판정, 1회 재누르기, 팔 한계면 거부 \\ \hline
-{\sonamincho ⑥} 하차 & 사용자 버튼 뒤 문 앞 좌표로 후진 & 좌표 거부 시 187.5{\sonatimes  }cm 고정 후진 \\ \hline
+{\sonamincho ⑥} 하차 & 사용자 버튼 뒤 문 앞 좌표로 후진 & 좌표가 거부되면 기본 이동량만큼 후진 \\ \hline
 \end{tabular}
 \end{sonatable}
 
 \sonabegintwocolU
 
 \textbf{기본 이동량.} {\sonamincho ②}, {\sonamincho ④},
-{\sonamincho ⑥}의 기본
-이동량(\sonatablecode{SCENE\_\penalty300{}MOVES})은 70.0, +187.5,
--187.5{\sonatimes  }cm이다. {\sonamincho ②}와 {\sonamincho ④}는 로그의
-실측 중앙값({\sonamincho ②} n=9, {\sonamincho ④}
-n=16)이다(\sonatablecode{elevator\_\penalty300{}button\_\penalty300{}press/\allowbreak{}main.py}
-2861{\sonatimes –}2863줄). {\sonamincho ⑥}은 {\sonamincho ④}와 같은 두
-지점 사이를 반대로 가므로 크기를 맞췄다({\sonamincho ⑥} 실측 중앙값
--188.0{\sonatimes  }cm, n=4). 좌표 목표가 없거나 위치를 읽지 못하면 이
-값만큼 움직이고, 좌표 목표가 있을 때도 이 값을 쓴다. 좌표로 계산한
-이동량을 이 값 ±40{\sonatimes  }cm 안으로 제한(클램프)하는 기준이기
-때문이다. \sonatablecode{.claude/\allowbreak{}} 기록에 나오는 185,
-186{\sonatimes  }cm는 2026년 10월 12일 이전 값이다.
+{\sonamincho ⑥}의 기본 이동량은 70, 187.5,
+187.5{\sonatimes  }cm(후진)로, 로그에서 잰 실제 이동의 중앙값이다. 좌표
+목표가 있으면 이 값에서 ±40{\sonatimes  }cm 안으로 이동량을 맞추고, 좌표
+목표가 없거나 위치를 읽지 못하면 이 값만큼 움직인다.
 
 \subsection{7.2 버튼 높이 표}
 
@@ -1025,8 +1016,8 @@ n=16)이다(\sonatablecode{elevator\_\penalty300{}button\_\penalty300{}press/\al
 \item
   1·3·4층은 신형 패널, 2·5층은 구형 패널이라 높이가 다르다.
 \item
-  차내 배치는 \sonatablecode{button\_\penalty300{}layout.json}을 따른다.
-  파일이 없으면 경고 없이 코드의 하드코딩 배치로 대체된다.
+  차내 버튼 배치는 설정 파일을 따른다. 파일이 없으면 경고 없이 코드 안의
+  기본 배치를 쓴다(11.3.5절).
 \end{itemize}
 
 \textbf{사진에서 높이 차를 복원하는 법.} 표는 오프라인에서 한 번
@@ -1089,7 +1080,7 @@ GPU가 없고 VLM은 클라우드 호출이라 주행 중에는 쓰지 않는다
 \item
   그 층 지도로 바꾼다.
 \item
-  지도 서버의 응답(\sonatablecode{ok}, 층 번호)을 확인한다.
+  지도 서버의 응답(성공 여부, 층 번호)을 확인한다.
 \item
   확인한 뒤에야 목적지로 출발한다.
 \end{enumerate}
@@ -2473,8 +2464,7 @@ E & 음성 속도 & 0.5\textasciitilde2.0배. 새로고침하면 화면은 1.5�
 \tightlist
 \item
   \textbf{여정을 엘리베이터 안에서 시작하지 않는다.} 캐빈 안에서
-  시작하면 하차가 좌표를 쓰지 못하고 고정 187.5{\sonatimes  }cm 후진으로
-  대체된다.
+  시작하면 하차가 좌표를 쓰지 못하고 기본 이동량만큼만 후진한다.
 \item
   \textbf{이동 단계({\sonamincho ②} 문 앞, {\sonamincho ④} 탑승,
   {\sonamincho ⑥} 하차)를 중간부터 재개하지 않는다.} 로봇을 단계 사이의
@@ -2709,7 +2699,7 @@ FINDINGS의 상태 칸은 9월 23일 이후 대부분 갱신되지 않았다. 12
 \hline
 \rowcolor{sonahead}{\bfseries 값} & {\bfseries 코드 위치} & {\bfseries 미룬 이유} \\ \hline
 화소-거리 상수 420(광학 실측 325.7) & 이동 계산 & 정렬 루프가 이 값 기준이라 바꾸면 동작이 바뀐다. 여정을 모은 뒤 \\ \hline
-{\sonamincho ⑥} 하차 회전 클램프 22° & \sonatablecode{SCENE\_\penalty300{}CLAMP\_\penalty300{}TURN\_\penalty300{}DEG\_\penalty300{}BY\_\penalty300{}SCENE} & 좌표 하차가 거부되면 187.5{\sonatimes  }cm 고정 후진으로 대체. 여정을 더 모은 뒤 \\ \hline
+{\sonamincho ⑥} 하차 회전 클램프 22° & \sonatablecode{SCENE\_\penalty300{}CLAMP\_\penalty300{}TURN\_\penalty300{}DEG\_\penalty300{}BY\_\penalty300{}SCENE} & 좌표 하차가 거부되면 기본 이동량만큼 후진한다. 여정을 더 모은 뒤 \\ \hline
 반복 예산 4회 & \sonatablecode{SCENE\_\penalty300{}MAX\_\penalty300{}ITERS}(공용 루프) & 6으로 올리는 안을 미룸 \\ \hline
 승강장 높이 데드밴드 3{\sonatimes  }mm & \sonatablecode{LIFT\_\penalty300{}HALL\_\penalty300{}DEADBAND\_\penalty300{}M} & 근거 주석의 ``σ 0.8{\sonatimes  }mm''는 표준오차이고 실제 표본σ는 약 1.8{\sonatimes  }mm. 값은 유지 \\ \hline
 1층 ▲ 0.830, 3·4층 승강장 & 높이 표(\sonatablecode{LIFT\_\penalty300{}HALL\_\penalty300{}BY\_\penalty300{}FLOOR}) & 실기로 누른 적 없음. 4층 ▲를 0.855로 한 번 눌러 보는 것이 첫 확인 \\ \hline
@@ -2830,6 +2820,8 @@ A. 숫자 원장}{부록 A. 숫자 원장}}
 당김 디바운스 & 0.25{\sonatimes  }s \\ \hline
 footprint 좌표 & \sonatablecode{[[0.175,\allowbreak{}-0.175],\allowbreak{}[0.175,\allowbreak{}0.475],\allowbreak{}[-0.9,\allowbreak{}0.475],\allowbreak{}[-0.9,\allowbreak{}-0.175]]} \\ \hline
 inflation & cost\_scaling 1.5 \\ \hline
+기본 이동량 & \sonatablecode{SCENE\_\penalty300{}MOVES}(\sonatablecode{elevator\_\penalty300{}button\_\penalty300{}press/\allowbreak{}main.py}) {\sonamincho ②} 70.0 · {\sonamincho ④} +187.5 · {\sonamincho ⑥} {\sonatimes −}187.5{\sonatimes  }cm. 실측 중앙값 {\sonamincho ②} n=9, {\sonamincho ④} n=16, {\sonamincho ⑥} {\sonatimes −}188.0{\sonatimes  }cm(n=4). 2026년 10월 12일 전에는 185, 186{\sonatimes  }cm \\ \hline
+동행자 반영 비율 & \sonatablecode{COMPANION\_\penalty300{}BLEND} 0.4(\sonatablecode{navigation\_\penalty300{}modifier.py}) \\ \hline
 캐빈 문 폭 & 0.80{\sonatimes  }m \\ \hline
 엘리베이터 좌표 & 문 앞 (-48.228, 5.224), 캐빈 (-47.819, 7.057): 5층 좌표계, 다섯 층 공용 \\ \hline
 재누르기 & {\sonamincho ①}{\sonamincho ⑤} 같은 자리 1회(\sonatablecode{\_\penalty300{}press\_\penalty300{}done\_\penalty300{}or\_\penalty300{}confirm}, \sonatablecode{main.py} 3676줄, 호출 5140·5326줄, \sonatablecode{6941371}) \\ \hline
