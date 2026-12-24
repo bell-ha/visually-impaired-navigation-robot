@@ -213,7 +213,7 @@ GPT는 말을 의도로 바꾸는 데까지만 사용합니다.
 
 로봇(Stretch SE3) 위에서 도는 시스템입니다. colcon 패키지가 아니라 `python3` 로 직접 실행합니다.
 
-- **처음 읽을 문서** — [인수인계서 (PDF)](docs/handover/SoNA_인수인계서.pdf) · [Word](docs/handover/SoNA_인수인계서.docx). 14장(하지 말 것)과 15장(자주 겪는 문제)을 먼저 읽는다
+- **처음 읽을 문서** — [인수인계서 (PDF)](docs/handover/SoNA_인수인계서.pdf) · [Word](docs/handover/SoNA_인수인계서.docx). 14장(안전 수칙)과 15장(자주 겪는 문제)을 먼저 읽는다
 - **Stretch 3가 처음이면** — 인수인계서 10장(Hello Robot Stretch 3와 ROS 2 기초)
 - **처음 설치** — 리포에 없는 것(Nav2 설정 포크 · 시스템 설정 · 모델 · API 키)까지 인수인계서 11장
 - **명령 전문 · 종료 순서** — 인수인계서 12장
@@ -267,7 +267,7 @@ cd src/blind_nav_system/blind_nav_system/people_tracker && ./run.sh
 
 | | |
 |---|---|
-| [**인수인계서** (PDF)](docs/handover/SoNA_인수인계서.pdf) · [Word](docs/handover/SoNA_인수인계서.docx) | **이어받는 사람은 여기부터** — 설계와 결과(1~9장), Stretch 3·ROS 2 기초(10장), 설치·실행·대시보드·하지 말 것·문제 해결·자료 위치(11~16장), 숫자 원장·코드 구조·설계 결정·개발 연표(부록) |
+| [**인수인계서** (PDF)](docs/handover/SoNA_인수인계서.pdf) · [Word](docs/handover/SoNA_인수인계서.docx) | **이어받는 사람은 여기부터** — 설계와 결과(1~9장), Stretch 3·ROS 2 기초(10장), 설치·실행·대시보드·안전 수칙·문제 해결·자료 위치(11~16장), 숫자 원장·코드 구조·AI 에이전트 분업(부록) |
 | [인수인계서 원본](docs/handover/SoNA_인수인계서.md) | 고칠 때는 이 파일만 고친다. 빌드: `cd docs/handover && ./build/build.sh` (규칙은 `docs/handover/build/`) |
 | [기능 명세 (v3)](src/blind_nav_system/blind_nav_system/interface-spec.md) | 상태 4개 · 전이 규칙 · 고정 TTS 문구 |
 | [결함 카탈로그 (FINDINGS)](.claude/FINDINGS.md) | 246건 · 확증/정황 구분 |
