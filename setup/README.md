@@ -17,4 +17,4 @@ cat bashrc.snippet >> ~/.bashrc
 cp ../src/blind_nav_system/rviz/robot_view.rviz ~/
 ```
 
-전체 설치 순서와 그 밖의 준비물(Nav2 포크 · ffmpeg · Vosk 한국어 모델 · OCR-RCNN 모델 · API 키)은 통합 인수인계서 [docs/handover/SoNA_인수인계서.md](../docs/handover/SoNA_인수인계서.md)의 '처음 설치' 장(저장소 밖 준비물).
+전체 설치 순서와 그 밖의 준비물(Nav2 포크 · ffmpeg · Vosk 한국어 모델 · OCR-RCNN 모델 · API 키)은 통합 인수인계서 [docs/handover/SoNA_인수인계서.pdf](../docs/handover/SoNA_인수인계서.pdf)의 '처음 설치' 장(저장소 밖 준비물).

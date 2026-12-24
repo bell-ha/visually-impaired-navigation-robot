@@ -4,6 +4,7 @@ title-en: "SoNA: A Social Norm-Aware Indoor Navigation Assistant with Autonomous
 author: "이종하"
 affiliation: "단국대학교"
 date: "2026. 12."
+repository: "https://github.com/bell-ha/visually-impaired-navigation-robot"
 abstract-ko: |
   이 문서는 Hello Robot Stretch 3를 기반으로 구현한 시각장애인 안내 로봇 SoNA의 기술 보고서이자 인수인계서이다. 사용자가 손잡이를 잡고 뒤따르면, 로봇은 음성으로 받은 목적지까지 엘리베이터를 스스로 타고 안내한다. 엘리베이터 버튼은 로봇 팔이 누르고, 복도에서는 보행자의 흐름에 맞춰 주행하며, 출발과 하차는 사용자가 손잡이 버튼으로 확정한다. 승강장 버튼을 누르는 높이를 고정한 뒤 버튼 접촉 비율은 62%에서 90%로 올랐고, 이를 모든 버튼으로 넓혀 층별 버튼 높이 표를 만들었다. 기록된 자동 여정 62회 중 엘리베이터를 거쳐 도착 안내까지 이어진 것은 1회이다.
 keywords-ko: "시각장애인 안내 로봇, 엘리베이터 자율 탑승, 보행 흐름 주행, 사용자 확정, 인수인계"
@@ -29,7 +30,7 @@ keywords-ko: "시각장애인 안내 로봇, 엘리베이터 자율 탑승, 보�
 
 ## 1.3 읽는 순서
 
-1~9장은 무엇을 왜 만들었는지와 그 결과이다. 10~16장은 로봇을 다루는 운영 매뉴얼이고, 부록은 숫자와 코드 구조를 모았다. 처음 이어받는다면 14장(안전 수칙)과 15장(자주 겪는 문제)부터 읽는다. Stretch 3가 처음이면 10장(로봇과 ROS 2 기초)부터, 새로 설치한다면 11장부터, 이미 설치된 로봇이라면 12장(실행과 종료)과 13장(관제 대시보드)부터 본다.
+코드, 지도, 기록, 발표 자료는 모두 첫 쪽에 적은 공개 저장소에 있다(받는 법은 11.2절). 1~9장은 무엇을 왜 만들었는지와 그 결과이다. 10~16장은 로봇을 다루는 운영 매뉴얼이고, 부록은 숫자와 코드 구조를 모았다. 처음 이어받는다면 14장(안전 수칙)과 15장(자주 겪는 문제)부터 읽는다. Stretch 3가 처음이면 10장(로봇과 ROS 2 기초)부터, 새로 설치한다면 11장부터, 이미 설치된 로봇이라면 12장(실행과 종료)과 13장(관제 대시보드)부터 본다.
 
 # 2. 관련 연구
 
@@ -688,7 +689,7 @@ Table: 표 18 저장소에 없어 따로 받는 것 | Table 18 Items outside the
 
 | 번호 | 무엇 | 하는 법 |
 |:--|:-------------------|:---------------------------------------------------|
-| 1 | 이 저장소 | 아래 1번 |
+| 1 | 이 저장소 | 아래 1번. 발표 자료와 영상은 Git LFS로 올라가 있어 `git-lfs`가 먼저 있어야 한다 |
 | 2 | Nav2 설정 포크 | 아래 2번 |
 | 3 | 시스템 설정 4개 | 아래 3번(`setup/README.md`와 같음) |
 | 4 | 파이썬 가상환경 | 아래 4번 |
@@ -699,13 +700,14 @@ Table: 표 18 저장소에 없어 따로 받는 것 | Table 18 Items outside the
 | 9 | 사람 추적 모델 | `people_tracker/`에서 처음 실행할 때 ultralytics가 `yolov8n.pt`를 받음(인터넷 필요) |
 
 ```bash
-# 1. 저장소
-git clone git@github.com:bell-ha/visually-impaired-navigation-robot.git \
+# 1. 저장소 (git-lfs 가 없으면 pptx·mp4 가 빈 안내 파일로 받아진다)
+sudo apt install git-lfs && git lfs install
+git clone https://github.com/bell-ha/visually-impaired-navigation-robot.git \
     ~/GitHub/visually-impaired-navigation-robot
 
 # 2. Nav2 설정 포크 (Hello Robot 기본 설치의 stretch_ros2 를 바꾼다)
 cd ~/ament_ws/src/stretch_ros2
-git remote add mine git@github.com:bell-ha/stretch_ros2.git && git fetch mine
+git remote add mine https://github.com/bell-ha/stretch_ros2.git && git fetch mine
 git checkout -b bell-ha/human-nav mine/bell-ha/human-nav
 cd ~/ament_ws && colcon build
 
@@ -1180,7 +1182,7 @@ Table: 표 25 본문에 없는 세부값 | Table 25 Values not given in the text
 ```
 visually-impaired-navigation-robot/
 ├── README.md                 프로젝트 소개
-├── docs/handover/            이 문서, 그림, 빌드 도구
+├── docs/handover/            이 문서(PDF, Word)
 ├── setup/                    저장소 밖에 설치할 시스템 설정 사본
 ├── src/
 │   ├── .env                  (git 없음) OpenAI 키

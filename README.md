@@ -268,7 +268,6 @@ cd src/blind_nav_system/blind_nav_system/people_tracker && ./run.sh
 | | |
 |---|---|
 | [**인수인계서** (PDF)](docs/handover/SoNA_인수인계서.pdf) · [Word](docs/handover/SoNA_인수인계서.docx) | **이어받는 사람은 여기부터** — 설계와 결과(1~9장), Stretch 3·ROS 2 기초(10장), 설치·실행·대시보드·안전 수칙·문제 해결·자료 위치(11~16장), 숫자 원장·코드 구조·AI 에이전트 분업(부록) |
-| [인수인계서 원본](docs/handover/SoNA_인수인계서.md) | 고칠 때는 이 파일만 고친다. 빌드: `cd docs/handover && ./build/build.sh` (규칙은 `docs/handover/build/`) |
 | [기능 명세 (v3)](src/blind_nav_system/blind_nav_system/interface-spec.md) | 상태 4개 · 전이 규칙 · 고정 TTS 문구 |
 | [결함 카탈로그 (FINDINGS)](.claude/FINDINGS.md) | 246건 · 확증/정황 구분 |
 | [설계 결정 로그 (DECISIONS)](.claude/DECISIONS.md) | 상황 → 분석 → 결정 → 결과 |

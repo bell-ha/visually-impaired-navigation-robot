@@ -274,7 +274,8 @@
   {SoNA: A Social Norm-Aware Indoor Navigation Assistant with Autonomous
 Elevator Riding for Blind Users}
   {이종하}
-  {단국대학교, 2026. 12.}
+  {단국대학교, 2026. 12.\\
+\url{https://github.com/bell-ha/visually-impaired-navigation-robot}}
   {이 문서는 Hello Robot Stretch 3를 기반으로 구현한 시각장애인 안내 로봇
 SoNA의 기술 보고서이자 인수인계서이다. 사용자가 손잡이를 잡고 뒤따르면,
 로봇은 음성으로 받은 목적지까지 엘리베이터를 스스로 타고 안내한다.
@@ -339,7 +340,8 @@ Norm-Aware Indoor Navigation Assistant)를 구현했다. 기여는 세 가지이
 
 \subsection{1.3 읽는 순서}
 
-1\textasciitilde9장은 무엇을 왜 만들었는지와 그 결과이다.
+코드, 지도, 기록, 발표 자료는 모두 첫 쪽에 적은 공개 저장소에 있다(받는
+법은 11.2절). 1\textasciitilde9장은 무엇을 왜 만들었는지와 그 결과이다.
 10\textasciitilde16장은 로봇을 다루는 운영 매뉴얼이고, 부록은 숫자와
 코드 구조를 모았다. 처음 이어받는다면 14장(안전 수칙)과 15장(자주 겪는
 문제)부터 읽는다. Stretch 3가 처음이면 10장(로봇과 ROS 2 기초)부터, 새로
@@ -1777,7 +1779,7 @@ stretch\_ros2}(브랜치 \sonatablecode{humble}) ·
 \hline
 \rowcolor{sonahead}{\bfseries 번호} & {\bfseries 무엇} & {\bfseries 하는 법} \\ \hline
 \endhead
-1 & 이 저장소 & 아래 1번 \\ \hline
+1 & 이 저장소 & 아래 1번. 발표 자료와 영상은 Git LFS로 올라가 있어 \sonatablecode{git-lfs}가 먼저 있어야 한다 \\ \hline
 2 & Nav2 설정 포크 & 아래 2번 \\ \hline
 3 & 시스템 설정 4개 & 아래 3번(\sonatablecode{setup/\allowbreak{}README.md}와 같음) \\ \hline
 4 & 파이썬 가상환경 & 아래 4번 \\ \hline
@@ -1790,13 +1792,14 @@ stretch\_ros2}(브랜치 \sonatablecode{humble}) ·
 \end{sonalongtable}
 
 \begin{sonacode}
-# 1. 저장소
-git clone git@github.com:bell-ha/visually-impaired-navigation-robot.git \
+# 1. 저장소 (git-lfs 가 없으면 pptx·mp4 가 빈 안내 파일로 받아진다)
+sudo apt install git-lfs && git lfs install
+git clone https://github.com/bell-ha/visually-impaired-navigation-robot.git \
     ~/GitHub/visually-impaired-navigation-robot
 
 # 2. Nav2 설정 포크 (Hello Robot 기본 설치의 stretch_ros2 를 바꾼다)
 cd ~/ament_ws/src/stretch_ros2
-git remote add mine git@github.com:bell-ha/stretch_ros2.git && git fetch mine
+git remote add mine https://github.com/bell-ha/stretch_ros2.git && git fetch mine
 git checkout -b bell-ha/human-nav mine/bell-ha/human-nav
 cd ~/ament_ws && colcon build
 
@@ -2828,7 +2831,7 @@ B. 저장소와 코드 구조}{부록 B. 저장소와 코드 구조}}
 \begin{sonacode}
 visually-impaired-navigation-robot/
 ├── README.md                 프로젝트 소개
-├── docs/handover/            이 문서, 그림, 빌드 도구
+├── docs/handover/            이 문서(PDF, Word)
 ├── setup/                    저장소 밖에 설치할 시스템 설정 사본
 ├── src/
 │   ├── .env                  (git 없음) OpenAI 키

@@ -182,6 +182,10 @@ local function titleblock_latex(m)
     if #affil > 0 then affil:insert(pandoc.Str(',')); affil:insert(pandoc.Space()) end
     affil:extend(m.date)
   end
+  if has(m.repository) then  -- 저장소 주소: 소속·날짜 다음 줄
+    if #affil > 0 then affil:insert(pandoc.LineBreak()) end
+    affil:extend(m.repository)
+  end
   return raw(string.format(
     '\\sonatitleblock\n  {%s}\n  {%s}\n  {%s}\n  {%s}\n  {%s}\n  {%s}\n  {%s}\n  {%s}',
     L(m.title_ko), L(m.title_en), L(m.author), L(affil),
@@ -209,7 +213,7 @@ local function titleblock_docx(m)
     end
     out:insert(styled('SoNA Title', t))
   end
-  if has(m.author) or has(m.affiliation) or has(m.date) then
+  if has(m.author) or has(m.affiliation) or has(m.date) or has(m.repository) then
     local a = pandoc.Inlines({})
     if has(m.author) then a:extend(m.author) end
     local sub = pandoc.Inlines({})
@@ -217,6 +221,10 @@ local function titleblock_docx(m)
     if has(m.date) then
       if #sub > 0 then sub:insert(pandoc.Str(',')); sub:insert(pandoc.Space()) end
       sub:extend(m.date)
+    end
+    if has(m.repository) then
+      if #sub > 0 then sub:insert(pandoc.LineBreak()) end
+      sub:extend(m.repository)
     end
     if #sub > 0 then
       if #a > 0 then a:insert(pandoc.LineBreak()) end
@@ -787,6 +795,7 @@ function Pandoc(doc)
     author = meta_inlines(meta['author']),
     affiliation = meta_inlines(meta['affiliation']),
     date = meta_inlines(meta['date']),
+    repository = meta_inlines(meta['repository']),
     abstract_ko = meta_inlines(meta['abstract-ko']),
     keywords_ko = meta_inlines(meta['keywords-ko']),
     abstract_en = meta_inlines(meta['abstract-en']),

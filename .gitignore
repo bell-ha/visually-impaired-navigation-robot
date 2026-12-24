@@ -21,8 +21,6 @@ __pycache__/
 
 # ROS2 build artifacts
 build/
-# 인수인계서 빌드 도구는 추적한다(위 build/ 규칙의 예외). 그 안의 .venv 는 build/.gitignore 가 제외
-!docs/handover/build/
 install/
 log/
 
