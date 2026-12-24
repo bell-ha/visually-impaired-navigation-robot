@@ -129,7 +129,7 @@ GPU가 없어 버튼 인식, 사람 추적, 주행이 CPU 하나를 나누어 �
 
 ## 4.2 손잡이
 
-사용자와 로봇을 잇는 손잡이는 적합한 기성품이 없어 직접 제작했다. Autodesk Fusion으로 설계하고 Bambu Lab X1 Carbon으로 출력했다(그림 3, `model/handle1.stl`, `handle2.stl`). 함께 쓰는 클램프 `model/clamp.3mf`는 직접 만든 것이 아니다. MakerWorld에 sweb3791이 올린 G-Clamp deeper(#504560, CC BY-NC-SA)를 그대로 사용했다.
+사용자와 로봇을 잇는 손잡이는 적합한 기성품이 없어 직접 제작했다. Autodesk Fusion으로 설계하고 Bambu Lab X1 Carbon으로 출력했다(그림 3, `model/handle1.stl`, `handle2.stl`). 함께 쓰는 클램프 `model/clamp.3mf`는 MakerWorld에 sweb3791이 올린 G-Clamp deeper(#504560, CC BY-NC-SA)이다.
 
 ![그림 3 자체 제작 손잡이 | Fig. 3 Custom handle](figures/deck/d03-handle.png){width=100%}
 
@@ -147,7 +147,7 @@ Table: 표 5 손잡이 입력 | Table 5 Handle inputs {widths="18,82"}
 
 **당김 판정.** 압력 센서는 사용자가 손잡이를 급히 당겨 로봇을 세우는 동작(이하 당김)을 감지하는 데 쓴다. 쥐고 있는지가 아니라 압력이 오르는 속도를 본다. 천천히 꽉 쥐는 것을 정지 요청으로 잘못 판정하지 않기 위해서이다. 압력값이 3731에 이르면 판정을 시작하고(무장), 무장 뒤 0.80초 안에 4095에 닿으면 당김으로 본다. 3158 아래로 내려가면 다시 무장할 수 있다.
 
-**오작동 막기.** 버튼을 누를 때도 압력값이 순간적으로 크게 변하므로, 버튼을 누른 뒤 2초 동안은 당김 판정을 잠근다. 안내 문구가 나오는 동안 누른 버튼은 무시하고, 연타는 1.5초 간격 제한으로 막는다(`interface-spec.md`의 0.8초는 옛 값이고 코드가 맞다).
+**오작동 막기.** 버튼을 누를 때도 압력값이 순간적으로 크게 변하므로, 버튼을 누른 뒤 2초 동안은 당김 판정을 잠근다. 안내 문구가 나오는 동안 누른 버튼은 무시하고, 연타는 1.5초 간격 제한으로 막는다(`interface-spec.md`의 0.8초는 옛 값이다).
 
 버튼 2는 "로봇은 정해진 문구만 말한다"는 원칙(5.3절)의 유일한 예외이다. GPT-4o가 만든 설명을 그대로 읽기 때문이다.
 
@@ -167,7 +167,7 @@ Table: 표 5 손잡이 입력 | Table 5 Handle inputs {widths="18,82"}
 
 # 5. 소프트웨어 구조
 
-그림 4는 전체 구성이다. 손잡이와 마이크의 입력은 상태 전이를 거쳐 대시보드로 가고, 대시보드는 제어권을 Nav2 주행과 엘리베이터 여섯 단계 중 한쪽에만 넘긴다. 따라서 바퀴와 팔에 명령을 보내는 쪽은 항상 하나이다.
+그림 4는 전체 구성이다. 손잡이와 마이크의 입력은 상태 전이를 거쳐 대시보드로 가고, 대시보드는 제어권을 Nav2 주행과 엘리베이터 여섯 단계 중 한쪽에만 넘긴다.
 
 ![그림 4 SoNA 전체 구성 | Fig. 4 Overall architecture of SoNA](figures/deck/d04-architecture.png){.wide width=100%}
 
@@ -186,7 +186,7 @@ Table: 표 5 손잡이 입력 | Table 5 Handle inputs {widths="18,82"}
 
 **로봇을 움직이는 길.** 바퀴와 팔은 모두 ROS 2를 거친다. 주행에서는 음성 인터페이스 안의 Nav2 클라이언트가 `NavigateToPose` 액션을 보내고, Nav2가 내는 `/cmd_vel`은 `/stretch/cmd_vel`로 이름이 바뀌어(리맵) 드라이버에 간다. 엘리베이터 구간에서는 엘리베이터 앱이 `/stretch/cmd_vel`에 속도를 직접 보내고, 바퀴 회전량(오도메트리)으로 이동을 확인하며 라이다로 여유 거리를 본다. 팔은 `follow_joint_trajectory` 액션으로 움직인다.
 
-**두 가지 충돌.** 이 구조에서는 명령끼리 부딪힐 수 있다. 첫째, 속도 명령을 보내는 프로그램이 8~9개인데 이 중 하나만 골라 주는 중재 노드(multiplexer)가 없다. 따라서 제어권 플래그로 한쪽만 보내게 하고, 주행과 엘리베이터 앱을 동시에 실행하지 않는다. 둘째, 팔을 쓰면 드라이버가 position 모드가 되어 바퀴 속도 명령을 거부한다. 이 때문에 주행 전에 대시보드가 navigation 모드 전환 서비스를 호출한다.
+**두 가지 충돌.** 첫째, 속도 명령을 보내는 프로그램이 8~9개인데 이 중 하나만 골라 주는 중재 노드(multiplexer)가 없다. 따라서 제어권 플래그로 한쪽만 보내게 하고, 주행과 엘리베이터 앱을 동시에 실행하지 않는다. 둘째, 팔을 쓰면 드라이버가 position 모드가 되어 바퀴 속도 명령을 거부한다. 이 때문에 주행 전에 대시보드가 navigation 모드 전환 서비스를 호출한다.
 
 **제어권 대여(lease).** 엘리베이터 앱은 여정마다 제어권을 한 번 빌린다. 제어권은 이동 권한과 라이다 가드 해제를 묶은 것이다. 라이다 가드는 베이스의 안전 장치로, 팔로 버튼을 누르려면 꺼져 있어야 한다. 대시보드의 생존 신호(하트비트)가 끊기면 앱은 스스로 라이다 가드를 다시 켜고 정지한다.
 
@@ -206,9 +206,9 @@ Table: 표 5 손잡이 입력 | Table 5 Handle inputs {widths="18,82"}
 
 사용자는 음성으로만 로봇과 소통하므로, 로봇이 하는 말은 예측 가능해야 한다. 목적지 입력부터 도착 안내까지의 순서는 그림 6과 같다. LOCKED에서 버튼 1을 누르면 신호음과 함께 "버튼이 눌렸습니다. 어디로 가실 건가요?"라고 묻는다. Google STT가 말을 글자로, GPT-4o-mini가 호실 목록 안의 후보로 바꾸면, 로봇은 "504호(연구실)로 이동할까요? 맞으면 버튼을 눌러주세요."처럼 정해진 문구로 되묻고(모호하면 후보를 불러 다시 묻는다) 버튼 1을 기다린다.
 
-GPT가 만든 자유 문장은 말하지 않는다. 음성 인터페이스의 고정 문구는 23개(`interface-spec.md` 13절)이고, 엘리베이터 구간 안내는 대시보드(`main.py`의 `_auto_say`·`_auto_notify`)가 정해진 문장으로 말한다.
+GPT가 만든 자유 문장은 말하지 않는다. 음성 인터페이스의 고정 문구는 23개(`interface-spec.md` 13절)이고, 엘리베이터 구간 안내는 대시보드가 정해진 문장으로 말한다.
 
-도착하면 "504호(연구실)에 도착했습니다."처럼 호실 이름을 말한다. 잘못된 곳에서 도착 안내를 들어도 사용자가 알아차릴 수 있게 하기 위해서이다. 엘리베이터에서는 층 버튼을 누른 직후 "5층입니다. 버튼을 누르면 하차하겠습니다"라고 말한다.
+도착하면 "504호(연구실)에 도착했습니다."처럼 호실 이름을 말한다. 잘못된 곳에 도착하면 사용자가 호실 이름으로 알아차린다. 엘리베이터에서는 층 버튼을 누른 직후 "5층입니다. 버튼을 누르면 하차하겠습니다"라고 말한다.
 
 ![그림 6 사용자 사용 흐름 | Fig. 6 Interaction sequence from request to arrival](figures/deck/d12-user-flow.png){.wide width=100% place=early}
 
@@ -218,7 +218,7 @@ GPT가 만든 자유 문장은 말하지 않는다. 음성 인터페이스의 �
 
 Nav2는 로봇 혼자 움직인다고 가정한다. 그대로 쓰면 로봇이 후진하거나 제자리에서 돌아 뒤의 사용자와 부딪힌다. 이 제약은 알고리즘을 바꾸지 않고 설정만으로 반영했다(그림 7, 표 6). Nav2가 쓰는 로봇의 바닥 모양(footprint)을 사용자까지 덮도록 늘리고, 후진과 제자리 회전을 제거했다.
 
-설정은 이 저장소가 아니라 포크 `bell-ha/stretch_ros2`의 브랜치 `bell-ha/human-nav`에 있다. 파라미터 파일 `nav2_params_human.yaml`과 행동 트리 `*_no_backup.xml`이다. 표 6은 기본값에서 바꾼 항목이다.
+설정은 이 저장소가 아니라 포크 `bell-ha/stretch_ros2`의 브랜치 `bell-ha/human-nav`에 있다. 파라미터 파일 `nav2_params_human.yaml`과 행동 트리 `*_no_backup.xml`이다.
 
 ![그림 7 사용자를 포함한 footprint | Fig. 7 Footprint including the user](figures/deck/d06-footprint.png){width=60%}
 
@@ -341,7 +341,7 @@ Table: 표 8 버튼 높이 표(리프트, m) | Table 8 Button height table (lift
 
 검증 결과, 촬영일·거리·코드가 다른 독립 측정 3회에서 버튼 간격이 4.8 mm 안에서 일치했다. 평면 잔차는 18장 중 13장에서 0.2~0.7 mm였고, 표와 사진 복원값의 차이는 2.0~3.4 mm였다.
 
-GPU가 없고 VLM은 클라우드 호출이라 주행 중에는 쓰지 않는다.
+VLM은 클라우드 호출이라 주행 중에는 쓰지 않는다.
 
 ## 7.3 점등 판정과 재누르기
 
@@ -372,7 +372,7 @@ $$\Delta L = L_D - L_A \ge 10\,\%\mathrm{p}$$
 
 ## 8.1 항목별 개선
 
-표 9는 문제를 고치기 전과 후를 항목별로 비교한 것이다. 그림 13은 그중 다섯 항목을 반올림해 막대로 보인 것이다.
+표 9는 항목별 개선 전후이고, 그림 13은 그중 다섯 항목을 반올림한 막대그래프이다.
 
 ![그림 13 주요 결과 | Fig. 13 Main results](figures/deck/d13-results.png){.wide width=100% place=early}
 
@@ -388,11 +388,11 @@ Table: 표 9 항목별 개선 전후 | Table 9 Before-and-after comparison {.wid
 | 시각 보조 대기 CPU | 43% | 약 0% | 요청 시에만 인코딩 |
 | 캐빈 진입 횡오차 | 16.3 cm | 약 0.9 cm | 좌표 반복 보정, 시뮬레이션 |
 
-두 항목은 해석에 주의가 필요하다. 코스트맵 드롭이 사라진 원인은 주행과 엘리베이터 앱을 동시에 실행하던 부하를 없앤 것이지, 스레드 제한이 아니다. 캐빈 횡오차의 개선 전 값은 실제 로그의 방향 오차 4.53°로 계산한 값이다. 개선 후 값은 시뮬레이션 50회의 중앙값(9.1 mm)이며 실기 값이 아니다.
+코스트맵 드롭이 사라진 원인은 주행과 엘리베이터 앱을 동시에 실행하던 부하를 없앤 것이지, 스레드 제한이 아니다. 캐빈 횡오차의 개선 전 값은 실제 로그의 방향 오차 4.53°로 계산한 값이다. 개선 후 값은 시뮬레이션 50회의 중앙값(9.1 mm)이며 실기 값이 아니다.
 
 ## 8.2 버튼 접촉과 점등
 
-버튼을 정확한 높이에서 누르는 것이 엘리베이터 단계의 첫 관문이다. 이 절의 성공 기준은 **접촉 판정**이다. 팔이 명령한 깊이보다 5 mm 이상 덜 나가면 무언가에 막힌 것이므로 버튼에 닿은 것으로 본다.
+버튼 누르기의 성공 기준은 **접촉 판정**이다. 팔이 명령한 깊이보다 5 mm 이상 덜 나가면 무언가에 막힌 것이므로 버튼에 닿은 것으로 본다.
 
 5층 승강장 ▼ 버튼의 누르기 31건을 높이 고정 전후로 나누면, 9월 4일 전 21회는 리프트가 0.900~0.964 m에 흩어져 있었고 13회 닿았다(62%). 9월 4일부터 0.930 m로 고정한 10회는 9회 닿았다(90%).
 
@@ -406,7 +406,7 @@ Table: 표 9 항목별 개선 전후 | Table 9 Before-and-after comparison {.wid
 
 ## 8.3 자동 여정 62회
 
-대시보드는 자동 여정마다 단계, 판정, 사람 입력을 여정 기록에 남긴다. 표 10은 기록된 62회가 어느 단계에서 끝났는지 보여 준다.
+표 10은 여정 기록에 남은 62회가 어느 단계에서 끝났는지 보여 준다.
 
 Table: 표 10 자동 여정 62회의 종료 단계 | Table 10 Final stages of 62 logged journeys
 
@@ -439,7 +439,7 @@ Table: 표 10 자동 여정 62회의 종료 단계 | Table 10 Final stages of 62
 - **승강장 점등.** 같은 버튼과 높이에서도 21회 중 13회만 켜졌고, 원인을 모른다.
 - **Nav2 보호의 실효.** 궤적 채점에 footprint가 쓰이지 않고(#168), velocity smoother(속도 명령을 부드럽게 다듬는 노드)가 기동되지 않는다(#170). 포크의 GitHub 브랜치 기준으로 확인했으며, 로봇에 체크아웃된 판과 같은지는 확인하지 않았다. 사용자 보호가 표 6만큼 강하지 않을 수 있다.
 - **일반화.** 높이 표는 패널마다 새로 만들어야 하고, 터치식 패널은 누를 수 없다.
-- **코드 구조.** 코드가 세 파일에 집중되어 있다(표 26). "버그 먼저, 리팩터 나중" 원칙에 따라 파일 분해는 미뤘다.
+- **코드 구조.** 코드가 세 파일에 집중되어 있다(표 26). 파일 분해는 결함 수정 뒤로 미뤘다.
 
 ## 9.2 열린 결함
 
@@ -462,8 +462,6 @@ Table: 표 11 향후 검증 계획 | Table 11 Planned evaluation {.wide place=he
 
 # 10. Hello Robot Stretch 3와 ROS 2 기초
 
-Stretch 3를 처음 다룬다면 이 프로젝트 코드보다 로봇을 먼저 익힌다. 공식 문서 링크는 10.8절에 있다.
-
 ## 10.1 로봇의 계층 구조
 
 로봇을 움직이는 명령은 여러 계층을 거쳐 모터에 닿는다(표 12). 문제가 생기면 어느 계층에서 막혔는지부터 가린다.
@@ -481,7 +479,7 @@ Table: 표 12 Stretch 3의 계층 | Table 12 Software layers of Stretch 3 {width
 
 이 프로젝트의 파이썬 코드는 stretch_body를 직접 호출하지 않는다. 바퀴와 팔은 모두 stretch_driver를 거친다. 예외는 대시보드가 하위 프로세스로 호출하는 명령줄 도구 셋(배터리 확인, 프로세스 정리, 홈)이다. stretch_body를 직접 쓰는 도구는 바디 락(로봇 하드웨어를 한 프로세스만 쓰게 하는 잠금)을 두고 드라이버와 경합한다(10.7절 2번).
 
-## 10.2 전원을 켜고 처음 할 일
+## 10.2 점검, 홈, 런스톱
 
 전원을 켠 뒤에는 점검, 정리, 홈의 순서로 진행한다. 아래 명령은 모두 로봇 터미널에서 런치를 기동하기 전에 실행한다.
 
@@ -513,7 +511,7 @@ ros2 run teleop_twist_keyboard teleop_twist_keyboard cmd_vel:=stretch/cmd_vel
 
 ## 10.3 드라이버 모드
 
-stretch_driver는 모드에 따라 받는 명령이 다르다(표 13). 모드를 이해하지 못하면 "명령은 나가는데 로봇이 움직이지 않는" 상황을 해결할 수 없다.
+stretch_driver는 모드에 따라 받는 명령이 다르다(표 13). 모드가 맞지 않으면 명령은 나가는데 로봇은 움직이지 않는다.
 
 Table: 표 13 stretch_driver 모드 | Table 13 stretch_driver modes {widths="13,57,30"}
 
@@ -525,7 +523,7 @@ Table: 표 13 stretch_driver 모드 | Table 13 stretch_driver modes {widths="13,
 
 trajectory, gamepad 모드는 쓰지 않는다. homing, stowing은 홈·접기 중이라는 표시로, 끝나면 이전 모드로 돌아간다.
 
-포크의 드라이버 코드에서 확인한 사실은 다음과 같다. 드라이버 런치의 기본 모드는 `position`이어서, 이 프로젝트의 런치는 `mode:=navigation`을 명시한다. 속도 명령은 navigation 모드에서만 받고, 다른 모드이면 `must be in navigation mode to receive a twist on cmd_vel` 오류를 출력하고 버린다. 반면 팔 궤적 액션(`follow_joint_trajectory`)은 position, trajectory, navigation 모드에서 모두 받는다. 모드 전환 서비스는 `/switch_to_<모드>_mode` 꼴로 navigation, position, trajectory, gamepad의 넷이고, 형은 모두 `std_srvs/srv/Trigger`이다.
+드라이버 런치의 기본 모드는 `position`이어서, 이 프로젝트의 런치는 `mode:=navigation`을 명시한다. 속도 명령은 navigation 모드에서만 받고, 다른 모드이면 `must be in navigation mode to receive a twist on cmd_vel` 오류를 출력하고 버린다. 반면 팔 궤적 액션(`follow_joint_trajectory`)은 position, trajectory, navigation 모드에서 모두 받는다. 모드 전환 서비스는 `/switch_to_<모드>_mode` 꼴로 navigation, position, trajectory, gamepad의 넷이고, 형은 모두 `std_srvs/srv/Trigger`이다.
 
 **이 프로젝트에서 겪은 일.** 2026년 10월 14일 팔을 쓴 뒤 드라이버가 position 모드에 남아, 화면은 주행 중인데 약 4분 동안 속도 명령이 거부되어 바퀴가 서 있었다. 무엇이 모드를 바꿨는지는 모른다. 이 저장소에는 position 모드로 바꾸는 호출이 없다.
 
@@ -537,7 +535,7 @@ ros2 topic list | grep mode        # 모드 토픽 이름 확인 (코드상 /mod
 ros2 topic echo /mode --once       # data: navigation 이어야 한다
 ```
 
-## 10.4 이 프로젝트가 쓰는 ROS 2 인터페이스
+## 10.4 ROS 2 인터페이스
 
 ROS 2의 프로그램(노드)은 세 가지 방법으로 데이터를 주고받는다.
 
@@ -572,11 +570,11 @@ Table: 표 14 이 프로젝트의 ROS 2 인터페이스 | Table 14 ROS 2 interfa
 | `/people_tracker/people`, `/people_tracker/markers` | 토픽 String(JSON), MarkerArray | 사람 추적 → 대시보드, `navigation_modifier`, RViz | 보행 흐름 주행 |
 | `/rosout` | 토픽 Log | 모든 노드 → 주행 진단 | Nav2 실패 이력 기록 |
 
-드라이버 쪽 이름은 포크 코드로 확인했다. 드라이버는 `cmd_vel`을 `/stretch/cmd_vel`로, `joint_states`를 `/stretch/joint_states`로 리맵한다. `wrist_extension`은 `/stretch/joint_states`에만 있다. 드라이버는 런치의 `broadcast_odom_tf:=True`에 따라 `odom→base_link` TF도 낸다. 엘리베이터 앱은 그리퍼 토픽 이름이 부팅마다 달라질 수 있다고 보고, 후보 이름을 모두 구독한다(`elevator_button_press/main.py`의 `GRIPPER_TOPICS`).
+드라이버는 `cmd_vel`을 `/stretch/cmd_vel`로, `joint_states`를 `/stretch/joint_states`로 리맵한다. `wrist_extension`은 `/stretch/joint_states`에만 있다. 드라이버는 런치의 `broadcast_odom_tf:=True`에 따라 `odom→base_link` TF도 낸다. 엘리베이터 앱은 그리퍼 토픽 이름이 부팅마다 달라질 수 있다고 보고, 후보 이름을 모두 구독한다(`elevator_button_press/main.py`의 `GRIPPER_TOPICS`).
 
 ## 10.5 작업 공간과 저장소
 
-로봇에는 성격이 다른 폴더 셋이 있다(표 15). 무엇을 빌드하고 무엇을 지키는지가 다르다.
+로봇에는 성격이 다른 폴더 셋이 있다(표 15).
 
 Table: 표 15 로봇 안의 세 폴더 | Table 15 Three locations on the robot {widths="42,32,26"}
 
@@ -607,7 +605,7 @@ REx_firmware_updater.py --install                # 펌웨어 설치
 
 **통신 설정.** `~/.bashrc`(사본 `setup/bashrc.snippet`)가 ROS 2 환경을 정한다. `ROS_DOMAIN_ID=0`, `RMW_IMPLEMENTATION=rmw_fastrtps_cpp`이고, `FASTRTPS_DEFAULT_PROFILES_FILE`이 `~/.ros/fastdds_no_shm.xml`을 가리킨다. 이 파일은 공유메모리를 끄고, 통신을 이 로봇 안(127.0.0.1)으로만 묶는다. 이 설정을 읽지 않은 셸에서 `ros2` 명령을 쓰면 다른 설정으로 통신에 끼어들어 혼선을 일으키므로, 터미널은 `~/.bashrc`가 적용된 새 창으로 열어야 한다.
 
-## 10.6 ROS 2로 로봇 상태를 보는 법
+## 10.6 상태 확인 명령
 
 화면이 정상으로 보여도 실제 데이터가 오는지는 따로 확인해야 한다. 아래 명령은 런치가 실행 중일 때 로봇 터미널에서 쓰고, 결과는 표 16으로 읽는다.
 
@@ -643,7 +641,7 @@ Table: 표 16 상태를 읽는 법 | Table 16 Reading robot state {widths="18,38
 
 드라이버 오류는 런치를 실행한 터미널이나 `~/.ros/log/`에 남는다. 바퀴가 돌지 않으면 `must be in navigation mode`부터 찾는다.
 
-## 10.7 처음 다룰 때 흔한 함정
+## 10.7 로봇 쪽 문제와 대처
 
 운영 중 증상별 조치는 15.1절에 있다.
 
@@ -732,7 +730,7 @@ git clone https://github.com/zhudelong/ocr-rcnn-v2.git
 
 - 6번의 모델 파일은 ocr-rcnn-v2 README가 가리키는 Google Drive에서 받는다([모델 파일 링크](https://drive.google.com/file/d/1FVXI-G-EsCrkKbknhHL-9Y1pBshY7JCv/view?usp=sharing)).
 - `ocr-rcnn-v2/`는 `.gitignore`에 든 별도 저장소라 커밋하지 않는다.
-- `requirements.txt`에는 `scipy`, `flask-socketio`를 추가했다. 목록에 있지만 import하지 않는 것(`open3d`, `typing_extensions`, `gdown`, `imageio`)도 남아 있다.
+- `requirements.txt`에는 import하지 않는 패키지(`open3d`, `typing_extensions`, `gdown`, `imageio`)도 남아 있다.
 - RViz가 snap 라이브러리 충돌로 실행되지 않으면 `~/.bashrc`에 다음 두 줄이 있는지 확인한다(`bashrc.snippet`에 포함).
 
 ```bash
@@ -740,7 +738,7 @@ export LD_LIBRARY_PATH=$(echo $LD_LIBRARY_PATH | tr ":" "\n" | grep -v "/snap/" 
 export LD_PRELOAD=/lib/x86_64-linux-gnu/libpthread.so.0
 ```
 
-## 11.3 건물이 바뀔 때
+## 11.3 새 건물 준비
 
 건물이 바뀌면 지도, 호실 좌표, 엘리베이터 좌표, 버튼 높이 표를 모두 다시 만들어야 한다.
 
@@ -777,7 +775,7 @@ ros2 service call /slam_toolbox/serialize_map slam_toolbox/srv/SerializePoseGrap
 - **뒤따르는 사람이 벽으로 기록되면** `laser_filters`로 뒤 ±60°를 자른다(`config/mapping/laser_rear_cut.yaml`, 스캔 토픽 `/scan_rear_cut`). `replace_with_nan: true`가 필수이다. 라이다 0°가 로봇 뒤쪽이다(base_link→laser 180°).
 - **기존 지도는 이어서 작성할 수 없다.** 포즈그래프가 없어, 새로 작성한 뒤 이미지로 정합한다.
 
-### 11.3.2 LIMO로 작성하기(1~4층에 쓴 방법)
+### 11.3.2 LIMO 지도 작성
 
 1~4층은 빌린 LIMO 로봇(ROS 1)으로 작성했다. 차번호 9313, 상자번호 2715이고, 계정은 `wego`이다. 바탕화면 아이콘은 `~/limo_start_shortcut/bashes/`의 스크립트를 실행한다.
 
@@ -811,15 +809,15 @@ LIMO 지도는 층마다 원점과 방향이 다르고 일부가 비어 있다. 
 
 2026년 11월 11일 판의 PDF와 JSON(지금 `location.yaml`의 원본)은 `tools/floor_points/data/`에 있다.
 
-### 11.3.5 엘리베이터 쪽
+### 11.3.5 엘리베이터 설정값
 
 `elevator_button_press/` 안의 `scene_targets.yaml`(문 앞·캐빈 좌표), `button_layout.json`·`aim_trim.json`(버튼 배치·조준 보정), `main.py`의 `LIFT_HALL_BY_FLOOR`·`LIFT_ROW1_M`(높이 표)을 고친다. 좌표 목표를 옮기면 `SCENE_MOVES`도 옮긴다. 캐빈 지도는 `cabin_mapping/`의 `cabin_capture.py`(런치를 켠 채 게임패드로 기록)와 `cabin_render.py`로 만든다.
 
 # 12. 실행과 종료
 
-평소에는 관제 대시보드 하나로 운영한다. 터미널에서 할 일은 대시보드를 실행하는 것과, 보행 흐름 주행을 쓸 때 사람 추적을 실행하는 것뿐이다. 나머지는 모두 대시보드 버튼으로 한다. 음성 인터페이스, 시각 보조, 주행 진단은 대시보드가 실행하고, 엘리베이터 앱은 자동 여정이 켜고 끈다. 이 장과 13장의 화면은 로봇 없이 대시보드 화면만 띄워 만든 예시이므로, 상태 칸의 값은 실제와 다를 수 있다. 「 」는 화면의 패널 이름, 굵은 글씨는 누르는 버튼과 토글, ‘ ’는 화면에 나오는 문구이다. 본문의 ①②는 그림의 번호표이고, 엘리베이터 단계를 가리킬 때는 ‘① 호출’처럼 단계 이름을 붙인다.
+평소에는 관제 대시보드 하나로 운영한다. 터미널에서 할 일은 대시보드를 실행하는 것과, 보행 흐름 주행을 쓸 때 사람 추적을 실행하는 것뿐이다. 음성 인터페이스, 시각 보조, 주행 진단은 대시보드가 실행하고, 엘리베이터 앱은 자동 여정이 켜고 끈다. 이 장과 13장의 화면은 로봇 없이 대시보드 화면만 띄워 만든 예시이므로, 상태 칸의 값은 실제와 다를 수 있다. 「 」는 화면의 패널 이름, 굵은 글씨는 누르는 버튼과 토글, ‘ ’는 화면에 나오는 문구이다. 본문의 ①②는 그림의 번호표이고, 엘리베이터 단계를 가리킬 때는 ‘① 호출’처럼 단계 이름을 붙인다.
 
-## 12.1 매번 실행하는 순서
+## 12.1 실행 순서
 
 **1단계. 대시보드 실행.** 로봇 터미널에서 실행한다. 브라우저 주소는 로봇에서 `http://localhost:8080`, 다른 기기에서는 `http://<로봇IP>:8080`이다.
 
@@ -853,7 +851,7 @@ python3 main.py
 - 배터리 칸은 전압이 낮아도 빨강이 되지 않는다(13장).
 - 대시보드 자체가 응답하지 않으면 모든 칸이 ‘연결 끊김’이 된다.
 
-**4단계. 현재 층 확정.** 안내 탭에서 그림 17의 ① 현재 층을 고르고 ② **이 층 확인**을 누른 뒤 확인 창에서 확인한다. 고른 층의 지도가 올라와 있지 않으면 버튼 이름이 **지도 전환**으로 바뀌고, 누르면 지도까지 바꾼다. 확정 전에는 층 칩이 회색 ‘1층?’이고 버튼이 갈색으로 강조된다. 확정되면 칩이 파란 ‘1층’이 된다. 대시보드를 켠 직후에는 5층이 미확정 상태로 골라져 있다. 층을 확정하지 않으면 다른 층으로 가는 여정이 거부된다. 3단계(지도 위 위치)와 4단계(층)는 서로를 대신하지 못한다. 초기 위치는 층을 알려 주지 않고, 층 확정은 위치를 잡아 주지 않는다.
+**4단계. 현재 층 확정.** 안내 탭에서 그림 17의 ① 현재 층을 고르고 ② **이 층 확인**을 누른 뒤 확인 창에서 확인한다. 고른 층의 지도가 올라와 있지 않으면 버튼 이름이 **지도 전환**으로 바뀌고, 누르면 지도까지 바꾼다. 확정 전에는 층 칩이 회색 ‘1층?’이고 버튼이 갈색으로 강조된다. 확정되면 칩이 파란 ‘1층’이 된다. 대시보드를 켠 직후에는 5층이 미확정 상태로 골라져 있다. 층을 확정하지 않으면 다른 층으로 가는 여정이 거부된다. 초기 위치(3단계)는 층을 알려 주지 않고, 층 확정(4단계)은 위치를 잡아 주지 않는다.
 
 ![그림 17 안내 탭: 층 확정과 출발 | Fig. 17 Journey view: confirming the floor and starting](figures/ui/ui3-floor-start.png){width=92%}
 
@@ -900,9 +898,9 @@ kill <PID>                                               # 남았으면 PID 를 
 
 그림 19의 ② **전체 로봇 프로세스 강제 종료**는 위 방법으로 꺼지지 않을 때만 쓴다. 여정 중에도 막지 않으므로 누르기 전에 여정을 끝낸다. 대시보드, 음성 인터페이스, 엘리베이터 앱은 이 버튼으로 꺼지지 않는다.
 
-## 12.4 터미널로 실행할 때
+## 12.4 터미널 실행
 
-대시보드 버튼 대신 터미널로 실행하는 명령이다. 번호는 12.1절의 단계가 아니라 이 목록의 순서이다.
+번호는 12.1절의 단계가 아니라 이 목록의 순서이다.
 
 ```bash
 REPO=~/GitHub/visually-impaired-navigation-robot
@@ -931,7 +929,7 @@ cd $APP/people_tracker && ./run.sh
 
 사람 추적이 동작하면 `/people_tracker/people`(JSON: 위치, 속도, 분류, 거리)과 `/people_tracker/markers`(RViz, 빨강 접근자, 초록 동행자, 파랑 미분류)가 나온다. 준비 상태 바의 사람추적 칸이 ‘미기동’이면 이것부터 확인한다.
 
-## 12.5 디버그 전용 실행
+## 12.5 부품별 단독 실행
 
 아래는 부품 하나를 따로 시험할 때만 쓴다. 대시보드가 실행 중일 때에는 실행하지 않는다. 대시보드에서 엘리베이터 앱이 필요하면 「기능 설정」의 **엘리베이터 앱 실행** 토글을 쓴다. 터미널로 띄운 엘리베이터 앱이 남아 있으면 다음 여정이 그 앱을 그대로 쓰므로, 디버그가 끝나면 꺼야 한다.
 
@@ -962,7 +960,7 @@ Table: 표 19 진단 도구(`$APP` 기준) | Table 19 Diagnostic tools {widths="
 
 - "목적지 도착 실패"는 주행 실패와 다르다. `run_end.exit_cause.kind`와 `ev=human` 레코드를 먼저 본다.
 - 한 사건이 jsonl에 두 번(`step`, `human`), system 로그에 한 번 기록된다. 사건 수는 `ev=="step"`만 센다.
-- ‘기록 손실’ 줄(dropped, write_errors, seq 구멍)이 0이 아니면 판독 결과를 신중히 해석해야 한다. `run_end`가 없는 파일에는 이 줄이 나오지 않는다.
+- ‘기록 손실’ 줄(dropped, write_errors, seq 구멍)이 0이 아니면 그 여정 기록에는 빠진 사건이 있다. `run_end`가 없는 파일에는 이 줄이 나오지 않는다.
 - `journey_report.py` 출력의 ‘코드 정체’ 줄에 stale이 표시되면, 그 여정은 디스크의 현재 코드가 아닌 이전 코드로 실행된 것이다.
 
 ## 12.7 설정 파일
@@ -1016,8 +1014,6 @@ Table: 표 21 대시보드 버튼 | Table 21 Dashboard controls {widths="9,25,66
 **배터리.** 전압만 표시하고 경고선은 없다. 로봇 LED가 2초 주기로 노랗게 깜박이면 저전압이다. 충전기는 NOCO Genius10(12 V AGM 모드)이다. 공식 문서는 로봇이 켜진 동안 충전기를 "Supply" 모드로 두라고 한다. 이 충전기에 같은 모드가 있는지는 설명서에서 확인해야 한다.
 
 # 14. 안전 수칙
-
-실제 사고와 사고 직전 사례에서 나온 수칙이다.
 
 **여정과 엘리베이터**
 
@@ -1098,9 +1094,9 @@ FINDINGS의 상태 칸은 9월 23일 이후 대부분 갱신되지 않았다. 12
 
 ## 15.4 변경을 미룬 값
 
-표 23은 틀렸거나 바꿀 만하다는 것을 알지만, 바꾸면 동작이 달라져 실기 확인 뒤로 미룬 값이다. 다섯 값 모두 엘리베이터 앱(`elevator_button_press/main.py`)에 있다.
+표 23은 고쳐야 하지만 동작이 달라져 실기 확인 뒤로 미룬 값이다. 다섯 값 모두 엘리베이터 앱(`elevator_button_press/main.py`)에 있다.
 
-Table: 표 23 알고 있지만 바꾸지 않은 값 | Table 23 Known values left unchanged {widths="28,32,40"}
+Table: 표 23 변경을 미룬 값 | Table 23 Deferred value changes {widths="28,32,40"}
 
 | 값 | 코드 위치 | 미룬 이유 |
 |:--|:--|:--|
@@ -1110,7 +1106,7 @@ Table: 표 23 알고 있지만 바꾸지 않은 값 | Table 23 Known values left
 | 승강장 높이 데드밴드 3 mm | `LIFT_HALL_DEADBAND_M` | 근거 주석의 "σ 0.8 mm"는 표준오차이고 실제 표본σ는 약 1.8 mm. 값은 유지 |
 | 1층 ▲ 0.830, 3·4층 승강장 | 높이 표(`LIFT_HALL_BY_FLOOR`) | 실기로 누른 적 없음. 4층 ▲를 0.855로 한 번 눌러 보는 것이 첫 확인 |
 
-## 15.5 겉으로 드러나지 않는 동작
+## 15.5 화면에 안 보이는 동작
 
 - **라이다 모터.** rplidar 프로세스가 SIGKILL 등으로 비정상 종료되면 모터 정지 명령이 나가지 않아 모터가 계속 돈다. 대시보드는 런치를 끈 뒤 시리얼로 모터를 직접 세운다(`main.py`의 `_stop_lidar_motor`). 대시보드를 거치지 않고 런치를 강제 종료했다면 라이다가 돌고 있는지 확인해야 한다.
 - **다른 곳에서 실행한 런치와 RViz.** 대시보드는 자신이 실행하지 않은 런치와 RViz도 명령줄을 확인한 뒤 끌 수 있다. 실행 여부를 판정하지 못하면 409로 거부하므로, 그때는 터미널에서 끄면 된다.
@@ -1138,7 +1134,7 @@ Table: 표 24 기록과 자료 위치 | Table 24 Locations of logs and data {wid
 | 참고 논문, 발표 자료(최종 덱 `20261217_최종발표.pptx`), 인터뷰, 영상 | `files/` | 있음 |
 | 손잡이 3D 출력 파일 | `model/` | 있음 |
 
-## 16.1 인수인계 전에 복사할 것
+## 16.1 복사해 둘 자료
 
 여정 기록, 진단 로그, `~/stretch_user/`, LIMO 원본은 로봇과 연구실 PC에만 있다. 초기화하면 사라지므로 로봇에 연결하면 먼저 복사해 저장소나 공유 드라이브에 보관해야 한다. 여정 기록은 8장 62회의 근거이다.
 
@@ -1156,7 +1152,7 @@ Table: 표 24 기록과 자료 위치 | Table 24 Locations of logs and data {wid
 
 # 부록 A. 숫자 원장
 
-본문에 없는 세부값이다(2026년 12월 코드 기준). Nav2 설정값은 표 6, 로봇 사양 세부는 Hello Robot 공식 하드웨어 안내서(10.8절 링크)에 있다.
+2026년 12월 코드 기준이다. Nav2 설정값은 표 6, 로봇 사양 세부는 Hello Robot 공식 하드웨어 안내서(10.8절 링크)에 있다.
 
 Table: 표 25 본문에 없는 세부값 | Table 25 Values not given in the text {widths="20,80"}
 
@@ -1233,7 +1229,7 @@ Table: 표 27 쓰지 않는 코드 | Table 27 Unused code {widths="34,66"}
 
 # 부록 C. AI 에이전트 분업
 
-2026년 8월부터 Claude Code 에이전트를 다섯 역할(오케스트레이터, advisor, code-editor, verifier, scribe)로 나누어 개발에 썼다(그림 22). 개발자와 대화하는 역할은 오케스트레이터뿐이고, advisor는 실행 전 계획을, verifier는 실행 후 코드를 비평한다. 방향 결정, 변경 승인, 실기 시험은 사람이 했다. 정의는 `.claude/agents/`, 규칙은 `.claude/CLAUDE.md`에 있다.
+2026년 8월부터 Claude Code 에이전트를 다섯 역할(오케스트레이터, advisor, code-editor, verifier, scribe)로 나누어 개발에 썼다(그림 22). 개발자와 대화하는 역할은 오케스트레이터뿐이고, advisor는 실행 전 계획을, verifier는 실행 후 코드를 비평한다. 정의는 `.claude/agents/`, 규칙은 `.claude/CLAUDE.md`에 있다.
 
 ![그림 22 AI 에이전트 조직도 | Fig. 22 Organization of AI agents](figures/deck/d15-agent-team.png){width=80%}
 
