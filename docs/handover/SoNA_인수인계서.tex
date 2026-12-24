@@ -654,13 +654,6 @@ MakerWorld에 sweb3791이 올린 G-Clamp deeper(\#504560, CC BY-NC-SA)를
 대시보드로 가고, 대시보드는 제어권을 Nav2 주행과 엘리베이터 여섯 단계 중
 한쪽에만 넘긴다. 따라서 바퀴와 팔에 명령을 보내는 쪽은 항상 하나이다.
 
-그림 4의 {\sonamincho ②}, {\sonamincho ③}, {\sonamincho ④},
-{\sonamincho ⑥} 칸에 적힌 ``고정 거리 기반''은 초기 방식이다. 지금
-{\sonamincho ②}, {\sonamincho ④}, {\sonamincho ⑥}은 좌표 목표로
-회전·전진·회전을 최대 4회 반복해 맞추고(7.1절), 고정 이동량은 좌표
-목표가 없거나 위치를 읽지 못할 때만 쓴다({\sonamincho ⑥}은 좌표 이동이
-클램프로 거부될 때도). {\sonamincho ③}은 라이다로 문 열림을 판정한다.
-
 \subsection{5.1 프로세스와 명령 경로}
 
 중심은 관제 대시보드(\sonatablecode{main.py}, Flask :8080)이다(부록 B
@@ -968,10 +961,11 @@ PDF에 문 앞을 표시한 뒤 클릭 도구로 좌표와 도착 방향을
 n=16)이다(\sonatablecode{elevator\_\penalty300{}button\_\penalty300{}press/\allowbreak{}main.py}
 2861{\sonatimes –}2863줄). {\sonamincho ⑥}은 {\sonamincho ④}와 같은 두
 지점 사이를 반대로 가므로 크기를 맞췄다({\sonamincho ⑥} 실측 중앙값
--188.0{\sonatimes  }cm, n=4). 좌표 목표가 있을 때도 이 값을 쓴다. 좌표로
-계산한 이동량을 이 값 ±40{\sonatimes  }cm 안으로 제한(클램프)하는
-기준이기 때문이다. \sonatablecode{.claude/\allowbreak{}} 기록에 나오는
-185, 186{\sonatimes  }cm는 2026년 10월 12일 이전 값이다.
+-188.0{\sonatimes  }cm, n=4). 좌표 목표가 없거나 위치를 읽지 못하면 이
+값만큼 움직이고, 좌표 목표가 있을 때도 이 값을 쓴다. 좌표로 계산한
+이동량을 이 값 ±40{\sonatimes  }cm 안으로 제한(클램프)하는 기준이기
+때문이다. \sonatablecode{.claude/\allowbreak{}} 기록에 나오는 185,
+186{\sonatimes  }cm는 2026년 10월 12일 이전 값이다.
 
 \subsection{7.2 버튼 높이 표}
 

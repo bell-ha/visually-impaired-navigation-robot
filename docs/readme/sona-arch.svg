@@ -135,15 +135,15 @@
 <rect x="970" y="856" width="160" height="66" rx="9" fill="#ffffff"/>
 <rect x="970" y="856" width="160" height="66" rx="9" fill="rgba(52,211,153,0.18)" stroke="#059669" stroke-width="1.6"/>
 <text class="nt" x="1050" y="884" text-anchor="middle">② 문 앞 정렬</text>
-<text class="ns" x="1050" y="905" text-anchor="middle">고정 거리 기반</text>
+<text class="ns" x="1050" y="905" text-anchor="middle">좌표 반복 정렬</text>
 <rect x="1180" y="856" width="160" height="66" rx="9" fill="#ffffff"/>
 <rect x="1180" y="856" width="160" height="66" rx="9" fill="rgba(52,211,153,0.18)" stroke="#059669" stroke-width="1.6"/>
 <text class="nt" x="1260" y="884" text-anchor="middle">③ 문 열림 대기</text>
-<text class="ns" x="1260" y="905" text-anchor="middle">고정 거리 기반</text>
+<text class="ns" x="1260" y="905" text-anchor="middle">라이다 판정</text>
 <rect x="760" y="941" width="160" height="66" rx="9" fill="#ffffff"/>
 <rect x="760" y="941" width="160" height="66" rx="9" fill="rgba(52,211,153,0.18)" stroke="#059669" stroke-width="1.6"/>
 <text class="nt" x="840" y="969" text-anchor="middle">④ 탑승</text>
-<text class="ns" x="840" y="990" text-anchor="middle">고정 거리 기반</text>
+<text class="ns" x="840" y="990" text-anchor="middle">좌표 반복 정렬</text>
 <rect x="970" y="941" width="160" height="66" rx="9" fill="#ffffff"/>
 <rect x="970" y="941" width="160" height="66" rx="9" fill="rgba(52,211,153,0.18)" stroke="#059669" stroke-width="1.6"/>
 <text class="nt" x="1050" y="969" text-anchor="middle">⑤ 층 버튼</text>
@@ -151,7 +151,7 @@
 <rect x="1180" y="941" width="160" height="66" rx="9" fill="#ffffff"/>
 <rect x="1180" y="941" width="160" height="66" rx="9" fill="rgba(52,211,153,0.18)" stroke="#059669" stroke-width="1.6"/>
 <text class="nt" x="1260" y="969" text-anchor="middle">⑥ 하차</text>
-<text class="ns" x="1260" y="990" text-anchor="middle">고정 거리 기반</text>
+<text class="ns" x="1260" y="990" text-anchor="middle">좌표 반복 정렬</text>
 <rect x="480" y="1066" width="160" height="66" rx="9" fill="#ffffff"/>
 <rect x="480" y="1066" width="160" height="66" rx="9" fill="rgba(251,191,36,0.18)" stroke="#d97706" stroke-width="1.6"/>
 <text class="nt" x="560" y="1094" text-anchor="middle">바퀴 · 팔</text>
